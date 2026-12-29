@@ -288,6 +288,12 @@ public sealed record SquadTemplate
     public bool HasShop => IsTrader && Vendors.Count > 0;
 
     /// <summary>
+    /// Every CHARACTER and ANIMAL_CHARACTER the template can put into its own squad.
+    /// </summary>
+    internal IEnumerable<RecordLink> Members =>
+        [.. Leader is { } leader ? [leader] : Array.Empty<RecordLink>(), .. Squad, .. Squad2, .. ChooseFrom, .. Animals, .. Animals2];
+
+    /// <summary>
     /// Reads a SQUAD_TEMPLATE or UNIQUE_SQUAD_TEMPLATE record.
     /// </summary>
     public static SquadTemplate From(GameRecord r)

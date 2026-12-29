@@ -6300,6 +6300,12 @@ msgstr "Медики делят пациентов"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "Одного раненого одновременно лечат не больше двух медиков-NPC, чтобы стражники не толпились вокруг одного пленника. В игре весь отряд стражи может встать на колени вокруг одной клетки."
 
+msgid "No wars with wildlife"
+msgstr "Без войн с дикими животными"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "Бандиты, города и другие фракции больше не вступают в войну с дикими животными из-за того, что некоторые из них подрались, а такие войны в вашем сохранении прекращаются."
+
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "Спящие остаются в постели"

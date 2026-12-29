@@ -502,6 +502,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         world.Players.InnRentals.Step(world, _data);
         world.Players.Upkeep.Step(world, _data, this);
         Diplomacy.Step(world, _data);
+        PlayerRelations.StepWildlife(world, _data.Relations);
         ClanDissolution.Step(world, _data);
         world.Players.Coalitions.Step(world, _data);
         world.Players.Wars.Step(world, _data);

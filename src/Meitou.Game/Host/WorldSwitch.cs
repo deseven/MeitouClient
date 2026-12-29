@@ -106,6 +106,12 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
         w => w.MedicsPerPatientFix, (w, on) => w.MedicsPerPatientFix = on);
 
     /// <summary>
+    /// "No wars with wildlife" (<see cref="UserConfig.FixWildlifeGrudges"/>, <see cref="World.WildlifeGrudgesFix"/>).
+    /// </summary>
+    internal static readonly WorldSwitch WildlifeGrudges = new(c => c.FixWildlifeGrudges, (c, on) => c.FixWildlifeGrudges = on,
+        w => w.WildlifeGrudgesFix, (w, on) => w.WildlifeGrudgesFix = on);
+
+    /// <summary>
     /// "Sleepers stay in bed" (<see cref="UserConfig.FixSleepersStay"/>, <see cref="World.SleepersStayFix"/>).
     /// </summary>
     internal static readonly WorldSwitch SleepersStay = new(c => c.FixSleepersStay, (c, on) => c.FixSleepersStay = on,
@@ -327,7 +333,7 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
     internal static readonly WorldSwitch[] All =
     [
         BenchFacing, SeatBeds, BedNodes, WokenCarry, KidnapRescue, FollowerDefence, PrisonPose, CagedAnimals, BagSearch, CaptiveLeader,
-        PickUpTheft, MissingMaterials, FetchAll, KeepMaterials, CoveredUpgrade, FreedSlaves, MedicsPerPatient,
+        PickUpTheft, MissingMaterials, FetchAll, KeepMaterials, CoveredUpgrade, FreedSlaves, MedicsPerPatient, WildlifeGrudges,
         SleepersStay, RepairBeds, ResearchOrder, AnimalStayClose, AnimalBed, RelaxWithLeader, TalkOverStarter, RobotReply, FogmenPoles,
         FreedThanks, RegenerateMembersOnly, HungerFloor, ShopRestockClear,
         SlaveSale, StealthKoRetaliation, HungryRobotsEat, FullBagStoreEat, LimbUnarmedDamage, ProstheticLegKo, DogPlayLeash, LeftoverSkip, TownProtectsShops,

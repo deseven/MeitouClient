@@ -34,7 +34,11 @@ public enum RelationCauseType
     /// <summary>
     /// A debug command.
     /// </summary>
-    Debug
+    Debug,
+    /// <summary>
+    /// A Fixes setting that takes back what the game's rules did ("No wars with wildlife", <see cref="World.WildlifeGrudgesFix"/>).
+    /// </summary>
+    Setting
 }
 
 /// <summary>
@@ -43,7 +47,7 @@ public enum RelationCauseType
 /// <param name="Type">What moved it.</param>
 /// <param name="Deed">The deed's kind for <see cref="RelationCauseType.Deed"/>; 0 otherwise.</param>
 /// <param name="Actor">The character whose act it was: the deed's doer, the crime's culprit, the trading player character, the dialogue's or the
-/// war's speaker; none for a debug command.</param>
+/// war's speaker; none for a debug command or a setting.</param>
 /// <param name="Target">The deed's victim; else none.</param>
 public readonly record struct RelationCause(RelationCauseType Type, RelationEventKind Deed, CharacterId Actor, CharacterId Target)
 {

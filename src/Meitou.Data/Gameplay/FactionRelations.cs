@@ -176,6 +176,12 @@ public sealed class FactionRelations
         a.Relations.TryGetValue(b.Id, out int explicitValue) ? explicitValue : Math.Min(a.DefaultRelation, b.DefaultRelation);
 
     /// <summary>
+    /// The relation of faction <paramref name="a"/> towards <paramref name="b"/> at a new game's start, by their FACTION records; 0 when either is
+    /// none of the game data's.
+    /// </summary>
+    public float Start(int a, int b) => !Contains(a) || !Contains(b) ? 0 : a == b ? 100 : StartRelation(Factions[a], Factions[b]);
+
+    /// <summary>
     /// Back to the FACTION records' start values: every relation, no war flag, every rank and global trust 0 (a new game, and an imported game that
     /// does not take the save's relations, docs/formats/save.md "Importing a game"); no clan and no treaty.
     /// </summary>

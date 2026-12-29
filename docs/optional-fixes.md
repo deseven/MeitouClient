@@ -457,6 +457,20 @@ original's behaviour), or is to get one.
   (`PopulationSystem.TopUpRegenerated`, promoting a saved platoon via `AdoptSaved`). Wiped squads still regenerate from scratch. Off keeps the
   original full replacement.
 
+## Wars with wildlife
+
+- **Original** (**Observed**, slot 5 `FUN_1406b2d20`, [relations](game/factions-squads-towns.md)): a blow, a knock-out or a killing moves the victim's
+  faction's relation towards the doer's faction, for any two factions. The table's owner is skipped when it has `not real` (Wildlife, Herbivore,
+  Wolves), but not when the other one has it. So each bull that gores a bandit costs all wild herds a little of the bandits' relation, next to
+  nothing raises it again, and once it is hostile (-30) every bandit squad attacks every herd on sight for the rest of the game (#4294: Starving
+  Bandits against Herbivore, at -10 in a new game).
+- **Fix** (Fixes setting "No wars with wildlife", `World.WildlifeGrudgesFix`, off by default): a deed, first aid too, changes no relation towards a
+  wildlife faction (`PlayerRelations.Event`), and when it is turned on, or a save is loaded with it on, each such relation that lies below its start
+  value, whatever lowered it, goes back to it (`PlayerRelations.StepWildlife`). Wildlife is a faction whose squads hold animals and no person
+  (`FactionData.Wildlife`, **Engine**: the game has no such mark, and `not real` holds for slaves and vagrants too), so a mod's own animal factions
+  count as well. The player's own relations are left alone, as are factions that start as enemies (Spiders, Gutters). A single animal still defends
+  itself, and its victim's squad fights back.
+
 ## Groups split up and leave slow members behind
 
 - **Original** (**Observed** in play): each character of a move order searches for itself, so a group can take different ways round an obstacle.

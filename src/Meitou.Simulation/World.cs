@@ -739,6 +739,16 @@ public sealed partial class World : IDisposable
     /// </summary>
     public bool MedicsPerPatientFix { get; set; } = true;
     /// <summary>
+    /// No faction bears a grudge against wildlife (<see cref="Meitou.Data.Gameplay.FactionData.Wildlife"/>) for the deeds of single animals, and the
+    /// ones it has are gone (Fixes settings, Meitou, #4294; <see cref="Factions.PlayerRelations"/>); off, bandits and a herd a few of whose animals
+    /// fought them are at war for good, as in the game (docs/optional-fixes.md "Wars with wildlife").
+    /// </summary>
+    public bool WildlifeGrudgesFix { get; set; }
+    /// <summary>
+    /// <see cref="WildlifeGrudgesFix"/> as <see cref="Factions.PlayerRelations.StepWildlife"/> last saw it (false in a new or loaded world).
+    /// </summary>
+    internal bool WildlifeGrudgesForgotten { get; set; }
+    /// <summary>
     /// An NPC lying in its bed keeps its bed goal (153, 239) while the goal's hours run and it still wants to sleep, and one loaded lying in its bed
     /// takes that goal up again (Fixes settings, Meitou, #1670; <see cref="Ai.TierRungs"/>); off, a goal that outscores the bed, as a leader's
     /// throne does, gets it up once the bed goal's commitment runs out, and at once after a load, as the game does (docs/optional-fixes.md "Leaders

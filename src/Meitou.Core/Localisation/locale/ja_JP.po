@@ -6294,6 +6294,12 @@ msgstr "衛生兵が患者を分担する"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "1人の負傷者を同時に手当てするNPCの衛生兵は最大2人までになり、看守が全員1人の囚人の周りに群がらなくなります。元のゲームでは、看守の部隊全員が同じ檻の周りにひざまずくことがあります。"
 
+msgid "No wars with wildlife"
+msgstr "野生動物と戦争しない"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "盗賊や町などの勢力は、一部の者が野生動物と争っただけでは戦争状態にならず、セーブデータにあるそのような戦争も終わります。"
+
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "寝ている者はベッドに留まる"

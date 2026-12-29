@@ -1201,6 +1201,12 @@ sealed class UserConfig
     [WorldSetting]
     public bool FixMedicsPerPatient { get; set; } = true;
     /// <summary>
+    /// No faction goes to war with wildlife over single fights (Fixes settings, <see cref="Simulation.World.WildlifeGrudgesFix"/>; off, the
+    /// default: they do, for good, as in the game; docs/optional-fixes.md "Wars with wildlife").
+    /// </summary>
+    [WorldSetting]
+    public bool FixWildlifeGrudges { get; set; }
+    /// <summary>
     /// An NPC lying in its bed stays there for its bed hours, also after a load (Fixes settings, <see cref="Simulation.World.SleepersStayFix"/>;
     /// off: a goal that outscores the bed, as a leader's throne, gets it up, as the game does; docs/optional-fixes.md "Leaders get up from bed to
     /// reign").
