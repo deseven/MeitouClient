@@ -25,7 +25,7 @@ internal sealed class UpkeepEstimate
     readonly WorldSnapshot _snapshot;
 
     /// <summary>
-    /// Taxable houses and active outposts subject to a tier schedule.
+    /// Taxable houses and active outposts with tier fees or guard wages.
     /// </summary>
     internal readonly FactionPropertyEntry[] Properties;
 
@@ -35,7 +35,7 @@ internal sealed class UpkeepEstimate
     internal readonly decimal Total;
 
     /// <summary>
-    /// Combined daily fee, including tier prices and expansion surcharges.
+    /// Combined daily fee, including tier prices, expansion surcharges and guard wages.
     /// </summary>
     internal readonly string DailyTotal;
 
@@ -48,7 +48,7 @@ internal sealed class UpkeepEstimate
         _rate = PropertyUpkeep.Rate(snapshot.Rules.TownPropertyUpkeepPercent);
         _prices = snapshot.Rules.OutpostUpkeep;
         Properties = snapshot.FactionProperties
-            .Where(p => p.UpkeepValue > 0 || _prices is not null && p.Kind == FactionPropertyKind.Outpost)
+            .Where(p => p.UpkeepValue > 0 || HasOutpostFee(snapshot, p))
             .ToArray();
         Total = Properties.Sum(p => (decimal)p.UpkeepValue);
         DailyTotal = Loc.Tr("c.{1,num}", Properties.Sum(Charge));
@@ -67,9 +67,11 @@ internal sealed class UpkeepEstimate
     /// <summary>
     /// The second line of the ledger explains which tier price applies.
     /// </summary>
-    internal string OutpostRule => _prices is null
-        ? Loc.Tr("Outposts are exempt. Landlords pay for rented houses.")
-        : Schedule(_prices, _snapshot.Viewer.Mode == PlayerMode.FreeClans);
+    internal string OutpostRule => _prices is not null
+        ? Schedule(_prices, _snapshot.Viewer.Mode == PlayerMode.FreeClans)
+        : _snapshot.FactionProperties.Any(p => p.MercenaryUpkeep > 0)
+            ? Loc.Tr("Only hired guards cost upkeep at outposts.")
+            : Loc.Tr("Outposts are exempt. Landlords pay for rented houses.");
 
     /// <summary>
     /// Daily prices in tier order for the ledger and Clans guide.
@@ -80,12 +82,27 @@ internal sealed class UpkeepEstimate
         : Loc.Tr("Outposts per day (tiers 0-3)  {1,num} / {2,num} / {3,num} / {4,num} cats", prices.Tier0, prices.Tier1, prices.Tier2, prices.Tier3);
 
     /// <summary>
+    /// An outpost can owe guard wages even on a server that waives tier fees.
+    /// </summary>
+    internal static bool HasOutpostFee(WorldSnapshot snapshot, FactionPropertyEntry entry) =>
+        entry.Kind == FactionPropertyKind.Outpost && (snapshot.Rules.OutpostUpkeep is not null || GuardWages(entry) > 0);
+
+    /// <summary>
+    /// Original paid contracts incur no additional charge until they expire.
+    /// </summary>
+    static long GuardWages(FactionPropertyEntry entry) =>
+        entry.KeepMercenaries ? (long)entry.MercenaryUpkeep * entry.MercenaryBandsDue : 0;
+
+    /// <summary>
     /// Town numbers follow registry order. The oldest active outpost has no surcharge.
     /// </summary>
     internal static long OutpostDaily(WorldSnapshot snapshot, FactionPropertyEntry entry)
     {
+        long wages = GuardWages(entry);
+        if (snapshot.Rules.OutpostUpkeep is not { } prices) return wages;
+
         int earlier = snapshot.FactionProperties.Count(p => p.Kind == FactionPropertyKind.Outpost && p.TownNumber < entry.TownNumber);
-        return snapshot.Rules.OutpostUpkeep!.Daily(entry.TownLevel, earlier, snapshot.Viewer.Mode);
+        return prices.Daily(entry.TownLevel, earlier, snapshot.Viewer.Mode) + wages;
     }
 
     /// <summary>

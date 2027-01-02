@@ -572,7 +572,12 @@ public sealed class DialogueSet
     /// Whether a line under any of the set's dialogues hires the speaker's squad for a time (<see cref="DialogueNode.AiContract"/>, conditions not
     /// checked), as a mercenary captain's does.
     /// </summary>
-    public bool OffersContract() => HasLine(static n => n.AiContract is not null);
+    public bool OffersContract() => OffersContract(static _ => true);
+
+    /// <summary>
+    /// Restrict the contract search to the requested AI packages, for example base defenders and bodyguards.
+    /// </summary>
+    public bool OffersContract(Func<string, bool> accepts) => HasLine(n => n.AiContract is { } contract && accepts(contract.Package));
 
     /// <summary>
     /// Whether <paramref name="test"/> holds for a line under any of the set's dialogues.

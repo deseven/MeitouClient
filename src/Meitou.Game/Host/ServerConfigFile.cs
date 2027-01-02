@@ -46,6 +46,7 @@ static class ServerConfigFile
         ("--raid-budget", true), ("--no-offline-break-ins", true), ("--local-raid-spawns", true),
         ("--clan-progression", true), ("--hub-restoration", true), ("--admin-hub-tier", true), ("--chat-titles", true), ("--hub-costs", true),
         ("--raid-scaling", true), ("--city-raids", true), ("--no-offline-war", false), ("--offline-cages-open", false),
+        ("--mercenary-spawns", true), ("--mercenary-size", true), ("--mercenary-upkeep", true),
         ("--force-camera-leash", false), ("--no-camera-leash", false), ("--free-building-moves", false),
         ("--local-hidden-slots", false), ("--shared-hidden-slots", false), ("--dye-all-gear", true),
         ("--allow-non-latin-names", false),

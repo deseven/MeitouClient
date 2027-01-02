@@ -167,6 +167,11 @@ public interface IPackageRules
     bool Finished(Blackboard board, AiPackage package, PackageClass kind);
 
     /// <summary>
+    /// Whether the outpost retains its defenders when their hired term ends.
+    /// </summary>
+    internal bool RetainDefenders(Blackboard board) => false;
+
+    /// <summary>
     /// A package of the class just started (a patrol stamps its hour, a bar package moves the home).
     /// </summary>
     void Started(Blackboard board, AiPackage package, PackageClass kind);
@@ -711,6 +716,7 @@ public sealed class Blackboard
 
         var kind = PackageClasses.OfOverride(contract.Signal);
         if (rules is not null && SlaveContract(contract)) return rules.Finished(this, contract, kind);
+        if (contract.Signal == AiSystem.DefendBaseSignal && hours >= ContractEnd && rules?.RetainDefenders(this) == true) return false;
         if (!PhaseContract || rules is null || kind is PackageClass.Contract or PackageClass.Unbuilt) return hours >= ContractEnd;
 
         return kind != PackageClass.Plain && rules.Finished(this, contract, kind);

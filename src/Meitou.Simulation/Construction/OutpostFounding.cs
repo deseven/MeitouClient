@@ -44,6 +44,7 @@ internal sealed class OutpostFounding(OutpostPrices prices, int before, Action r
             long daily = world.SystemOf<PopulationSystem>() is { } population
                 ? prices.Charges(world, population, faction.Index).Sum(c => c.Amount)
                 : 0;
+            daily += MercenaryGuard.Charges(world, faction.Index, MercenaryGuard.Counts(world)).Sum(c => c.Wages);
             var quote = new OutpostQuote(order.QuoteRequest, after - before, fee, daily);
             if (order.Accepted != quote)
             {

@@ -63,6 +63,21 @@ sealed class GameOptions
     public bool CityRaids { get; set; } = Simulation.ServerScaling.Default.CityRaids;
 
     /// <summary>
+    /// Multiplier for hireable mercenary bands, or null for the current player mode's default.
+    /// </summary>
+    public int? MercenarySpawns { get; set; }
+
+    /// <summary>
+    /// Multiplier for fighters per mercenary band, or null for the current player mode's default.
+    /// </summary>
+    public int? MercenarySize { get; set; }
+
+    /// <summary>
+    /// Daily cost per permanent mercenary guard squad in Clans. Zero disables permanent contracts.
+    /// </summary>
+    public int? MercenaryUpkeep { get; set; }
+
+    /// <summary>
     /// Optional shared construction and chat rentals.
     /// </summary>
     public Simulation.Progression.ProgressionRules Progression { get; set; } = new();
@@ -1276,6 +1291,9 @@ sealed class GameOptions
           --hub-costs <json>  Replacement tier bills keyed by tier number then item ID or cats.
           --raid-scaling <combined|outposts|tier|off>  Clans: scale by both outpost count and tier (default), either alone or neither.
           --city-raids <on|off>     Clans: elite attackers, heavier assaults and a second wave at tier 3 outposts (default on).
+          --mercenary-spawns <n>    Rolls per eligible mercenary band in bars (1 to 5, default 2 in Clans and 1 in Co-op).
+          --mercenary-size <n>      Mercenary escort multiplier (1 to 5, default 2 in Clans and 1 in Co-op).
+          --mercenary-upkeep <n>    Clans: daily cats per permanent guard squad (default 1000, 0 disables permanent contracts).
           --adaptive-patrol-spawns <on|off>  Allow closer wild patrol spawns away from cameras when crowded (default on).
           --local-patrols <on|off>  Encourage wild patrols to stay within two sectors of their spawn (default on).
           --raid-budget <n>          Maximum concurrent raids across the server (default 20, 0 queues all).
@@ -2118,6 +2136,15 @@ sealed class GameOptions
             case "--city-raids":
                 g.CityRaids = ParseOnOff(Next(), a);
                 break;
+            case "--mercenary-spawns":
+                g.MercenarySpawns = ParseMercenaryMultiplier(Next(), a);
+                break;
+            case "--mercenary-size":
+                g.MercenarySize = ParseMercenaryMultiplier(Next(), a);
+                break;
+            case "--mercenary-upkeep":
+                g.MercenaryUpkeep = ParseNonnegative(Next(), a);
+                break;
             default:
                 return ParseConnectionOption(g, a, args, ref index);
         }
@@ -2569,6 +2596,9 @@ sealed class GameOptions
             Progression = Progression,
             RaidScaling = RaidScaling,
             CityRaids = CityRaids,
+            MercenarySpawns = MercenarySpawns,
+            MercenarySize = MercenarySize,
+            MercenaryUpkeep = MercenaryUpkeep,
             NoOfflineWar = NoOfflineWar,
             OfflineCagesOpen = OfflineCagesOpen,
             ForceCameraLeashOverride = ForceCameraLeash,
@@ -2689,6 +2719,18 @@ sealed class GameOptions
             return number;
 
         throw new ArgumentException($"{option} must be a nonnegative integer");
+    }
+
+    /// <summary>
+    /// A whole multiplier for the number or size of mercenary bands.
+    /// </summary>
+    static int ParseMercenaryMultiplier(string value, string option)
+    {
+        const int max = Simulation.ServerScaling.MaxMercenaryMultiplier;
+        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int factor) && factor is >= 1 and <= max)
+            return factor;
+
+        throw new ArgumentException($"{option} must be an integer from 1 to {max}");
     }
 
     /// <summary>

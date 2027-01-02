@@ -11449,6 +11449,21 @@ msgstr "Genera incursori vicino agli avamposti"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Al termine del conto alla rovescia, gli incursori appaiono fuori dall’avamposto preso di mira e si avvicinano a piedi."
 
+msgid "Keep mercenaries"
+msgstr "Tieni i mercenari"
+
+msgid "Mercenary squads"
+msgstr "Squadre di mercenari"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/giorno"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Le guardie assoldate restano qui alla scadenza del contratto. Ogni squadra costa c.{1,num} al giorno. Se smetti di pagare, le guardie se ne vanno."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "Negli avamposti solo le guardie assoldate comportano costi di mantenimento."
+
 msgid "Elite reinforcements are attacking {1}!"
 msgstr "Rinforzi d’élite stanno attaccando {1}!"
 
@@ -17074,6 +17089,24 @@ msgstr "Incursioni sulle città"
 
 msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
 msgstr "Gli avamposti di livello 3 affrontano truppe d’élite, assalti più pesanti e una seconda ondata."
+
+msgid "Mercenary spawns"
+msgstr "Comparsa dei mercenari"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Moltiplicatore del numero di bande di mercenari disponibili per l’ingaggio."
+
+msgid "Mercenary squad size"
+msgstr "Dimensioni delle squadre di mercenari"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Moltiplicatore del numero di combattenti in ogni nuova banda di mercenari."
+
+msgid "Mercenary upkeep"
+msgstr "Paga dei mercenari"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Cat al giorno per ogni squadra di guardia permanente a un avamposto. Imposta 0 per disattivare i contratti permanenti."
 
 msgid "No war on offline factions"
 msgstr "Nessuna guerra a fazioni offline"

@@ -11445,6 +11445,21 @@ msgstr "전초기지 근처에 습격대 생성"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "초읽기가 끝나면 습격대가 목표 전초기지 외곽에 나타나 걸어서 접근합니다."
 
+msgid "Keep mercenaries"
+msgstr "용병 계속 고용"
+
+msgid "Mercenary squads"
+msgstr "용병 부대"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/일"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "계약이 만료된 후에도 고용한 경비병을 이곳에 유지합니다. 부대당 하루에 c.{1,num}이 듭니다. 급여를 지급하지 않으면 경비병이 떠납니다."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "전초기지에서는 고용한 경비병에게만 유지비가 듭니다."
+
 msgid "Elite reinforcements are attacking {1}!"
 msgstr "정예 지원군이 {1}에 공격을 가하고 있습니다!"
 
@@ -17072,6 +17087,24 @@ msgstr "도시 습격"
 
 msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
 msgstr "3등급 전초기지에는 정예 병력이 투입되고 공격이 거세지며 2차 습격이 이어집니다."
+
+msgid "Mercenary spawns"
+msgstr "용병 출현 수"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "고용할 수 있는 용병 부대 수에 적용되는 배율입니다."
+
+msgid "Mercenary squad size"
+msgstr "용병 부대 규모"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "새로 출현하는 각 용병 부대의 전투원 수에 적용되는 배율입니다."
+
+msgid "Mercenary upkeep"
+msgstr "용병 유지비"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "전초기지를 상시 경비하는 부대당 하루에 지급할 캣입니다. 0으로 설정하면 무기한 계약이 비활성화됩니다."
 
 msgid "No war on offline factions"
 msgstr "오프라인 세력 선전포고 금지"

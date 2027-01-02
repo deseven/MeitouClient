@@ -58,8 +58,8 @@ public sealed partial class PopulationSystem
     /// <see cref="PopulationData.ResidentAdmit"/>); its bar squads are made either way, as the original's (<c>FUN_1409fcd20</c> is called from the
     /// zone load with no player-flag test, Verified decompile of <c>FUN_1409fdbd0</c>).
     /// </summary>
-    BuiltTown BuildTown(TownSite site, long loadId, ulong seed, IWalkability walk, bool held = false, IReadOnlySet<string>? playerOwned = null,
-        Predicate<SquadTemplate>? admit = null, SpawnCustomizers? customizers = null, long tick = 0)
+    BuiltTown BuildTown(TownSite site, long loadId, ulong seed, IWalkability walk, bool held, IReadOnlySet<string>? playerOwned,
+        Predicate<SquadTemplate>? admit, SpawnCustomizers? customizers, long tick, MercenaryRates rates)
     {
         if (held) return new BuiltTown(site.Index, loadId, [], []);
 
@@ -94,7 +94,7 @@ public sealed partial class PopulationSystem
             }
         }
 
-        AddBarSquads(site, town, faction, factionIndex, seed, walk, squads, customizers, tick);
+        AddBarSquads(site, town, faction, factionIndex, seed, walk, squads, customizers, tick, rates);
         return new BuiltTown(site.Index, loadId, squads, homes);
     }
 
@@ -104,7 +104,7 @@ public sealed partial class PopulationSystem
     /// map (the town's own position when none comes back), as Meitou.
     /// </summary>
     void AddBarSquads(TownSite site, TownData town, FactionData? faction, int factionIndex, ulong seed, IWalkability walk, List<BuiltSquad> squads,
-        SpawnCustomizers? customizers = null, long tick = 0)
+        SpawnCustomizers? customizers, long tick, MercenaryRates rates)
     {
         var barEntries = BarEntries(town, faction);
         List<Vector3>? guardNodes = null;
@@ -113,28 +113,31 @@ public sealed partial class PopulationSystem
             if (_data.Db.Find(barEntries[e].Id) is not { } record || !SquadFactory.IsTemplate(record)) continue;
 
             var template = SquadTemplate.From(record);
-            int n = BarCount(barEntries[e].V0, barEntries[e].V1, seed,
-                Rng.Mix(SeedSalts.BarSquad ^ (ulong)site.Index << 40 ^ (ulong)e << 20 ^ 0xFFFFF));
+            var band = Mercenaries.Rates(template, rates);
+            int n = band.Count(barEntries[e], site.Index, e, seed);
             for (int k = 0; k < n; k++)
             {
                 ulong key = Rng.Mix(SeedSalts.BarSquad ^ (ulong)site.Index << 40 ^ (ulong)e << 20 ^ (uint)k);
-
-                // A node of the town's node map, the guard nodes outside its doors, whether or not a bar has nodes (FUN_1409fcd20 via FUN_14038b000,
-                // FUN_14038b650); none: the town's own position with no random offset, the height the ground there (FUN_1409fcd20:197-205, Town slot
-                // 8 FUN_1409272c0).
-                if (GuardSpot(guardNodes ??= TownGuardNodes.Of(_data.Db, site.Buildings, walk), seed, key) is { } node)
-                {
-                    if (BuildOne(template, factionIndex, faction, key, seed, new Vector2(node.X, node.Z),
-                        siteIndex: site.Index, customizers: customizers, tick: tick) is { } outside)
-                        squads.Add(outside with { NearY = node.Y + SpotLift });
-                }
-                else if (BuildOne(template, factionIndex, faction, key, seed, new Vector2(site.Position.X, site.Position.Z),
-                    siteIndex: site.Index, customizers: customizers, tick: tick) is { } one)
-                {
-                    squads.Add(one);
-                }
+                var spot = GuardSpot(guardNodes ??= TownGuardNodes.Of(_data.Db, site.Buildings, walk), seed, key);
+                var built = BuildBarSquad(site, template, factionIndex, faction, key, seed, spot, customizers, tick, band);
+                if (built is not null) squads.Add(built);
             }
         }
+    }
+
+    /// <summary>
+    /// One fresh bar squad on initial population or refill. A node of the town's node map, the guard nodes outside its doors, whether or not a bar
+    /// has nodes (FUN_1409fcd20 via FUN_14038b000, FUN_14038b650). Without one use the town's own position with no random offset, the height
+    /// the ground there (FUN_1409fcd20:197-205, Town slot 8 FUN_1409272c0).
+    /// </summary>
+    BuiltSquad? BuildBarSquad(TownSite site, SquadTemplate template, int factionIndex, FactionData? faction, ulong key, ulong seed, Vector3? spot,
+        SpawnCustomizers? customizers, long tick, MercenaryRates rates)
+    {
+        var at = spot ?? site.Position;
+        var built = BuildOne(template, factionIndex, faction, key, seed, new Vector2(at.X, at.Z),
+            siteIndex: site.Index, customizers: customizers, tick: tick, mercenaries: rates);
+
+        return built is not null && spot is { } node ? built with { NearY = node.Y + SpotLift } : built;
     }
 
     /// <summary>
@@ -220,9 +223,15 @@ public sealed partial class PopulationSystem
     /// </summary>
     BuiltSquad? BuildOne(SquadTemplate template, int townFactionIndex, FactionData? townFaction, ulong key, ulong seed, Vector2 position,
         int cap = 0, SpawnOptions? spawnOverrides = null, int siteIndex = -1, SpawnCustomizers? customizers = null, long tick = 0,
-        SquadPlan? residentPlan = null, IWorldStates? states = null)
+        SquadPlan? residentPlan = null, IWorldStates? states = null, MercenaryRates mercenaries = default)
     {
-        var plan = residentPlan ?? SquadFactory.Plan(_data.Db, template, _settings.SquadSizeMultiplier, seed, key, states ?? States).Capped(cap);
+        var plan = residentPlan;
+        if (plan is null)
+        {
+            var rolled = SquadFactory.Plan(_data.Db, template, _settings.SquadSizeMultiplier, seed, key, states ?? States);
+            plan = mercenaries.Reinforce(rolled).Capped(cap);
+        }
+
         if (plan.TotalMembers == 0) return null;
 
         // The squad's own faction (its template's) wins over the town's (section 4); its members' races are drawn from it, not from the town's

@@ -11405,6 +11405,21 @@ msgstr "Поява нападників біля аванпостів"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Коли відлік закінчиться, нападники з’являться за межами обраного аванпосту й підійдуть до нього пішки."
 
+msgid "Keep mercenaries"
+msgstr "Залишити найманців"
+
+msgid "Mercenary squads"
+msgstr "Загони найманців"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/день"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Найняті охоронці залишаться тут і після закінчення контракту. Кожен загін коштує c.{1,num} на день. Якщо перестанете платити, охоронці підуть."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "На аванпостах потрібно оплачувати лише утримання найнятих охоронців."
+
 msgid "Elite reinforcements are attacking {1}!"
 msgstr "Елітне підкріплення атакує {1}!"
 
@@ -17076,6 +17091,24 @@ msgstr "Напади на міста"
 
 msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
 msgstr "На аванпости 3-го рівня нападають елітні війська. Штурми стають потужнішими, за першою хвилею йде друга."
+
+msgid "Mercenary spawns"
+msgstr "Поява найманців"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Множник кількості загонів найманців, які можна найняти."
+
+msgid "Mercenary squad size"
+msgstr "Розмір загонів найманців"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Множник кількості бійців у кожному новому загоні найманців."
+
+msgid "Mercenary upkeep"
+msgstr "Платня найманцям"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Платня в катах за день служби кожного загону постійної охорони аванпосту. Укажіть 0, щоб вимкнути безстрокові контракти."
 
 msgid "No war on offline factions"
 msgstr "Без воєн проти офлайн-фракцій"

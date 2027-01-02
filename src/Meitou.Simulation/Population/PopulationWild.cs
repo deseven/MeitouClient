@@ -186,6 +186,11 @@ public sealed partial class PopulationSystem
     internal IReadOnlyList<KeptWild> KeptWildOf(int site) => _keptWild.TryGetValue(site, out var kept) ? kept : [];
 
     /// <summary>
+    /// Stored squads by site, skipping empty sites when surveying contracts.
+    /// </summary>
+    internal IEnumerable<KeptWild> StoredWildBands => _keptWild.Values.SelectMany(static bands => bands);
+
+    /// <summary>
     /// A wild site's squads, built. <paramref name="Rolls"/>: the nest rolls used (the next top-up's keys follow them);
     /// <paramref name="Exhausted"/>: a nest roll found no entry that fits or weighs anything; <paramref name="Layout"/>: what a loading nest
     /// scatters (<see cref="NestFurniture"/>).

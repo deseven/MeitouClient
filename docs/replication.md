@@ -1080,6 +1080,8 @@ Version 130 adds `FactionPropertyEntry.UpkeepValue` for the [daily upkeep breakd
 Version 133 sends the server's [daily outpost prices](simulation.md#property-upkeep) in `WorldRules.OutpostUpkeep`.
 **Observed** in `SeatFields` and `PlaceBuildings`. Protocol 179 adds a private `OutpostQuote` and a request number and accepted quote
 on placement. Direct orders (request zero) authorize the current founding price. The server always checks the balance.
+**Observed** in `CommandTable` and `FactionProperties`. Protocol 181 adds `SetKeepMercenaries` and sends the guard rate, renewal choice,
+band count and billable count to the outpost owner in Plots.
 Version 135 adds `ServerMessage.QueueStatus` (kind 17: 1-based position, total queued, `QueueReason`) for the server's login queue.
 Version 136 adds `DebugClearItems` for admin removal of dropped ground items.
 Version 137 adds `ChatItemLink` payloads on chat messages (`ChatLine.Items`) and `HeldItemView.Tooltip`.
@@ -1505,7 +1507,7 @@ Code: `src/Meitou.Game/Host/Replica/` (`SeatEcho`, `ReplicaTimeline`, `ReplicaSe
   `SetJobHaulReach`), squads (`NewSquadCommand` with a guarded synthetic negative id until confirmed, `RenameSquadCommand`, `SquadShapeCommand`,
   `RemoveSquadCommand`, `MoveToSquadCommand`, `ReorderSquadCommand`, `DismissCommand`), faction rename (`RenameFactionCommand`), building and
   outpost controls (`PauseSite`, `RenameSite`, `SetBuildingPublic`, `SetSitePublicUse`, `SetSiteAccessTier`, `RenameTown`, `SetTownPublic`,
-  `SetTownTradeVisibility`, `SetTownAllyBuildAccess`), and map pins (`AddMapPinCommand` with a guarded synthetic negative id, `RemoveMapPinCommand`, `UpdateMapPinCommand`)
+  `SetTownTradeVisibility`, `SetTownAllyBuildAccess`, `SetKeepMercenaries`), and map pins (`AddMapPinCommand` with a guarded synthetic negative id, `RemoveMapPinCommand`, `UpdateMapPinCommand`)
   apply as absolute overrides on the next frame, preserving live progress on active research and legacy crafts. Crafting bills keep server
   progress and remaining quantities by GUID across queue edits, even for identical recipes. Fast-tracked UI overrides settle against the newest
   tick. 3D building overrides settle against the interpolated shown tick.
@@ -1961,9 +1963,9 @@ default). The keys older builds kept directly under `multiplayer` (`freezeOfflin
 
 - **Both modes**: [`spawnTowns`](dedicated-server.md#server-config), `motd`, `noCameraLeash` ("Free camera"), `interactionTime`, `vendorRespawn`, `vendorLeash`, `dailyRestock`,
   `bossRespawn`, `bossLeash`, `bossGuards`, `bossGuardRespawn`, `nestRespawn`, `lootRespawn`, `uniqueRespawn`, `barRecruitRespawn`, `barRecruitDespawn`, `npcRedress`, `blueprintRecovery`, `noTakeovers`, `npcRelationsChange`, `noBossAssassination`, `noRoadBuilding`, `releaseNormalSpeed`, `releaseNormalSeconds`, `noVoice`, `voiceRadius`,
-  `noMeitouChatHighlight`, `noFeedbackSaves`, `localRaidSpawns`, `outpostUpkeep` (0 by default in Co-op), [`logoutNearEnemies`](simulation.md#logging-off).
+  `noMeitouChatHighlight`, `noFeedbackSaves`, `localRaidSpawns`, `mercenarySpawns`, `mercenarySize`, `outpostUpkeep` (0 by default in Co-op), [`logoutNearEnemies`](simulation.md#logging-off).
 - **Clans only** (they act between factions of different players, of which co-op has one): `freezeOffline`, `noOfflineRaids`, `noOfflineBreakIns`, `raidScaling`, `noOfflineWar`, `offlineCagesOpen`,
-  `cityRaids`, `mutualWar`, `pvpZone`, `noSparring`, `sparringXp`, `warOpenReinforcements`, `maxCoalitionFactions`, `bossLootClaimSeconds`, `perPlayerVendorCats`, `noLandlords`,
+  `cityRaids`, `mercenaryUpkeep`, `mutualWar`, `pvpZone`, `noSparring`, `sparringXp`, `warOpenReinforcements`, `maxCoalitionFactions`, `bossLootClaimSeconds`, `perPlayerVendorCats`, `noLandlords`,
   `reclaimNotice`, `maxHousesPerTown`, `offlineUpkeep`, `noPlayerShops`, `hideSpeedVoters`, `localHiddenSlots`, `sharedHiddenSlots`, `chatLocalRadius`, `learnInPlace`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`, `hubCosts`. While the Host page's mode is
   Co-op these are greyed, read "Clans only", keep their values and are not passed to the server. With a clans game's save selected (its clans
   file's mode, `MultiplayerDialog.SaveIsClans`) the Host page's mode is Clans and Co-op is greyed, as the game stays in clans.

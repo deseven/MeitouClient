@@ -267,7 +267,7 @@ public sealed partial class World
             or Production.MoveResearch
             or Items.CloseContainer or Locks.BuyBuilding or Construction.UpgradeSite or Construction.DowngradeSite or Construction.SetBuildingPublic
             or Construction.SetSitePublicUse or Construction.SetSiteAccessTier or Construction.SetTownAllyBuildAccess
-            or Construction.RenameTown or Construction.SetTownPublic or Construction.SetTownTradeVisibility
+            or Construction.RenameTown or Construction.SetTownPublic or Construction.SetTownTradeVisibility or Construction.SetKeepMercenaries
             or Production.SetStoragePriority or Production.SetStorageShopStock or Production.SetMachinePower or Production.IncinerateFurnace
             or InspectCommand or InspectBuildingCommand or ShowInventoryCommand or Items.HeldCommand or Items.QuickMoveItem or Items.ReadMapItem
             or Items.SetItemDye

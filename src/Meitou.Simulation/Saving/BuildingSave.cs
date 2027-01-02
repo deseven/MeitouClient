@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Meitou.Data;
 using Meitou.Data.Fcs;
@@ -64,6 +65,11 @@ public static class BuildingSave
     /// In-game hour deadline (<see cref="BuildSite.ExpiryGameHours"/>) stored as invariant decimal text to keep full double precision.
     /// </summary>
     const string ExpiryHoursKey = "meitou site expiry hours";
+
+    /// <summary>
+    /// Game hour when the outpost owner last opted to renew defence contracts, absent while disabled.
+    /// </summary>
+    const string MercenaryHoursKey = "meitou keep mercenaries since";
 
     /// <summary>
     /// A hibernated building (<see cref="BuildSite.Hibernated"/>), written only when hibernated so normal saves add no keys.
@@ -305,7 +311,6 @@ public static class BuildingSave
         bool complete = state.Bools.GetValueOrDefault("is complete", true);   // absent means complete
         bool townBuilt = state.Bools.GetValueOrDefault(TownBuiltKey);
         string? deadline = state.Strings.GetValueOrDefault(ExpiryKey) ?? state.Strings.GetValueOrDefault(FormerExpiryKey);
-        string? deadlineHours = state.Strings.GetValueOrDefault(ExpiryHoursKey);
         bool hibernated = state.Bools.GetValueOrDefault(HibernatedKey);
         float y = hibernated && state.Floats.TryGetValue(HibernatedYKey, out float hibY)
             ? hibY
@@ -325,10 +330,7 @@ public static class BuildingSave
             MountedOn = links.MountedOn,
             Hibernated = hibernated,
             ExpiryUnixSeconds = long.TryParse(deadline, out long expiry) && expiry > 0 ? expiry : 0,
-            ExpiryGameHours = double.TryParse(deadlineHours, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out double expiryHours) && double.IsFinite(expiryHours) && expiryHours > 0
-                ? expiryHours
-                : 0,
+            ExpiryGameHours = ReadGameHour(state, ExpiryHoursKey, 0),
             Town = townBuilt ? 0 : links.Town,
             ForeignTown = townBuilt ? Hand.NoTown : links.ForeignTown,
             InNoTown = townBuilt || links.InNoTown,
@@ -576,6 +578,26 @@ public static class BuildingSave
     }
 
     /// <summary>
+    /// Reads an optional nonnegative game hour from the original double's invariant decimal representation.
+    /// </summary>
+    static double ReadGameHour(FcsRecord state, string key, double missing)
+    {
+        string? text = state.Strings.GetValueOrDefault(key);
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double hour)) return missing;
+
+        return double.IsFinite(hour) && hour >= 0 ? hour : missing;
+    }
+
+    /// <summary>
+    /// Preserves the full game clock precision for timestamps compared to deadlines after reload.
+    /// </summary>
+    static void WriteGameHour(FcsRecord state, string key, double hour, double missing)
+    {
+        if (hour > missing && double.IsFinite(hour)) state.Strings[key] = hour.ToString("R", CultureInfo.InvariantCulture);
+        else state.Strings.Remove(key);
+    }
+
+    /// <summary>
     /// Combines linked town properties in save order, restoring runtime names and keeping the first nonnull handle.
     /// </summary>
     internal static void ApplyTownStates(PlayerTown town, string instanceId, Vector3 position, IEnumerable<AppliedState> states)
@@ -598,6 +620,7 @@ public static class BuildingSave
             town.Public = player ? state.Bools.GetValueOrDefault("public") : templatePublic;
             if (player)
             {
+                town.KeepMercenariesSince = ReadGameHour(state, MercenaryHoursKey, -1);
                 town.TradeVisibility = state.Ints.TryGetValue("meitou trade visibility", out int visRaw)
                     && Enum.IsDefined((OutpostTradeVisibility)visRaw)
                     ? (OutpostTradeVisibility)visRaw
@@ -1154,9 +1177,7 @@ public static class BuildingSave
         state.Strings.Remove(FormerExpiryKey);
         if (site.ExpiryUnixSeconds > 0) state.Strings[ExpiryKey] = site.ExpiryUnixSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
         else state.Strings.Remove(ExpiryKey);
-        if (site.ExpiryGameHours > 0 && double.IsFinite(site.ExpiryGameHours))
-            state.Strings[ExpiryHoursKey] = site.ExpiryGameHours.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
-        else state.Strings.Remove(ExpiryHoursKey);
+        WriteGameHour(state, ExpiryHoursKey, site.ExpiryGameHours, 0);
 
         if (site.Hibernated)
         {
@@ -1266,6 +1287,7 @@ public static class BuildingSave
         state.Name = TownStatePrefix + town.Name;
         state.Strings["name"] = town.Name;
         state.Bools["public"] = town.Public;   // Town +0x380, the panel's Open to public
+        WriteGameHour(state, MercenaryHoursKey, town.KeepMercenariesSince, -1);
         if (town.TradeVisibility == OutpostTradeVisibility.AlliesOnly) state.Bools["meitou trade allies only"] = true;
         else state.Bools.Remove("meitou trade allies only");
         if (town.TradeVisibility != OutpostTradeVisibility.Everyone) state.Ints["meitou trade visibility"] = (int)town.TradeVisibility;

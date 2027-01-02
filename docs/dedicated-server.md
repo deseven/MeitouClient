@@ -150,6 +150,11 @@ free their slots. Zero holds new starts in the queue. Lowering the limit leaves 
 In Clans, [`raidScaling`](replication.md#server-rules) defaults to `"combined"` (outpost count and target tier). The options `"outposts"`,
 `"tier"` and `"off"` remain available. Set `"cityRaids": false` to disable tier 3 elite attackers, heavier assaults and the second wave.
 
+**Mercenaries**. `mercenarySpawns` sets how many times a bar rolls for each eligible mercenary band.
+`mercenarySize` multiplies the escorts in new bands, leaving captains and animals unchanged.
+Both take whole numbers from 1 to 5 and default to 2 in Clans and 1 in Co-op. In Clans, `mercenaryUpkeep` sets the daily cost
+per permanent guard squad (1000 cats by default). Zero disables permanent contracts.
+
 **Admin pause shortcut** defaults off on dedicated servers. Set `"adminPauseKey": true` or pass `--admin-pause-key on` to enable the pause binding
 (Space by default) for logged-in admins. They can still click the HUD pause button or Shift+click to force a pause.
 
@@ -181,7 +186,8 @@ across heap sizes. Omit it for automatic sizing. Zones still needed by players o
 Keys: [`clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`, `hubCosts`](#clans-progression), `listen`, `listenBind`, `transport`, `playerMode`, `maxPlayers`, `joinRate`, `maxQueue`, `public`, `serverName`, `publicPort`, `publicHost`,
 `pauseWhenEmpty`, `adminPauseKey`, `releaseNormalSpeed`, `releaseNormalSeconds`, `slowshift`, `sendRate`, `adaptiveSendRate`, `motd`, `discordUrl`, `kofiUrl`, `freezeOffline`,
 `allowNonLatinNames`, `combatData`, `noOfflineRaids`, `adaptivePatrolSpawns`, `localPatrols`, `raidBudget`, `noOfflineBreakIns`, `localRaidSpawns`,
-`raidScaling`, `cityRaids`, `noOfflineWar`, `offlineCagesOpen`, `forceCameraLeash`, `noCameraLeash`, `freeBuildingMoves`, `localHiddenSlots`, `sharedHiddenSlots`,
+`raidScaling`, `cityRaids`, `mercenarySpawns`, `mercenarySize`, `mercenaryUpkeep`, `noOfflineWar`, `offlineCagesOpen`,
+`forceCameraLeash`, `noCameraLeash`, `freeBuildingMoves`, `localHiddenSlots`, `sharedHiddenSlots`,
 `dyeAllGear`, `mutualWar`, `pvpZone`, `learnInPlace`,
 `interactionTime`, `navPrebake`, `navPrebakeRadius`, `navZoneBudget`, `navBackgroundRebuild`, `ragdollProxy`, `animationProxy`, `simThreads`, `pinCores`, `hugePages`, `vendorRespawn`, `vendorLeash`, `dailyRestock`,
 `dailyNpcWages`, `npcShoppingAllowance`, `npcConsumePurchases`, `npcPriceCeiling` ([NPC shopping](simulation.md#npc-shopping)),

@@ -289,6 +289,10 @@ static class ServerRules
             ServerScaling.Default.BarRecruitDespawnHours.ToString(CultureInfo.InvariantCulture), Loc.Mark("Bar recruit despawn"),
             Loc.Mark("Unhired generic bar recruits in living towns despawn after this many game hours to free their slot (0: never)."))
             with { CoopDefault = "0", BaseGame = "0", Category = ServerRuleCategory.World },
+        MercenaryFactor("--mercenary-spawns", Loc.Mark("Mercenary spawns"),
+            Loc.Mark("Multiplier for the number of mercenary bands available for hire.")),
+        MercenaryFactor("--mercenary-size", Loc.Mark("Mercenary squad size"),
+            Loc.Mark("Multiplier for the number of fighters in each new mercenary band.")),
         Hours("--npc-redress", ServerRuleScope.Both, ServerScaling.MaxRespawnHours,
             ServerScaling.Default.NpcRedressHours.ToString(CultureInfo.InvariantCulture), Loc.Mark("NPC gear respawn"),
             Loc.Mark("An NPC whose worn gear a player took gets clothes, armour and weapons again after this many game hours (0: never)."))
@@ -427,6 +431,10 @@ static class ServerRules
             [("on", Loc.Mark("On")), ("off", Loc.Mark("Off"))], Loc.Mark("City raids"),
             Loc.Mark("Tier 3 outposts face elite troops, heavier assaults and a second wave."))
             with { Category = ServerRuleCategory.Combat, BaseGame = "off" },
+        Number("--mercenary-upkeep", ServerRuleScope.Clans, 0, int.MaxValue,
+            ServerScaling.DefaultMercenaryUpkeep.ToString(CultureInfo.InvariantCulture), Loc.Mark("Mercenary upkeep"),
+            Loc.Mark("Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."))
+            with { Whole = true, Category = ServerRuleCategory.Economy, BaseGame = "0" },
         Switch("--no-offline-war", ServerRuleScope.Clans, Loc.Mark("No war on offline factions"),
             Loc.Mark("Wars cannot be declared on a faction with no player online.")) with { Category = ServerRuleCategory.Clans },
         Switch("--offline-cages-open", ServerRuleScope.Clans, Loc.Mark("Offline cages open"),
@@ -535,6 +543,14 @@ static class ServerRules
     /// </summary>
     static ServerRule Number(string option, ServerRuleScope scope, double min, double max, string standard, string caption, string hint) =>
         new(option, ServerRuleKind.Number, scope, caption, hint) { Min = min, Max = max, Default = standard };
+
+    /// <summary>
+    /// Mercenary band and fighter counts use the same multiplier range and mode defaults.
+    /// </summary>
+    static ServerRule MercenaryFactor(string option, string caption, string hint) =>
+        Number(option, ServerRuleScope.Both, 1, ServerScaling.MaxMercenaryMultiplier,
+            ServerScaling.DefaultMercenaryMultiplier.ToString(CultureInfo.InvariantCulture), caption, hint)
+            with { Whole = true, CoopDefault = "1", BaseGame = "1", Category = ServerRuleCategory.World };
 
     /// <summary>
     /// A rule in game hours, from 0 to <paramref name="max"/>.

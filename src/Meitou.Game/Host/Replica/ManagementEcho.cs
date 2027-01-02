@@ -117,6 +117,11 @@ sealed class ManagementEcho
         public OutpostBuildAccess? AllyBuildAccess { get; set; }
 
         /// <summary>
+        /// Pending renewal choice for the owner's private Plots entry.
+        /// </summary>
+        public bool? KeepMercenaries { get; set; }
+
+        /// <summary>
         /// Ping token of the latest edit to this outpost.
         /// </summary>
         public uint Ping { get; set; }
@@ -229,6 +234,7 @@ sealed class ManagementEcho
         or SetTownPublic
         or SetTownTradeVisibility
         or SetTownAllyBuildAccess
+        or SetKeepMercenaries
         or AddMapPinCommand
         or RemoveMapPinCommand
         or UpdateMapPinCommand;
@@ -275,6 +281,7 @@ sealed class ManagementEcho
             SetTownPublic open => ApplyTownPublic(open, ping, now, shown),
             SetTownTradeVisibility vis => ApplyTownTradeVisibility(vis, ping, now, shown),
             SetTownAllyBuildAccess build => ApplyTownAllyBuildAccess(build, ping, now, shown),
+            SetKeepMercenaries guards => ApplyGuardRenewal(guards, ping, now, shown),
             AddMapPinCommand add => ApplyAddMapPin(add, ping, now, shown),
             RemoveMapPinCommand remove => ApplyRemoveMapPin(remove, ping, now, shown),
             UpdateMapPinCommand update => ApplyUpdateMapPin(update, ping, now, shown),
@@ -356,6 +363,7 @@ sealed class ManagementEcho
         var (viewer, humanFactions) = PatchFactionName(snapshot);
         var (buildings, inspected, craftStations) = PatchBuildings(snapshot);
         var outposts = PatchOutposts(snapshot);
+        var properties = PatchGuardRenewals(snapshot);
         var mapPins = _mapPins is { } mp ? mp.Pins : snapshot.MapPins;
 
         bool changed = !ReferenceEquals(squads, snapshot.PlayerSquads)
@@ -369,6 +377,7 @@ sealed class ManagementEcho
             || !ReferenceEquals(inspected, snapshot.InspectedBuilding)
             || craftStations is not null
             || outposts is not null
+            || properties is not null
             || !ReferenceEquals(mapPins, snapshot.MapPins);
         if (!changed) return snapshot;
 
@@ -385,6 +394,7 @@ sealed class ManagementEcho
             InspectedBuilding = inspected,
             CraftStations = craftStations ?? snapshot.CraftStations,
             Outposts = outposts ?? snapshot.Outposts,
+            FactionProperties = properties ?? snapshot.FactionProperties,
             MapPins = mapPins,
         };
     }
@@ -557,6 +567,28 @@ sealed class ManagementEcho
         }
 
         return outposts;
+    }
+
+    /// <summary>
+    /// Show guard renewals only on the owner's private property entries. The public outpost view carries no contract data.
+    /// </summary>
+    FactionPropertyEntry[]? PatchGuardRenewals(WorldSnapshot snapshot)
+    {
+        if (_outposts.Count == 0) return null;
+
+        FactionPropertyEntry[]? properties = null;
+        for (int i = 0; i < snapshot.FactionProperties.Count; i++)
+        {
+            var entry = snapshot.FactionProperties[i];
+            if (!PlotsTab.ShowMercenaries(entry)) continue;
+            if (!_outposts.TryGetValue(entry.TownNumber, out var patch) || patch.KeepMercenaries is not { } keep) continue;
+            if (entry.KeepMercenaries == keep) continue;
+
+            properties ??= [.. snapshot.FactionProperties];
+            properties[i] = entry with { KeepMercenaries = keep };
+        }
+
+        return properties;
     }
 
     #endregion
@@ -979,6 +1011,22 @@ sealed class ManagementEcho
         var patch = PatchOutpost(build.Town, ping, now);
         patch.AllyBuildAccess = build.Access;
         return true;
+    }
+
+    /// <summary>
+    /// Echo the opt-in locally when a server offers renewal for this outpost.
+    /// </summary>
+    bool ApplyGuardRenewal(SetKeepMercenaries guards, uint ping, long now, WorldSnapshot shown)
+    {
+        foreach (var entry in shown.FactionProperties)
+        {
+            if (entry.TownNumber != guards.Town || !PlotsTab.ShowMercenaries(entry)) continue;
+
+            PatchOutpost(guards.Town, ping, now).KeepMercenaries = guards.Keep;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>

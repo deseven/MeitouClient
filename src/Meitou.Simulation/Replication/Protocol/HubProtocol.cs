@@ -1139,8 +1139,9 @@ public static class HubProtocol
     /// Version 178 adds a crafting bill's count per round of a repeating queue (<see cref="Production.CraftBill.Amount"/>).
     /// Version 179 carries the private founding quote and its acceptance in PlaceBuildings.
     /// Version 180 encodes global machine site order as forward ranges and adds independent player motion samples.
+    /// Version 181 adds <see cref="Construction.SetKeepMercenaries"/> and the owning faction's guard counts, rate and renewal choice in Plots.
     /// </summary>
-    public const int Version = 180;
+    public const int Version = 181;
 
     /// <summary>
     /// A different player already uses this exact name on the dedicated server.

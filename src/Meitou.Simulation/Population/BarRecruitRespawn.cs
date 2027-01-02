@@ -1,7 +1,7 @@
 using Meitou.Data;
-using Meitou.Data.Fcs;
 using Meitou.Data.Gameplay;
 using Meitou.Data.Gameplay.Dialogue;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Factions;
 
 namespace Meitou.Simulation.Population;
@@ -26,10 +26,6 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     /// Cached check of whether a squad template names any unique character (immutable game data).
     /// </summary>
     readonly Dictionary<string, bool> _hasUnique = new(StringComparer.Ordinal);
-    /// <summary>
-    /// Cached <see cref="IsMercenary"/> by squad template (immutable game data).
-    /// </summary>
-    readonly Dictionary<string, bool> _mercenary = new(StringComparer.Ordinal);
     /// <summary>
     /// The bar squad templates read so far, by record id (immutable game data).
     /// </summary>
@@ -101,9 +97,12 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
         Dictionary<string, SquadTemplate>? generic = null;
         foreach (var entry in barEntries)
         {
-            if (data.Db.Find(entry.Id) is not { } record || !IsGenericBarTemplate(record) || IsMercenary(record)) continue;
+            if (data.Db.Find(entry.Id) is not { } record || !IsGenericBarTemplate(record)) continue;
 
-            (generic ??= new(StringComparer.Ordinal))[record.StringId] = TemplateOf(record);
+            var template = TemplateOf(record);
+            if (population.Mercenaries.IsMercenary(template)) continue;
+
+            (generic ??= new(StringComparer.Ordinal))[record.StringId] = template;
         }
 
         if (generic is null) return;
@@ -152,18 +151,6 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     }
 
     /// <summary>
-    /// Whether squad template <paramref name="record"/> is a mercenary band: its leader's talk hires the whole squad for a time
-    /// (<see cref="Data.Gameplay.Dialogue.DialogueSet.OffersContract"/>).
-    /// </summary>
-    bool IsMercenary(GameRecord record)
-    {
-        if (_mercenary.TryGetValue(record.StringId, out bool cached)) return cached;
-
-        return _mercenary[record.StringId] = TemplateOf(record).Leader is { } leader
-            && data.Dialogue.SetFor(leader.Id, record.StringId, true, false, false).OffersContract();
-    }
-
-    /// <summary>
     /// Whether a character of <paramref name="recordId"/> in <paramref name="templateId"/> has a join-squad dialogue action.
     /// </summary>
     bool CanRecruit(string recordId, string templateId, bool isLeader)
@@ -194,7 +181,7 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     /// What a generic bar entry lacks: <paramref name="Needed"/> squads of template <paramref name="Record"/>, and a new recruit in each of the
     /// squads <paramref name="Hired"/>.
     /// </summary>
-    readonly record struct Shortage(GameRecord Record, int Needed, List<Squad> Hired);
+    readonly record struct Shortage(GameRecord Record, int Needed, List<Squad> Hired, MercenaryRates Rates);
 
     /// <summary>
     /// What the generic bar entries of <paramref name="site"/> lack, or null when each is at or above its rolled count with its recruits there.
@@ -204,22 +191,28 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
         List<Squad>? living = null;
         Dictionary<string, int>? liveCounts = null;
         List<Shortage>? missing = null;
+        var rates = MercenaryRates.Of(world);
 
         for (int e = 0; e < barEntries.Count; e++)
         {
             if (data.Db.Find(barEntries[e].Id) is not { } record || !IsGenericBarTemplate(record)) continue;
 
-            int target = PopulationSystem.BarCount(barEntries[e].V0, barEntries[e].V1, world.Seed,
-                Rng.Mix(SeedSalts.BarSquad ^ (ulong)site.Index << 40 ^ (ulong)e << 20 ^ 0xFFFFF));
+            var band = population.Mercenaries.Rates(TemplateOf(record), rates);
+            int target = band.Count(barEntries[e], site.Index, e, world.Seed);
             if (target <= 0) continue;
 
             living ??= LivingSquads(world, site.Index);
-            liveCounts ??= CountLiveTownSquads(living, site.Index);
-            int needed = Math.Max(0, target - liveCounts.GetValueOrDefault(record.StringId));
+            liveCounts ??= CountLiveTownSquads(world, living, site.Index);
+            int present = liveCounts.GetValueOrDefault(record.StringId);
+
+            // Town and faction lists can name the same band. An available squad fills one rolled slot.
+            if (band.Spawns > 1) liveCounts[record.StringId] = Math.Max(0, present - target);
+
+            int needed = Math.Max(0, target - present);
             var hired = HiredOut(world, living, record);
             if (needed == 0 && hired.Count == 0) continue;
 
-            (missing ??= []).Add(new Shortage(record, needed, hired));
+            (missing ??= []).Add(new Shortage(record, needed, hired, band));
         }
 
         return missing;
@@ -249,7 +242,7 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     /// Counts living non-player squads in town <paramref name="siteIndex"/> by template id: its <paramref name="living"/> squads in the world and its
     /// platoons out of it.
     /// </summary>
-    Dictionary<string, int> CountLiveTownSquads(List<Squad> living, int siteIndex)
+    Dictionary<string, int> CountLiveTownSquads(World world, List<Squad> living, int siteIndex)
     {
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var squad in living) Count(squad.TemplateId);
@@ -258,6 +251,7 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
         {
             if (p.State == PlatoonState.Loaded || p.TemplateId.Length == 0) continue;
             if (p.Stored is { HomeBuilding: not null }) continue;
+            if (PlatoonContracts.AiOf(world, p) is { } contract && MercenaryGuard.Retained(world, contract)) continue;
 
             Count(p.TemplateId);
         }
@@ -287,7 +281,17 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
 
         void Add(int squadId)
         {
-            if (!seen.Add(squadId) || world.Squads.Find(squadId) is not { Dead: false, HomeBuilding: null, TemplateId.Length: > 0 } squad) return;
+            if (!seen.Add(squadId)) return;
+            if (world.Squads.Find(squadId) is not { Dead: false, HomeBuilding: null, TemplateId.Length: > 0 } squad) return;
+
+            // A band on permanent duty no longer fills a hire slot back at its bar.
+            if (squad.Ai is { } board
+                ? MercenaryGuard.Retained(world, board)
+                : squad.SavedAi is { } contract && MercenaryGuard.Retained(world, contract))
+            {
+                return;
+            }
+
             if (HasLivingNpc(world.Characters, squad)) squads.Add(squad);
         }
     }
@@ -330,7 +334,7 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     {
         int spawned = 0;
         int attempt = 0;
-        foreach (var (record, needed, hired) in missing)
+        foreach (var (record, needed, hired, rates) in missing)
         {
             var template = TemplateOf(record);
             foreach (var squad in hired) AddRecruit(world, squad, template);
@@ -338,7 +342,7 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
             for (int k = 0; k < needed; k++)
             {
                 ulong key = Rng.Mix(SeedSalts.BarSquad ^ (ulong)world.Tick ^ (ulong)site.Index << 20 ^ (uint)attempt++);
-                if (population.SpawnBarSquad(world, site, template, key) is not null) spawned++;
+                if (population.SpawnBarSquad(world, site, template, key, rates: rates) is not null) spawned++;
             }
         }
 
@@ -378,8 +382,14 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     bool HasCharacters(GameRecord record)
     {
         var template = TemplateOf(record);
-        return template.Leader is not null || template.Squad.Count > 0 || template.Squad2.Count > 0 || PicksFromChooseFrom(template);
+        return template.Leader is not null || HasEscorts(template);
     }
+
+    /// <summary>
+    /// A bar entry can put fighters beside a captain. A lone pacifier can also have guard dialogue.
+    /// </summary>
+    internal static bool HasEscorts(SquadTemplate template) =>
+        template.Squad.Count > 0 || template.Squad2.Count > 0 || PicksFromChooseFrom(template);
 
     /// <summary>
     /// Whether <paramref name="template"/> picks any character from its <c>choosefrom list</c> (a positive minimum or maximum random char count).
@@ -395,27 +405,6 @@ internal sealed class BarRecruitRespawn(PopulationSystem population, PopulationD
     {
         if (_hasUnique.TryGetValue(record.StringId, out bool cached)) return cached;
 
-        bool unique = AnyUnique(record.GetReferences("leader"))
-            || AnyUnique(record.GetReferences("squad"))
-            || AnyUnique(record.GetReferences("squad2"))
-            || AnyUnique(record.GetReferences("animals"))
-            || AnyUnique(record.GetReferences("animals2"));
-        _hasUnique[record.StringId] = unique;
-        return unique;
-    }
-
-    /// <summary>
-    /// Whether any reference in <paramref name="refs"/> points to a unique character or animal record.
-    /// </summary>
-    bool AnyUnique(IReadOnlyList<GameReference>? refs)
-    {
-        if (refs is null) return false;
-
-        foreach (var r in refs)
-        {
-            if (data.Db.Find(r.TargetStringId) is { } target && target.GetBool("unique")) return true;
-        }
-
-        return false;
+        return _hasUnique[record.StringId] = SquadFactory.HasUnique(data.Db, TemplateOf(record), includeChoices: false);
     }
 }

@@ -411,6 +411,7 @@ public static class CommandTable
         new(300, typeof(Construction.DismantleStashCommand), CommandAccess.Seat),
         new(302, typeof(Production.AdjustCraftBill), CommandAccess.Seat),
         new(303, typeof(Production.EditCraftBill), CommandAccess.Seat),
+        new(314, typeof(Construction.SetKeepMercenaries), CommandAccess.Seat),
     ];
 
     /// <summary>

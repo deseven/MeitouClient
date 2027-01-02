@@ -30,14 +30,27 @@ static class PlatoonContracts
     public static string? ContractOf(World world, Platoon p) =>
         p.SquadId >= 0 && world.Squads.Find(p.SquadId) is { } squad
             ? squad.Ai is { } board ? board.Contract?.Id : squad.SavedAi?.Contract
-            : OffscreenAi(p)?.Contract;
+            : ActiveOffscreenAi(world, p)?.Contract;
 
     /// <summary>
-    /// Whether <paramref name="ai"/> holds a contract still running at <paramref name="hours"/>, for a squad out of the world: nothing ends one there,
-    /// so its hours count alone, for the slave contracts too, whose own tests need the squad loaded (engine choice). A campaign's phase package has no
-    /// hours.
+    /// A Clans band released from guard duty must stop marching and resume normal hometown activation even before anyone reloads it.
+    /// Keep the stored record for its end-of-contract dialogue when it reappears.
     /// </summary>
-    public static bool Runs(AiSave ai, double hours) => ai.Contract is not null && (ai.Phase || hours < ai.ContractEnd);
+    static AiSave? ActiveOffscreenAi(World world, Platoon p)
+    {
+        var ai = OffscreenAi(p);
+        if (ai is not { Phase: false, Contract: not null } || world.GameHours < ai.ContractEnd) return ai;
+        if (Construction.MercenaryGuard.Rate(world) <= 0 || !Construction.MercenaryGuard.Defence(world, ai)) return ai;
+
+        return Runs(world, ai) ? ai : null;
+    }
+
+    /// <summary>
+    /// Off screen only the deadline and a base defence's renewal apply. Slave contracts need the squad loaded for their other tests
+    /// (engine choice). A campaign's phase package has no deadline.
+    /// </summary>
+    public static bool Runs(World world, AiSave ai) =>
+        ai.Contract is not null && (ai.Phase || world.GameHours < ai.ContractEnd || Construction.MercenaryGuard.Retained(world, ai));
 
     /// <summary>
     /// The AI dialogue or a split gave the platoon's squad (a contract, or a <c>change AI</c> in its place), loaded or not; null for none. Any thread.
@@ -57,7 +70,7 @@ static class PlatoonContracts
     /// </summary>
     public static ContractGoal? EmployerGoal(World world, Platoon p, PopulationData data, float arrival)
     {
-        if (OffscreenAi(p) is not { Contract: { } id } contract) return null;
+        if (ActiveOffscreenAi(world, p) is not { Contract: { } id } contract) return null;
         if (data.Ai.Package(id) is not { Signal: HiredAllySignal or DefendBaseSignal } package) return null;
 
         var job = PlatoonJobs.JobOf(package.Unloaded);
@@ -78,7 +91,7 @@ static class PlatoonContracts
     /// The contract's mission town: the one the squad was hired near, else the one its save names, a clan's outpost too
     /// (<see cref="AiSave.MissionTownIn"/>); none without either.
     /// </summary>
-    static CampaignTown MissionTownOf(World world, AiSave contract) =>
+    internal static CampaignTown MissionTownOf(World world, AiSave contract) =>
         contract.MissionTownIn(world, world.Saved is { } saved ? h => WarSave.Town(world, saved, h) : null);
 
     /// <summary>

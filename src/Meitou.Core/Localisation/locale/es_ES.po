@@ -11449,6 +11449,21 @@ msgstr "Generar asaltantes cerca del puesto"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Al terminar la cuenta atrás, los asaltantes aparecen a las afueras del puesto objetivo y se acercan a pie."
 
+msgid "Keep mercenaries"
+msgstr "Mantener mercenarios"
+
+msgid "Mercenary squads"
+msgstr "Escuadrones mercenarios"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/día"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Los guardias contratados se quedan aquí al terminar su contrato. Cada escuadrón cuesta c.{1,num} al día. Si dejas de pagar, se marchan."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "En los puestos solo se paga el mantenimiento de los guardias contratados."
+
 msgid "Elite reinforcements are attacking {1}!"
 msgstr "¡Refuerzos de élite atacan {1}!"
 
@@ -17074,6 +17089,24 @@ msgstr "Asaltos a ciudades"
 
 msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
 msgstr "Los puestos de nivel 3 se enfrentan a tropas de élite, ataques más intensos y una segunda oleada."
+
+msgid "Mercenary spawns"
+msgstr "Aparición de mercenarios"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Multiplicador del número de grupos de mercenarios disponibles para contratar."
+
+msgid "Mercenary squad size"
+msgstr "Tamaño de los escuadrones mercenarios"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Multiplicador del número de combatientes de cada nuevo grupo de mercenarios."
+
+msgid "Mercenary upkeep"
+msgstr "Sueldo de mercenarios"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Cats al día por cada escuadrón que vigila un puesto de forma permanente. Ponlo a 0 para desactivar los contratos permanentes."
 
 msgid "No war on offline factions"
 msgstr "Sin guerras contra facciones desconectadas"

@@ -45,6 +45,11 @@ sealed class PlotsTab(PlayerInterface player)
     const string SellAction = "plots:sell";
 
     /// <summary>
+    /// Toggle ongoing guard contracts at the selected outpost.
+    /// </summary>
+    const string ToggleMercenariesAction = "plots:keep-mercenaries";
+
+    /// <summary>
     /// Confirm a quoted city sale or a free return of a plot to a player town.
     /// </summary>
     const string ReturnAction = "plots:return";
@@ -288,6 +293,9 @@ sealed class PlotsTab(PlayerInterface player)
             case TogglePublicAction:
                 ToggleOutpostPublic(player, entry);
                 return true;
+            case ToggleMercenariesAction:
+                ToggleMercenaries(player, entry);
+                return true;
             case CycleAccessAction:
                 CycleAccess(player, entry);
                 return true;
@@ -454,15 +462,8 @@ sealed class PlotsTab(PlayerInterface player)
         if (entry.LocationName.Length > 0) lines.Add(new(Loc.Tr("Location"), entry.LocationName));
         if (HasPosition(entry)) lines.Add(new(Loc.Tr("Coordinates"), FormatCoords(entry.Position)));
         lines.Add(new(Loc.Tr("Condition"), ConditionLabel(entry)));
-        if (entry.Kind == FactionPropertyKind.Outpost)
-        {
-            lines.Add(new(Loc.Tr("Tier {1}", entry.TownLevel),
-                Loc.Tr("{1,num}/{2,num}", (int)entry.PowerGenerated, (int)entry.PowerDemand)));
 
-            if (raids is { } clan) lines.Add(new(PlotRaids.Label, clan.AtTier(entry.TownLevel), Tooltip: clan.Hint));
-            if (snapshot.Rules.OutpostUpkeep is not null)
-                lines.Add(new(Loc.Tr("Est. daily upkeep"), Loc.Tr("c.{1,num}", UpkeepEstimate.OutpostDaily(snapshot, entry))));
-        }
+        if (entry.Kind == FactionPropertyKind.Outpost) AddOutpostDetails(lines, entry, raids, snapshot);
 
         if (entry.SubCount > 0)
         {
@@ -482,6 +483,25 @@ sealed class PlotsTab(PlayerInterface player)
             int left = (int)Math.Ceiling(entry.ReclaimHoursLeft);
             lines.Add(new(Loc.Tr("Reclaim notice"), Loc.Tr("Reclaimed in {1,num} h", left), PlayerInterface.MainColour, PlayerInterface.BadBrightColour));
         }
+    }
+
+    /// <summary>
+    /// Outpost estimates and guard terms together, above the longer list of daily transactions.
+    /// </summary>
+    static void AddOutpostDetails(List<PlayerInterface.HudLine> lines, FactionPropertyEntry entry, PlotRaids? raids, WorldSnapshot snapshot)
+    {
+        lines.Add(new(Loc.Tr("Tier {1}", entry.TownLevel), Loc.Tr("{1,num}/{2,num}", (int)entry.PowerGenerated, (int)entry.PowerDemand)));
+
+        if (raids is { } clan) lines.Add(new(PlotRaids.Label, clan.AtTier(entry.TownLevel), Tooltip: clan.Hint));
+        if (UpkeepEstimate.HasOutpostFee(snapshot, entry))
+            lines.Add(new(Loc.Tr("Est. daily upkeep"), Loc.Tr("c.{1,num}", UpkeepEstimate.OutpostDaily(snapshot, entry))));
+
+        if (!ShowMercenaries(entry)) return;
+
+        string hint = GuardHint(entry);
+        lines.Add(new(Loc.Tr("Mercenary squads"), GuardRate(entry), Tooltip: hint));
+        lines.Add(new(Loc.Tr("Keep mercenaries"), entry.KeepMercenaries ? Loc.Tr("On") : Loc.Tr("Off"),
+            Tooltip: hint, Action: ToggleMercenariesAction, ButtonWidth: 0.30f) { Switched = entry.KeepMercenaries });
     }
 
     /// <summary>
@@ -838,6 +858,35 @@ sealed class PlotsTab(PlayerInterface player)
     /// </summary>
     internal static bool ShowOutpostTradeVis(PlayerInterface player, WorldSnapshot snapshot, FactionPropertyEntry entry) =>
         entry.Kind == FactionPropertyKind.Outpost && ClansMode(player, snapshot) && !snapshot.Viewer.NoPlayerShops;
+
+    /// <summary>
+    /// Only the outpost owner on a server with ongoing defence contracts sees the terms and switch.
+    /// </summary>
+    internal static bool ShowMercenaries(FactionPropertyEntry entry) =>
+        entry is { Kind: FactionPropertyKind.Outpost, CanManageAccess: true, MercenaryUpkeep: > 0 };
+
+    /// <summary>
+    /// Count all eligible squads so players can see the full commitment before the initial contracts end.
+    /// </summary>
+    internal static string GuardRate(FactionPropertyEntry entry) => Loc.Tr("{1,num} × c.{2,num}/day", entry.MercenaryBands, entry.MercenaryUpkeep);
+
+    /// <summary>
+    /// Explain the transition from the original paid contracts to daily upkeep.
+    /// </summary>
+    internal static string GuardHint(FactionPropertyEntry entry) =>
+        Loc.Tr("Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying.",
+            entry.MercenaryUpkeep);
+
+    /// <summary>
+    /// Request the opposite of the current guard policy for this outpost.
+    /// </summary>
+    internal static void ToggleMercenaries(PlayerInterface player, FactionPropertyEntry entry)
+    {
+        if (!ShowMercenaries(entry)) return;
+
+        player.InterfaceSounds.Sound("General_Click");
+        player.Say(new SetKeepMercenaries(entry.TownNumber, !entry.KeepMercenaries) { Tick = player.Session.CommandTick });
+    }
 
     /// <summary>
     /// Opens the remote rename dialog for an outpost or building/plot.

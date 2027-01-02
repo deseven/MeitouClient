@@ -6090,6 +6090,11 @@ public sealed partial class AiSystem(PopulationData data, AiSettings? settings =
         };
 
         /// <summary>
+        /// Test renewal on the same terms as the server's daily billing pass.
+        /// </summary>
+        bool IPackageRules.RetainDefenders(Blackboard board) => Construction.MercenaryGuard.Retained(_world, board);
+
+        /// <summary>
         /// Whether a finished package may hand over to its <c>Leads to</c>: a passing-by assault only by its own rule, any other class always.
         /// </summary>
         public bool MayLead(Blackboard board, AiPackage package, PackageClass kind) =>
