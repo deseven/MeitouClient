@@ -17,7 +17,13 @@ internal readonly record struct PlotRaids(RaidScaling Rule, int Count, int Lowes
     /// <summary>
     /// How the server scales the base force. Also shown before the clan builds its first outpost.
     /// </summary>
-    internal string Hint => Rule switch
+    internal string Hint =>
+        Loc.Tr("{1} Each outpost counts only for its owner. Extra residents do not increase raid strength.", ScalingHint);
+
+    /// <summary>
+    /// The contribution of the owner's outposts and the target's tier under the selected rule.
+    /// </summary>
+    string ScalingHint => Rule switch
     {
         RaidScaling.Outposts => Loc.Tr("Each extra outpost adds {1}% to raid strength, up to {2}.", RaidStrength.Step * 100, Maximum),
         RaidScaling.Tier => Loc.Tr("Each tier adds {1}% to raids on that outpost.", RaidStrength.Step * 100),

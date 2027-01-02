@@ -11013,6 +11013,9 @@ msgstr "Welche Lager deine Figuren selbstständig zum Einlagern oder Holen nutze
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Wer an diesem Verkaufstresen handeln und seine Angebote im Reiter Markt sehen darf. Privat: nur deine Fraktion. Verbündet: dauerhafte Verbündete. Koalition: Verbündete und Koalitionspartner. Öffentlich: alle."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} Bewohner mit Zugang können diese Werkbank und ihre Bücher für eigene Forschung nutzen, auch wenn der Besitzer offline ist."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Wer hier arbeiten, Waren bringen oder holen sowie Inventar und Fertigungswarteschlange nutzen darf. Privat: nur deine Fraktion. Verbündet: dauerhafte Verbündete. Koalition: Verbündete und Koalitionspartner. Öffentlich: alle."
 
@@ -11462,6 +11465,9 @@ msgstr "Elitetruppen verstärken den Angriff auf {1}!"
 
 msgid "Raid strength"
 msgstr "Angriffsstärke"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Jeder Außenposten zählt nur für seinen Besitzer. Zusätzliche Bewohner verstärken die Überfälle nicht."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Die Angriffsstärke steigt pro Stufe und pro zusätzlichem Außenposten um {1} % auf bis zu {2}."

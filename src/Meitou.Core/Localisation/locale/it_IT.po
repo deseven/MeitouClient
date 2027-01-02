@@ -11020,6 +11020,9 @@ msgstr "Quali depositi scelgono i tuoi personaggi per riporre o prelevare oggett
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Chi può commerciare a questo bancone e vedere le sue offerte nella scheda Mercato. Privato: solo la tua fazione. Alleato: alleati permanenti. Coalizione: alleati e compagni di coalizione. Pubblico: tutti."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} I residenti autorizzati possono usare questo banco e i suoi libri per le proprie ricerche anche quando il proprietario è offline."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Chi può lavorare qui, trasportare merci e usare inventario e coda di produzione. Privato: solo la tua fazione. Alleato: alleati permanenti. Coalizione: alleati e compagni di coalizione. Pubblico: tutti."
 
@@ -11469,6 +11472,9 @@ msgstr "Rinforzi d’élite stanno attaccando {1}!"
 
 msgid "Raid strength"
 msgstr "Forza delle incursioni"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Ogni avamposto conta solo per il proprietario. I residenti aggiuntivi non aumentano la forza delle incursioni."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "La forza delle incursioni aumenta del {1}% per livello e per ogni avamposto in più, fino a {2}."

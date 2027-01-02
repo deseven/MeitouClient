@@ -752,22 +752,26 @@ public sealed partial class ProductionSystem
     internal bool IsFriendlyOwner(World world, PlayerFaction faction, int owner) => PlayerOrAlly(world, faction, owner);
 
     /// <summary>
-    /// Whether <paramref name="faction"/> may order crafts at a bench of faction <paramref name="owner"/> whose use is open to
-    /// <paramref name="tier"/> and that is leased to faction <paramref name="tenant"/> (-1: to none): where it may use the site
-    /// (<see cref="PlayerRoster.MayUseSite(int, int, Data.Gameplay.AccessTier, int)"/>), and an NPC ally's, which has no access to set. The one
-    /// test for the stations its Craft tab lists and the orders a server takes; never ask the owner or the access alone for either.
+    /// The access check shared by a group of benches with the same owner, tier and tenant. An NPC ally has no access to set.
+    /// For an offline owner the resident check depends on the individual bench's town.
     /// </summary>
     internal bool MayCraftAt(World world, PlayerFaction faction, int owner, Data.Gameplay.AccessTier tier, int tenant) =>
         world.Players.MayUseSite(faction.Index, owner, tier, tenant)
             || tenant < 0 && !world.Players.IsPlayed(owner) && IsFriendlyOwner(world, faction, owner);
 
     /// <summary>
-    /// <see cref="MayCraftAt(World, PlayerFaction, int, Data.Gameplay.AccessTier, int)"/> for the bench of site <paramref name="site"/>, a town
-    /// building's included; false for none.
+    /// The Craft tab's group and resident checks for one named station, including a town building's.
     /// </summary>
     internal bool MayCraftAt(World world, PlayerFaction faction, string site) =>
         Site(world, site) is { } found
-            && MayCraftAt(world, faction, found.Owner, found.UseAccess, world.Players.InnRentals.TenantOfSite(found.Id));
+            && MayCraftAt(world, faction, found.Owner, found.UseAccess, world.Players.InnRentals.TenantOfSite(found.Id))
+            && !OutpostResidents.Blocked(world, found.Id, faction.Index);
+
+    /// <summary>
+    /// Recheck Clans queue edits when they take effect. A seat can lose its plot or the owner can disconnect after admission.
+    /// </summary>
+    bool CraftOrderAllowed(World world, SimCommand order, string site) =>
+        world.Players.Mode != PlayerMode.FreeClans || world.Players.SeatOf(order) is { } seat && MayCraftAt(world, seat.Faction, site);
 
     /// <summary>
     /// Every option of a crafting machine's bench with its recipe, whether it can be queued now and whether the ITEMS list shows it

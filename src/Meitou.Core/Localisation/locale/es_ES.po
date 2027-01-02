@@ -11020,6 +11020,9 @@ msgstr "Qué almacenes eligen tus personajes para guardar o recoger objetos. Pri
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Quién puede comerciar en este mostrador y ver sus ofertas en Mercado. Privado: solo tu facción. Aliado: aliados permanentes. Coalición: aliados y compañeros de coalición. Público: todos."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} Los residentes con acceso pueden usar este banco y sus libros para sus propias investigaciones incluso si el propietario está desconectado."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Quién puede trabajar aquí, transportar mercancía y usar su inventario y cola de fabricación. Privado: solo tu facción. Aliado: aliados permanentes. Coalición: aliados y compañeros de coalición. Público: todos."
 
@@ -11469,6 +11472,9 @@ msgstr "¡Refuerzos de élite atacan {1}!"
 
 msgid "Raid strength"
 msgstr "Fuerza del asalto"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Cada puesto avanzado solo cuenta para su propietario. Tener más residentes no aumenta la fuerza de los asaltos."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "La fuerza de los asaltos aumenta un {1}% por nivel y por cada puesto adicional, hasta {2}."

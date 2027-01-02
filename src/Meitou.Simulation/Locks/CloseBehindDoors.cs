@@ -175,7 +175,7 @@ internal sealed class CloseBehindDoors
     }
 
     /// <summary>
-    /// Whether somebody who may pass a marked door (<see cref="LockSystem.PassesFrozen"/>, <see cref="Player.PlayerRoster.MayPassDoor"/>) is about to walk through it.
+    /// Whether someone with passage rights or someone leaving a building is about to walk through a marked door.
     /// </summary>
     static bool AnyoneLeaving(World world, Fixture door)
     {
@@ -187,11 +187,8 @@ internal sealed class CloseBehindDoors
             ref var n = ref table.Next[s];
             if (!n.Alive || ((MoveFlags)n.Flags & MoveFlags.HasPath) == 0 || MathF.Abs(n.Position.Y - spot.Foot) > LockSystem.DoorHeight) continue;
             if (LockSystem.FromLeaf(n.Position, spot) > LockSystem.OpenReach || table.Cold(s) is not { } c || c.IsImprisoned) continue;
-            if (LockSystem.Crosses(n.Position, c.Path, n.PathCursor, spot, legs: 2)
-                && (LockSystem.PassesFrozen(world, door, s, c) || world.Players.MayPassDoor(world, door, c.Faction)))
-            {
+            if (LockSystem.Crosses(n.Position, c.Path, n.PathCursor, spot, legs: 2) && LockSystem.PassesFrozen(world, door, s, c))
                 return true;
-            }
         }
 
         return false;

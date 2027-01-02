@@ -761,7 +761,8 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
                     Take(world, take);
                     inventoryChanged = true;
                     break;
-                case ArrangeMachine arrange when world.Machines.Find(arrange.Site) is { Storage: { } grid, Closed: false }:
+                case ArrangeMachine arrange when world.Machines.Find(arrange.Site) is { Storage: { } grid, Closed: false }
+                    && !RefusedFrozen(world, arrange, arrange.Site):
                     if (InventoryCommands.Arrange(world, grid, ItemOwner.AtSite(arrange.Site), InventoryArrangeReason.Button)) world.Machines.Touch();
                     break;
                 case ArrangeMachine arrange when world.Players.SeatOf(arrange)?.OpenContainer == arrange.Site
@@ -782,12 +783,22 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
                     CancelQueuedResearch(world, faction, cancel.Research);
                     break;
                 case MoveResearch move when world.Players.SeatOf(move)?.Faction is { } faction: MoveResearchTo(world, faction, move); break;
-                case QueueCraft craft: QueueCraft(world, craft); break;
-                case EditCraftBill editBill: EditBill(world, editBill); break;
-                case AdjustCraftBill adjust: AdjustBill(world, adjust); break;
-                case CancelCraft cancel: CancelCraft(world, cancel); break;
-                case MoveCraft moveCraft: MoveCraft(world, moveCraft); break;
-                case RepeatCrafts repeat:
+                case QueueCraft craft when CraftOrderAllowed(world, craft, craft.Site):
+                    QueueCraft(world, craft);
+                    break;
+                case EditCraftBill editBill when CraftOrderAllowed(world, editBill, editBill.Site):
+                    EditBill(world, editBill);
+                    break;
+                case AdjustCraftBill adjust when CraftOrderAllowed(world, adjust, adjust.Site):
+                    AdjustBill(world, adjust);
+                    break;
+                case CancelCraft cancel when CraftOrderAllowed(world, cancel, cancel.Site):
+                    CancelCraft(world, cancel);
+                    break;
+                case MoveCraft moveCraft when CraftOrderAllowed(world, moveCraft, moveCraft.Site):
+                    MoveCraft(world, moveCraft);
+                    break;
+                case RepeatCrafts repeat when CraftOrderAllowed(world, repeat, repeat.Site):
                     if (world.Machines.Find(repeat.Site) is { Craft: { } state } repeated) SetRepeat(world, repeated, state, repeat.Repeat);
                     break;
                 // The panel's power and battery buttons are the owner's alone (in multiplayer not another clan's, #2438).
@@ -860,7 +871,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
 
     /// <summary>
     /// The orders of machines (operate 87, training 97, turret gunner 146, a haul trip to a storage 124) and prospecting (150), anyone's (the order
-    /// giver and the tasks test no faction: a worked bench counts for the player's research only when the player owns it, the storages are the
+    /// giver and the tasks test no faction: a worked bench counts for its owner or a resident using it (<see cref="ResearchFaction"/>), storages are the
     /// worker's faction's, <see cref="StoresFor"/>, and a prospect's result goes to the Prospecting window, <c>Task_Prospecting</c>): on a complete
     /// site that has its machine (or a turret's post), else the order is gone (<see cref="OrderVerdict.Gone"/>); a machine that needs no
     /// operator blocks it (<see cref="NoOperatorNeeded"/>, state 73, with no failure line); one already working that machine needs nothing more; the
@@ -876,14 +887,14 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
         string id = CanonicalSiteId(world, rawId);
         if (Site(world, id) is not { Complete: true } site || world.Machines.Find(id) is not { } m
             || order.Row == TaskType.UseTurret && TurretPostOf(site) is null) return OrderCheck.Gone;
+        if (WorkFrozen(world, site, cold)) return OrderCheck.Blocked(OwnerOffline(world, site), posted: true);
         if (order.Row == TaskType.OperateStorage)
         {
             if (!(m.Data.IsStorage || m.Data.IsFurnace) || m.Storage is null || m.Closed) return OrderCheck.Gone;
-            if (WorkFrozen(world, site)) return OrderCheck.Blocked(OwnerOffline(world, site), posted: true);
             return Able(cold) ? OrderCheck.Run : OrderCheck.Blocked();
         }
-        if (WorkFrozen(world, site)) return OrderCheck.Blocked(OwnerOffline(world, site), posted: true);
-        if (order.Row == TaskType.OperateMachinery && NoOperatorNeeded(world, m)) return OrderCheck.Blocked();
+
+        if (order.Row == TaskType.OperateMachinery && NoOperatorNeeded(world, m, cold)) return OrderCheck.Blocked();
         if (order.Row == TaskType.OperateMachinery && OutputStuck(world, site, m, cold) is not null)
             return OrderCheck.Blocked(JobStuck.StateLine(StateType.IsMachineOutputFull));
         if (order.Row == TaskType.OperateMachinery && EmptyUnfilled(world, site, m, cold))
@@ -2114,7 +2125,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
         {
             checkedLive = true;
             site = Site(world, m);
-            live = site is { Complete: true } && Live(world, m);
+            live = site is { Complete: true } && Live(world, m, shared: true);
         }
 
         return live;
@@ -2188,7 +2199,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     {
         var cold = world.Characters.Cold(i)!;
         if (cold.OperateSite is not { } id || Site(world, id) is not { Complete: true } site
-            || WorkFrozen(world, site) || world.Machines.Find(id) is not { } m || !Able(cold))
+            || WorkFrozen(world, site, cold) || world.Machines.Find(id) is not { } m || !Able(cold))
         {
             End(world, i);
             return;
@@ -2196,7 +2207,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
 
         // A machine needing no operator ends his trip and walk (row 87's 73); a "Hauling to" filler fills while the input takes more.
         cold.Operating = false;
-        bool idle = NoOperatorNeeded(world, m) && !FillsInputs(cold, m);
+        bool idle = NoOperatorNeeded(world, m, cold) && !FillsInputs(cold, m);
         if (Hauling(world, cold) is { } haul)
         {
             cold.OperateToolHeld = false;
@@ -2246,7 +2257,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
 
         // A full output still there after the haul's take, an empty input nobody can fill, or nothing to work on ends the operating (the plan step
         // on 87's !63, !62 and 73): the order leaves, a job is blocked (#2084, #3292).
-        if (NoOperatorNeeded(world, m) || IsOutputFull(m) || EmptyUnfilled(world, site, m, cold, RunningJobReach(cold)))
+        if (NoOperatorNeeded(world, m, cold) || IsOutputFull(m) || EmptyUnfilled(world, site, m, cold, RunningJobReach(cold)))
         {
             End(world, i);
             return;
@@ -2262,8 +2273,9 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// (<see cref="OfflineProtection.FrozenSite(World, string)"/>). A rock outside a player town records its last miner's faction, but is not part of
     /// that faction's frozen base.
     /// </summary>
-    static bool WorkFrozen(World world, BuildSite site) =>
-        world.Offline.FrozenSite(world, site.Id, site) && (site.Town != 0 || !IsNatural(site.Id));
+    static bool WorkFrozen(World world, BuildSite site, CharacterCold worker) =>
+        world.Offline.FrozenSite(world, site.Id, site) && (site.Town != 0 || !IsNatural(site.Id))
+        && !OutpostResidents.SharedWorkshop(world, site, worker.Faction);
 
     /// <summary>
     /// What a player is told whose order or item move a frozen site refuses (<see cref="WorkFrozen"/>): whose absence keeps it shut.
@@ -2287,8 +2299,8 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// </summary>
     bool RefusedFrozen(World world, SimCommand command, string id)
     {
-        if (!world.Offline.FrozenSite(world, id)) return false;
-        if (Site(world, id) is { } site && WorkFrozen(world, site) && OwnerOffline(world, site) is { } why) world.Post(command, why);
+        if (!OutpostResidents.Blocked(world, id, world.Players.FactionIndexOf(command))) return false;
+        if (Site(world, id) is { } site && OwnerOffline(world, site) is { } why) world.Post(command, why);
 
         return true;
     }
@@ -2473,7 +2485,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
 
         // No clamp on s: a stat above 100 lifts it past 1.4 (Verified, FUN_1408852a0 hands the lerp straight to the work slot in FUN_14035bc90).
         float s = skill < 0 ? 1 : Lerp(0.5f, 1.4f, skill / 100);
-        if (m.Data.IsResearch) return ResearchStep(world, m, s, dt, contributions);
+        if (m.Data.IsResearch) return ResearchStep(world, m, cold, s, dt, contributions);
         if (m.Data.IsCrafting)
         {
             m.Smith = world.Characters.IdOf(i);
@@ -2635,7 +2647,13 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// Whether a machine updates: always with <see cref="UnloadedProduction"/>, else only in an active zone (Verified, ZoneManager updates the
     /// buildings of its active zones only).
     /// </summary>
-    bool Live(World world, Machine m) => !world.Offline.FrozenSite(world, m.Site, RegisteredSite(world, m)) && (UnloadedProduction || InActiveZone(world, m));
+    bool Live(World world, Machine m, bool shared = false)
+    {
+        var site = RegisteredSite(world, m);
+        if (shared ? GridFrozen(world, m, site) : world.Offline.FrozenSite(world, m.Site, site)) return false;
+
+        return UnloadedProduction || InActiveZone(world, m);
+    }
 
     /// <summary>
     /// Whether a machine stands in an active zone (every zone counts as active when the world tracks none).
@@ -2923,16 +2941,16 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// <c>dontNeedWorkRightNow</c> (vfunc <c>0x4e8</c>, <b>Verified</b>): a growing watered farm (<see cref="FarmNeedsNoWork"/>) or the player's
     /// research bench with no current research (<c>FUN_1402995e0</c>); a constant 0 for every other machine, crafting benches included.
     /// </summary>
-    bool NeedsNoWork(World world, Machine m) =>
-        m.Data.IsResearch && BenchResearch(world, m) is { Queue.Count: 0 } || FarmNeedsNoWork(m);
+    bool NeedsNoWork(World world, Machine m, CharacterCold? worker = null) =>
+        m.Data.IsResearch && ResearchFaction(world, m, worker) is { Research.Queue.Count: 0 } || FarmNeedsNoWork(m);
 
     /// <summary>
     /// Whether row 87's state 73 <c>machineHasFreeOperatorSlot</c> fails for want of work (<c>FUN_140598de0</c>, <b>Verified</b>): the machine needs
     /// none (<see cref="NeedsNoWork"/>), or it is a crafting bench with an empty queue (status 3, <c>FUN_1402b5680</c>, which a full output
     /// outranks), so nobody stands at it training its stat (#3292). Completed and paused bills leave no work for the operator.
     /// </summary>
-    bool NoOperatorNeeded(World world, Machine m) =>
-        NeedsNoWork(world, m) || m.Craft is { NextCraft: null } && !IsOutputFull(m);
+    bool NoOperatorNeeded(World world, Machine m, CharacterCold worker) =>
+        NeedsNoWork(world, m, worker) || m.Craft is { NextCraft: null } && !IsOutputFull(m);
 
     /// <summary>
     /// <c>FarmBuilding::eat</c> (<c>FUN_1400e5e60</c>, docs/game/ai-tasks.md "Eating crops"): adds <paramref name="amount"/> (the eater's age, 1, x
@@ -3028,9 +3046,14 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     readonly Dictionary<int, List<Machine>> _batchBenches = [];
 
     /// <summary>
-    /// The inputs to bench ownership for registered sites. A layout edit includes a change of owner or completion.
+    /// Non-private benches to check against each resident's live plot and permissions. Sites outside the registry are always rechecked.
     /// </summary>
-    (long World, long Machines, long Layout, int Roster) _benchStamp;
+    readonly List<Machine> _sharedBenches = [];
+
+    /// <summary>
+    /// The inputs to bench grouping for registered sites. A layout edit includes a change of owner or completion.
+    /// </summary>
+    (long World, long Machines, long Layout, long Access, int Roster) _benchStamp;
 
     /// <summary>
     /// Benches without a registered building, including sites still to be resolved. Their owner is checked on every batch.
@@ -3130,24 +3153,30 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     }
 
     /// <summary>
-    /// The human faction a complete bench works for: its building's owner, whatever its town association; null for an incomplete building or one no
-    /// human faction owns.
+    /// The human faction that owns a complete bench, whatever its town association.
     /// </summary>
-    PlayerFaction? BenchOwner(World world, Machine machine) =>
-        Site(world, machine) is { Complete: true } site ? world.Players.Played(site.Owner) : null;
+    PlayerFaction? BenchOwner(World world, Machine machine) => ResearchFaction(world, machine, null);
 
     /// <summary>
-    /// The research the bench <paramref name="machine"/> works for (<see cref="BenchOwner"/>'s); null when it works for none.
+    /// Residents work on their own queue at a shared bench. Other helpers and town NPCs still contribute to the owner's research.
     /// </summary>
-    ResearchState? BenchResearch(World world, Machine machine) => BenchOwner(world, machine)?.Research;
+    PlayerFaction? ResearchFaction(World world, Machine machine, CharacterCold? worker)
+    {
+        if (Site(world, machine) is not { Complete: true } site) return null;
+
+        var faction = world.Players.OfCharacter(worker);
+        if (faction is not null && OutpostResidents.MayShare(world, site, faction.Index)) return faction;
+
+        return world.Players.Played(site.Owner);
+    }
 
     /// <summary>
     /// One operator's work at a research bench (<b>Observed</b>, <c>FUN_14029b8d0</c> and <c>FUN_140836b70</c>): <c>rate x s</c>, x 0.6 for each
     /// earlier contribution this tick, adds that x dt seconds to the first queued research, which completes past <c>hours x G/24</c>.
     /// </summary>
-    bool ResearchStep(World world, Machine m, float s, float dt, int[] contributions)
+    bool ResearchStep(World world, Machine m, CharacterCold worker, float s, float dt, int[] contributions)
     {
-        if (BenchOwner(world, m) is not { } owner) return false;
+        if (ResearchFaction(world, m, worker) is not { } owner) return false;
 
         var research = owner.Research;
         float c = m.Data.Rate * WorkFactor(world, m) * s;
@@ -3435,23 +3464,27 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     }
 
     /// <summary>
-    /// Reuses the grouping while the same complete benches belong to the same players.
+    /// Reuses the grouping while the same complete benches belong to the same players with the same use settings.
     /// </summary>
     void GroupBenches(World world)
     {
-        var stamp = (world.Epoch, world.Machines.Revision, world.Buildings.LayoutRevision, world.Players.Version);
+        var buildings = world.Buildings;
+        var stamp = (world.Epoch, world.Machines.Revision, buildings.LayoutRevision, buildings.RegisteredAccessRevision, world.Players.Version);
         if (_benchStamp == stamp && OtherBenchesMatch(world)) return;
 
         _batchBenches.Clear();
+        _sharedBenches.Clear();
         _otherBenches.Clear();
         foreach (var m in world.Machines.ResearchBenches)
         {
             if (m.Storage is null) continue;
 
             var owner = BenchOwner(world, m);
-            if (RegisteredSite(world, m) is null) _otherBenches.Add((m, owner));
+            var site = RegisteredSite(world, m);
+            if (site is null) _otherBenches.Add((m, owner));
             if (owner is null) continue;
 
+            if (site?.UseAccess != AccessTier.Private) _sharedBenches.Add(m);
             if (!_batchBenches.TryGetValue(owner.Ordinal, out var list)) _batchBenches[owner.Ordinal] = list = [];
             list.Add(m);
         }
@@ -3476,35 +3509,35 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     /// The research benches of <paramref name="faction"/> whose items count toward and pay costs (<b>Verified</b>, <c>FUN_14082e750</c>,
     /// <c>FUN_14082e810</c>, <c>FUN_14082e900</c>, <c>FUN_1409fc450</c>): in singleplayer, benches in the 3 x 3 zones round the camera focus; on a
     /// multiplayer server, benches in the 3 x 3 zones round any present seat of <paramref name="faction"/> (#2475); without a focus, every bench.
+    /// Owned benches pay first. A shared bench lends its level only while in reach and permitted, never raising the resident's own level.
     /// </summary>
-    IEnumerable<Machine> Benches(World world, PlayerFaction faction) => Benches(world, faction, FactionFocusZones(world, faction));
-
-    /// <summary>
-    /// <see cref="Benches(World, PlayerFaction)"/> reusing a precomputed <paramref name="near"/> focus zone list.
-    /// </summary>
-    IEnumerable<Machine> Benches(World world, PlayerFaction faction, List<Meitou.Data.World.ZoneCoordinate>? near)
+    IEnumerable<(Machine Bench, int LentLevel)> Benches(World world, PlayerFaction faction, List<Meitou.Data.World.ZoneCoordinate>? near)
     {
-        if (world.ViewBatch.Current != 0)
+        bool batch = world.ViewBatch.Current != 0;
+        if (batch) EnsureResearchBatch(world);
+
+        var all = world.Machines.ResearchBenches;
+        var owned = all;
+        if (batch) owned = _batchBenches.TryGetValue(faction.Ordinal, out var group) ? group : [];
+
+        for (int i = 0; i < owned.Count; i++)
         {
-            EnsureResearchBatch(world);
-            if (!_batchBenches.TryGetValue(faction.Ordinal, out var owned)) yield break;
-
-            for (int i = 0; i < owned.Count; i++)
-            {
-                var m = owned[i];
-                if (near is null || NearAnyZone(m.Position, near)) yield return m;
-            }
-
-            yield break;
+            var m = owned[i];
+            if (!batch && (m.Storage is null || BenchOwner(world, m) != faction)) continue;
+            if (near is null || NearAnyZone(m.Position, near)) yield return (m, 0);
         }
 
-        foreach (var m in world.Machines.ResearchBenches)
+        if (world.Players.Mode != PlayerMode.FreeClans) yield break;
+
+        var shared = batch ? _sharedBenches : all;
+        for (int i = 0; i < shared.Count; i++)
         {
-            if (m.Storage is null || BenchOwner(world, m) != faction) continue;
-
+            var m = shared[i];
+            if (m.Storage is null) continue;
             if (near is not null && !NearAnyZone(m.Position, near)) continue;
+            if (Site(world, m) is not { } site || !OutpostResidents.MayShare(world, site, faction.Index)) continue;
 
-            yield return m;
+            yield return (m, m.Data.TechLevel);
         }
     }
 
@@ -3575,49 +3608,77 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     }
 
     /// <summary>
-    /// What the research benches hold, each item counted once: made on the first count asked of it, so a view that asks for many items (the research
-    /// list's costs) goes through the machines once instead of once per item.
+    /// Accessible research benches, in payment order. Counts each item once for the whole tech tree and keeps borrowed levels out of ResearchState.
     /// </summary>
-    sealed class BenchStock(IEnumerable<Machine> benches)
+    sealed class BenchStock
     {
         /// <summary>
-        /// The quantity held of each item record (null: not counted yet).
+        /// Benches whose materials were included in the quote.
         /// </summary>
-        Dictionary<string, int>? _held;
+        readonly List<Machine> _benches = [];
+
+        /// <summary>
+        /// The quantity held of each item record.
+        /// </summary>
+        readonly Dictionary<string, int> _held = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The faction's own bench level or a better level offered by its current shared benches.
+        /// </summary>
+        public int Level { get; }
+
+        /// <summary>
+        /// Adds up every bench's storage by item record and takes the best available level.
+        /// </summary>
+        public BenchStock(int level, IEnumerable<(Machine Bench, int LentLevel)> benches)
+        {
+            Level = level;
+            foreach (var (m, lentLevel) in benches)
+            {
+                _benches.Add(m);
+                Level = Math.Max(Level, lentLevel);
+                foreach (var i in m.Storage!.Items) _held[i.Record] = _held.GetValueOrDefault(i.Record) + i.Quantity;
+            }
+        }
 
         /// <summary>
         /// How many of <paramref name="item"/> the benches hold.
         /// </summary>
-        public int Of(string item) => (_held ??= Count()).GetValueOrDefault(item);
+        public int Of(string item) => _held.GetValueOrDefault(item);
 
         /// <summary>
-        /// Adds up every bench's storage by item record.
+        /// Pay one cost from the quoted benches in order.
         /// </summary>
-        Dictionary<string, int> Count()
+        public void Pay(World world, string item, int left)
         {
-            var held = new Dictionary<string, int>(StringComparer.Ordinal);
-
-            foreach (var m in benches)
+            foreach (var m in _benches)
             {
-                foreach (var i in m.Storage!.Items) held[i.Record] = held.GetValueOrDefault(i.Record) + i.Quantity;
-            }
+                var s = m.Storage!;
+                foreach (var i in s.Items.Where(i => i.Record == item).ToList())
+                {
+                    if (left == 0) break;
 
-            return held;
+                    int take = Math.Min(left, i.Quantity);
+                    i.Quantity -= take;
+                    if (i.Quantity == 0) s.Items.Remove(i);
+
+                    left -= take;
+                    if (take > 0) ItemUseObservers.Report(world, ItemUseKind.Research, item, CharacterId.None, m.Site, take, true);
+                }
+
+                if (left == 0) break;
+            }
         }
     }
 
     /// <summary>
     /// What the research benches of <paramref name="faction"/> hold (<see cref="Benches"/>).
     /// </summary>
-    BenchStock StockOf(World world, PlayerFaction faction) => new(Benches(world, faction));
+    BenchStock StockOf(World world, PlayerFaction faction) =>
+        new(faction.Research.BenchLevel, Benches(world, faction, FactionFocusZones(world, faction)));
 
     /// <summary>
     /// Whether the research is paid for, or the benches hold its cost.
-    /// </summary>
-    bool Affordable(World world, PlayerFaction faction, ResearchData r) => Affordable(StockOf(world, faction), faction, r);
-
-    /// <summary>
-    /// <see cref="Affordable(World, PlayerFaction, ResearchData)"/> against <paramref name="stock"/>, the faction's benches' contents.
     /// </summary>
     bool Affordable(BenchStock stock, PlayerFaction faction, ResearchData r)
     {
@@ -3634,17 +3695,19 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     {
         var research = faction.Research;
         if (Research(id) is not { } r || !Available(research, r)) return;
+
+        var stock = StockOf(world, faction);
         int times = research.Times(id);
         int level = r.LevelAt(times);
-        if (level > research.BenchLevel)
+        if (level > stock.Level)
         {
-            world.Post(faction, research.BenchLevel == 0
+            world.Post(faction, stock.Level == 0
                 ? Loc.Tr("Research needs a research bench.")
                 : Loc.Tr("{1} needs a level {2,num} research bench.", ShownResearchName(r, times), level));
             return;
         }
 
-        if (!Affordable(world, faction, r))
+        if (!Affordable(stock, faction, r))
         {
             world.Post(faction, Loc.Tr("Not enough materials in the research benches for {1}.", ShownResearchName(r, times)));
             return;
@@ -3658,25 +3721,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
 
         if (!research.Paid.Contains(id, StringComparer.Ordinal))
         {
-            foreach (var (item, count) in r.CostAt(times))
-            {
-                int left = count;
-                foreach (var m in Benches(world, faction))
-                {
-                    var s = m.Storage!;
-                    foreach (var i in s.Items.Where(i => i.Record == item).ToList())
-                    {
-                        if (left == 0) break;
-                        int take = Math.Min(left, i.Quantity);
-                        i.Quantity -= take;
-                        if (i.Quantity == 0) s.Items.Remove(i);
-                        left -= take;
-                        if (take > 0) ItemUseObservers.Report(world, ItemUseKind.Research, item, CharacterId.None, m.Site, take, true);
-                    }
-
-                    if (left == 0) break;
-                }
-            }
+            foreach (var (item, count) in r.CostAt(times)) stock.Pay(world, item, count);
         }
 
         research.Enqueue(id);
@@ -3743,7 +3788,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     }
 
     /// <summary>
-    /// A hash of what <paramref name="faction"/>'s research benches hold (<see cref="Benches"/>: each bench's site, then its items' records and
+    /// A hash of what <paramref name="faction"/>'s research benches hold (<see cref="Benches"/>: each bench's site, loaned level, item records and
     /// quantities), so <see cref="CurrentResearchView"/> rebuilds at once when a bench or its stock changes and not on the other machines' changes:
     /// <see cref="MachineRegistry.Version"/> moves nearly every tick in a working base (wind, power, growing crops), which built the view every tick (#2528).
     /// The same pass adds the benches and their stock, value by value, to <paramref name="state"/>'s record of the view's inputs
@@ -3752,26 +3797,10 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
     int BenchStockKey(World world, PlayerFaction faction, ResearchViewState state, List<Meitou.Data.World.ZoneCoordinate>? focusZones)
     {
         var hash = new HashCode();
-        if (world.ViewBatch.Current != 0)
+        foreach (var (m, lentLevel) in Benches(world, faction, focusZones))
         {
-            EnsureResearchBatch(world);
-            if (_batchBenches.TryGetValue(faction.Ordinal, out var owned))
-            {
-                for (int i = 0; i < owned.Count; i++)
-                {
-                    var m = owned[i];
-                    if (focusZones is null || NearAnyZone(m.Position, focusZones)) AddBenchStock(m, ref hash, state);
-                }
-            }
-
-            return hash.ToHashCode();
-        }
-
-        foreach (var m in world.Machines.ResearchBenches)
-        {
-            if (m.Storage is null || BenchOwner(world, m) != faction) continue;
-            if (focusZones is not null && !NearAnyZone(m.Position, focusZones)) continue;
-
+            hash.Add(lentLevel);
+            state.Number(lentLevel);
             AddBenchStock(m, ref hash, state);
         }
 
@@ -3873,7 +3902,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
         var stock = StockOf(world, faction);
         var available = all.Where(r => Available(state, r)).Select(r => ResearchOptionOf(world, stock, faction, r)).ToArray();
         var tree = BuildResearchTree(world, stock, faction, all);
-        return new ResearchSnapshot(state.TechLevel, state.BenchLevel, queue, state.Rate, available)
+        return new ResearchSnapshot(state.TechLevel, stock.Level, queue, state.Rate, available)
         {
             Finished = state.Completed.Count,
             Known = state.Completed.ToHashSet(StringComparer.Ordinal),
@@ -3945,7 +3974,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
             progress = Math.Clamp(done / (hours * (MachineData.DaySeconds / 24)), 0f, 1f);
 
         bool affordable = !exhausted && Affordable(stock, faction, r);
-        bool benchTooLow = level > state.BenchLevel;
+        bool benchTooLow = level > stock.Level;
         bool reqsUnmet = !exhausted && !MetForQueue(state, r);
         bool isAvailable = !exhausted && !queued && Available(state, r);
 
@@ -4056,7 +4085,7 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
         string name = ShownResearchName(r, times);
         string category = ShownText.Record(r.Id, r.Category, "category");
 
-        return new ResearchOption(r.Id, name, category, level, hours, Affordable(stock, faction, r), level > state.BenchLevel, progress)
+        return new ResearchOption(r.Id, name, category, level, hours, Affordable(stock, faction, r), level > stock.Level, progress)
         {
             Description = ShownText.Record(r.Id, r.Description, "description"),
             Paid = paid,

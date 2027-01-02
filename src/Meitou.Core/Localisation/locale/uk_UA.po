@@ -10979,6 +10979,9 @@ msgstr "Яке сховище ваші персонажі самі вибира�
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Хто може торгувати біля цього прилавка й бачити його пропозиції на вкладці \"Ринок\". Приватне: лише ваша фракція. Союзне: постійні союзники. Коаліція: союзники й товариші по коаліції. Загальне: усі."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} Мешканці з правом доступу можуть використовувати цей стіл і книги в ньому для власних досліджень, навіть коли власник не в мережі."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Хто може тут працювати, носити сюди й звідси й користуватися інвентарем і чергою виготовлення. Приватне: лише ваша фракція. Союзне: постійні союзники. Коаліція: союзники й товариші по коаліції. Загальне: усі."
 
@@ -11425,6 +11428,9 @@ msgstr "Елітне підкріплення атакує {1}!"
 
 msgid "Raid strength"
 msgstr "Сила нападу"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Кожен аванпост враховується лише для його власника. Зі збільшенням кількості мешканців сила набігів не зростає."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Сила нападів зростає на {1}% за кожен рівень і за кожен додатковий аванпост, щонайбільше до {2}."

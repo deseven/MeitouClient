@@ -457,7 +457,9 @@ public sealed partial class LockSystem : IStateHashed, Player.IDutyRelease, IDut
         }
 
         if (n.Task == (byte)CharacterTask.Wander) return false;
-        if ((ShutIn(world, s) ?? HouseOnTheWay(world, s, asks: true)) is not { } door) return false;
+
+        var door = ShutIn(world, s) ?? GateOnTheWay(world, s, asks: true) ?? HouseOnTheWay(world, s, asks: true);
+        if (door is null) return false;
 
         StartDoorWay(world, s, door, n.Goal, n.Mode);
         return true;

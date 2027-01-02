@@ -848,7 +848,7 @@ public sealed partial class World
             Property = Construction.PropertyTransfers.ListingOf(this, inspected, viewer.Faction),
             Claimable = Construction.PropertyTransfers.ClaimListingOf(this, inspected, viewer.Faction),
             Reclaim = Players.Reclaims.ViewOf(this, population, inspected, viewer.Faction),
-            GateOpens = Construction.TownLookup.HeldGateTown(this, inspected, viewer.Faction) is not null,
+            GateOpens = Construction.TownLookup.HeldGateTown(this, inspected, viewer.Faction) is { } town && !Offline.Frozen(town.Owner),
             Lease = Players.Leases.ViewOf(this, inspected, viewer.Faction),
             InnRental = Players.InnRentals.ViewOf(this, population, inspected, viewer.Faction),
             Sale = Construction.PropertyTransfers.SaleListingOf(this, inspected, viewer.Faction),

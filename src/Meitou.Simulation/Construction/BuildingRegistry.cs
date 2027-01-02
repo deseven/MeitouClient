@@ -747,6 +747,11 @@ public enum OutpostBuildAccess : byte
 public sealed partial class BuildingRegistry
 {
     /// <summary>
+    /// Current plot holders for door and workstation access, including in worlds without production simulation.
+    /// </summary>
+    internal OutpostResidents Residents { get; } = new();
+
+    /// <summary>
     /// The sites in creation order.
     /// </summary>
     readonly List<BuildSite> _sites = [];
@@ -900,7 +905,12 @@ public sealed partial class BuildingRegistry
     /// <summary>
     /// Structural changes, carrier moves and edits affecting furniture placement or power grid membership.
     /// </summary>
-    internal long LayoutRevision => Revision + Moves + _layoutEdits;
+    internal long LayoutRevision => MembershipRevision + Moves;
+
+    /// <summary>
+    /// Structural changes and site edits that affect plot membership. Moving a carrier cannot transfer a plot.
+    /// </summary>
+    internal long MembershipRevision => Revision + _layoutEdits;
 
     /// <summary>
     /// In-place edits reported by registered sites, including names and access tiers that do not change the layout.

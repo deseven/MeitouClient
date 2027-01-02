@@ -11016,6 +11016,9 @@ msgstr "캐릭터가 물건을 넣거나 꺼낼 때 자동으로 선택하는 �
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "이 판매대에서 거래하고 시장 탭에서 품목을 볼 수 있는 대상. 비공개: 내 세력만. 동맹: 영구 동맹. 연합: 동맹 및 연합원. 공개: 모두."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} 사용 권한이 있는 주민은 소유자가 오프라인일 때도 이 연구대와 안에 든 책으로 자기 세력의 연구를 진행할 수 있습니다."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "여기서 작업·운반하고 인벤토리와 제작 대기열을 사용할 수 있는 대상. 비공개: 내 세력만. 동맹: 영구 동맹. 연합: 동맹 및 연합원. 공개: 모두."
 
@@ -11465,6 +11468,9 @@ msgstr "정예 지원군이 {1}에 공격을 가하고 있습니다!"
 
 msgid "Raid strength"
 msgstr "습격 강도"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} 전초기지는 소유 세력의 전초기지 수에만 포함됩니다. 주민이 늘어나도 습격은 더 강해지지 않습니다."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "전초기지 등급이 한 단계 오르거나 전초기지가 하나 늘 때마다 습격 강도가 {1}%씩 증가합니다. 최대 {2}까지 증가합니다."

@@ -282,7 +282,7 @@ public sealed partial class ProductionSystem
     /// </summary>
     (int Layout, IReadOnlyList<TownlessBuilding> Source, Dictionary<int, List<TownlessBuilding>> ByGrid)? _townlessByGrid;
     /// <summary>
-    /// The machines the power step works this tick (none frozen, <see cref="OfflineProtection.FrozenSite"/>) in the registry's order, each with
+    /// The machines the power step works this tick (filtered by <see cref="GridFrozen"/>) in the registry's order, each with
     /// the site and power town its first pass resolved (<see cref="JoinGrids"/>); the later passes walk this list until membership changes.
     /// </summary>
     readonly List<PowerEntry> _powerPass = [];
@@ -324,14 +324,9 @@ public sealed partial class ProductionSystem
         float Yield, float Power, int Operators, bool Active, bool PowerOn, bool GetsBattery, bool Framed, bool Generating, bool Discharging);
 
     /// <summary>
-    /// The machine order, site resolution, building layout, town centres and rental assignments the current grids reflect.
+    /// The machine order, site resolution, building layout, town centres, rental assignments and resident access the current grids reflect.
     /// </summary>
-    (long Epoch, long Machines, long Sites, long Layout, int Towns, long Rentals) _gridStamp;
-
-    /// <summary>
-    /// Owners excluded by offline protection at the last grid rebuild.
-    /// </summary>
-    readonly HashSet<int> _frozenOwners = [];
+    (long Epoch, long Machines, long Sites, OutpostResidents.AccessStamp Access, int Towns, long Rentals) _gridStamp;
 
     /// <summary>
     /// Sites that can appear without a revision change, such as a natural rock waiting for its host.
@@ -535,20 +530,17 @@ public sealed partial class ProductionSystem
     }
 
     /// <summary>
-    /// The first pass of <see cref="PowerTick"/>: lists the machines it works (<see cref="_powerPass"/>, those not frozen: nothing later in the step
-    /// freezes or thaws a site, and the item use observers <c>BurnFuel</c> calls may not change world state) with their site and power town, joins
-    /// each grid in machine order. The state pass still runs on each grid update, even when membership is unchanged.
+    /// The first pass of <see cref="PowerTick"/> lists eligible machines in <see cref="_powerPass"/> with their site and power town, joining
+    /// each grid in machine order. Nothing later in the step freezes or thaws a site, and the item use observers <c>BurnFuel</c> calls may not
+    /// change world state. The state pass still runs on each grid update, even when membership is unchanged.
     /// </summary>
     bool JoinGrids(World world)
     {
-        var stamp = (world.Epoch, world.Machines.Revision, SiteStamp(world), world.Buildings.LayoutRevision, _townLayout,
+        var stamp = (world.Epoch, world.Machines.Revision, SiteStamp(world), OutpostResidents.Stamp(world), _townLayout,
             world.Players.InnRentals.TenantRevision);
-        var frozen = world.Offline.FrozenOwners;
-        if (_gridStamp == stamp && _frozenOwners.SetEquals(frozen) && PendingSitesUnchanged(world, _unresolved)) return false;
+        if (_gridStamp == stamp && PendingSitesUnchanged(world, _unresolved)) return false;
 
         _gridStamp = stamp;
-        _frozenOwners.Clear();
-        _frozenOwners.UnionWith(frozen);
         _unresolved.Clear();
         _powerPass.Clear();
         _variableEnvironment.Clear();
@@ -572,7 +564,7 @@ public sealed partial class ProductionSystem
             var m = machines[i];
             var site = TrackedSite(world, m, _unresolved);
 
-            if (world.Offline.FrozenSite(world, m.Site, RegisteredSite(world, m))) continue;
+            if (GridFrozen(world, m, RegisteredSite(world, m))) continue;
 
             int town = PowerTownOf(world, m, site);
             byte powerMode = RegisterInGrid(m, site, town);
@@ -585,6 +577,13 @@ public sealed partial class ProductionSystem
 
         return true;
     }
+
+    /// <summary>
+    /// A frozen host can still supply wind power and run shared production machines for residents.
+    /// </summary>
+    static bool GridFrozen(World world, Machine machine, BuildSite? site) =>
+        world.Offline.FrozenSite(world, machine.Site, site)
+        && (site is not { Hibernated: false } || !OutpostResidents.SuppliesGrid(world, site, machine));
 
     /// <summary>
     /// Builds the smaller input lists at membership changes. Outside can change without moving interior furniture to another parent.
@@ -645,7 +644,7 @@ public sealed partial class ProductionSystem
             return default;
 
         var site = resolved.Site;
-        if (world.Offline.FrozenSite(world, m.Site, resolved.Registered ? site : null)) return new GridRow(true, true, default);
+        if (GridFrozen(world, m, resolved.Registered ? site : null)) return new GridRow(true, true, default);
         if (!site.Complete || IsTownWork(m.Site)) return new GridRow(true, false, new PowerEntry(m, site, NoPowerTown, 1));
         if (KnownPowerTown(world, site) is not { } town) return default;
 

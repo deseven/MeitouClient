@@ -534,27 +534,29 @@ public sealed class PlayerRoster
     }
 
     /// <summary>
-    /// Whether the locked <paramref name="door"/> of another faction lets <paramref name="faction"/> through, shutting and locking again behind it:
-    /// an inn tenant (<see cref="Construction.InnRentals.MayPassDoor"/>), or one the owner lets into the building (<see cref="LetIn"/>).
+    /// Whether another faction's locked or frozen door lets <paramref name="faction"/> through and shuts again behind it. A lock lifted for
+    /// someone passing still counts as a lock for the next arrival.
     /// </summary>
     internal bool MayPassDoor(World world, Locks.Fixture door, int faction) =>
-        InnRentals.MayPassDoor(world, door, faction) || LetIn(world, door.Building, faction);
+        InnRentals.MayPassDoor(world, door, faction)
+        || LetIn(world, door.Building, faction, door.Lock is { EffectivelyLocked: true } || door.ShutBehind == Meitou.Simulation.Locks.ShutBehind.Lock);
 
     /// <summary>
     /// Whether <paramref name="faction"/> may walk into and out of the locked <paramref name="building"/> of another faction: a tenant in it, or one
     /// its owner lets in (<see cref="LetIn"/>).
     /// </summary>
     internal bool EntersLocked(World world, string building, int faction) =>
-        InnRentals.HasTenantInBuilding(world, building, faction) || LetIn(world, building, faction);
+        InnRentals.HasTenantInBuilding(world, building, faction) || LetIn(world, building, faction, locked: true);
 
     /// <summary>
-    /// Whether the entry tier the owner chose for <paramref name="building"/> (<see cref="EntryTierOf"/>) names <paramref name="faction"/>: Ally or
-    /// Coalition. A public building's lock holds for everyone, and a frozen owner's (<see cref="OfflineProtection.Frozen"/>) lets no ally in.
+    /// Whether <paramref name="faction"/> has entry rights as an outpost resident, or the owner lets it through by treaty while active.
     /// </summary>
-    bool LetIn(World world, string building, int faction)
+    bool LetIn(World world, string building, int faction, bool locked)
     {
         int owner = world.Fixtures.DoorOwner(building);
-        if (faction < 0 || owner == faction || !IsPlayed(owner) || Relations is not { } rel || world.Offline.Frozen(owner)) return false;
+        if (faction < 0 || owner == faction || !IsPlayed(owner)) return false;
+        if (Construction.OutpostResidents.Passes(world, building, faction, locked)) return true;
+        if (Relations is not { } rel || world.Offline.Frozen(owner)) return false;
 
         var tier = EntryTierOf(world, building);
         return tier is Data.Gameplay.AccessTier.Ally or Data.Gameplay.AccessTier.Coalition && rel.AllowsAccess(tier.Value, faction, owner);

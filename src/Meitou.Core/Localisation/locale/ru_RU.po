@@ -11024,6 +11024,9 @@ msgstr "Какие склады ваши персонажи выбирают с�
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Кто может торговать за этим прилавком и видеть товары на вкладке Рынок. Личное: только ваша фракция. Союзник: постоянные союзники. Коалиция: союзники и участники коалиции. Общее: все."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} Жители с правом доступа могут использовать этот стол и книги в нём для своих исследований, даже когда владелец не в сети."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Кто может здесь работать, носить грузы и пользоваться инвентарём и очередью крафта. Личное: только ваша фракция. Союзник: постоянные союзники. Коалиция: союзники и участники коалиции. Общее: все."
 
@@ -11473,6 +11476,9 @@ msgstr "Элитное подкрепление атакует {1}!"
 
 msgid "Raid strength"
 msgstr "Сила налёта"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Каждый аванпост учитывается только у его владельца. От числа жителей сила набегов не растёт."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Сила налётов растёт на {1}% за каждый уровень и за каждый дополнительный аванпост, максимум до {2}."

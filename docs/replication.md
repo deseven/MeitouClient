@@ -93,7 +93,7 @@ scans, character fills and machine selection on workers. Results are
 collected in faction order. Below `World.ParallelFromJobs` the tick thread does the work.
 
 **Observed** in `ProductionSystem.GroupBenches` and `CraftStationViews`. Research benches stay grouped by owner across sends while
-machines, building layout and roster match. Focus zones and stock are checked separately. Crafting groups also track names, use tiers,
+machines, building layout, use tiers and roster match. Focus zones, [resident access](simulation.md#outpost-residents) and stock are checked separately. Crafting groups also track names,
 towns and tenants. Both recheck sites outside the registry, including unresolved sites. Crafting also rechecks town ruins and modded names.
 `MachineOwnershipCache` keeps groups while owners and use tiers match. With stable machine order and registry, it reads changed building ids
 from the journal and rechecks sites outside it. Missing history requires a full comparison. Unresolved sites are checked even without edits.
@@ -331,7 +331,7 @@ answer for any seat); `ISnapshotSource.Publish(world)` keeps its signature (its 
 | `Machines` | Seat | every machine's view; the storage of a machine whose window the seat shows, and the seat's open container as a last machine | neutral: every machine unshown (`ReplicationParts.PublicMachines`); `SeatPart.ShownMachines` and the container are the overlay |
 | `MachinesVersion` | Public | the machines' view list, which changes only when a neutral view does |  |
 | `ContainerSections` | Seat | `ContainerSections.Published(world, seat)`: the sections of the containers the seat shows | neutral empty |
-| `Research` | Faction | `ProductionSystem.ResearchView(world, faction)` | on a server, the cost counts use the benches near every present seat of `faction` that sent a focus (`FactionFocusZones`) |
+| `Research` | Faction | `ProductionSystem.ResearchView(world, faction)` | costs use owned and permitted shared benches near any present seat of `faction` that sent a focus (`FactionFocusZones`) |
 | `CraftStations` | Faction | crafting machines the faction may order crafts at: its own, an NPC ally's and another clan's whose [access](simulation.md#public-use) is open to it |  |
 | `Crafts` | Faction | options of the stations in `CraftStations`, unlocked by the faction's research |  |
 | `Smiths` | Public | each crafting bench's smith |  |
@@ -1769,7 +1769,7 @@ Whatever the rules, the characters of players who are not there leave the world 
   door damage, machine work, farm growth and power consumption pause even with another player nearby. Natural deposits outside a player town remain
   mineable when the last miner's faction goes offline. A player who orders work at a frozen machine or moves items in or out of one is told
   "{1} is offline." (`ProductionSystem.OwnerOffline`), and a job there is passed over with the same line in the job queue. What an inn tenant
-  rents follows the tenant's presence instead of the landlord's.
+  rents follows the tenant's presence. [Outpost residents](simulation.md#outpost-residents) can use shared workshops and wind power.
 - `adaptivePatrolSpawns` (default on) lets new wild patrols use [closer positions](simulation.md#off-screen-tier) on crowded servers.
 - `localPatrols` (default on) keeps [wild patrols](dedicated-server.md#server-config) closer to their spawn across connected player areas.
 - `raidBudget` limits simultaneous hostile campaigns against players across the server (default 20). Queued and returning raids cost no slots.
@@ -1785,17 +1785,20 @@ Whatever the rules, the characters of players who are not there leave the world 
   Upcoming Events names the target outpost. Scheduled delays stand.
   Territorial rolls and immediate requests count down the straight-line trip from home at the campaign leader's unloaded speed.
   The final approach, gate fights and retreat run normally. Friendly visits and raids already marching are unchanged.
-- Doors and gates of a base frozen by `freezeOffline` do not open for others, inn tenants excepted, and no button or open order works on them.
+- A base frozen by `freezeOffline` admits [outpost residents](simulation.md#outpost-residents) and inn tenants at permitted entrances.
+  Manual gate toggles stay disabled while frozen.
   Whoever stands in a house of it may still walk out: the door opens for them, after 3.3 game seconds of unlocking if it is locked when they plan
   their way (`LockSystem.PassesFrozen`, `WayOut`).
   Such a door shuts again, and locks if it was locked, once nobody is on the way out through it, whoever else stands there; it waits up to
   60 game seconds for the opener's animals still inside. The owner's own lock
   setting stays as it was. What it still has to do is kept until it is shut, in a save too (`Fixture.ShutBehind`, `CloseBehindDoors`). Known
-  limits: a gate lets nobody but tenants out of a walled yard, an animal alone in a house opens no door, and somebody waiting right outside can
+  limits: a gate lets only residents and inn tenants out of a walled yard, an animal alone in a house opens no door, and somebody waiting right outside can
   slip in while the door is open for another.
 - **Observed** in `RaidStrength` and `GatheringGoal`. `raidScaling` (Clans only) sets a hostile raid's initial recruitment goal. `combined`
   (default) adds 50% of base per extra outpost and per target [town level](game/factions-squads-towns.md#campaigns), capped at 5x.
   One tier 3 city calls for 2.5x, six for 5x. An unattended shack counts. Hibernated outposts and pre-existing towns do not.
+  Each outpost counts only for its owner. Extra players and resident factions add no multiplier or separate raid roll for that city.
+  Only the owner's buildings count toward its tier (`LevelCountsOf`). A resident online alone does not lift the owner's offline protection.
   `outposts` counts only additional outposts (up to 3x at five). `tier` counts only the target's level (1x to 2.5x).
   `off` keeps the usual size. Whole squads join as available. The minimum needed to launch, target eligibility and raid frequency stay the same.
   Plots shows the clan's outpost count and multiplier relative to the server's base raid size. The summary uses all outposts before filtering

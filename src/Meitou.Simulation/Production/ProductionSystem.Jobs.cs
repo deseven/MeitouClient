@@ -1337,7 +1337,7 @@ public sealed partial class ProductionSystem
         if (job.Site is not { } id || Site(world, id) is not { } site) return Nothing;
         if (Vector3.DistanceSquared(at, site.Position) >= JobRangeSq) return Stuck(JobStuckKind.TooFar);
         if (!site.Complete) return Stuck(JobStuckKind.Unbuilt);
-        if (WorkFrozen(world, site)) return Stuck(JobStuckKind.OwnerOffline, AbsentHolder(world, site));
+        if (WorkFrozen(world, site, cold)) return Stuck(JobStuckKind.OwnerOffline, AbsentHolder(world, site));
         if (Ensure(world, site) is not { } m) return Nothing;
 
         switch (job.Type)
@@ -1506,7 +1506,11 @@ public sealed partial class ProductionSystem
         // started the job and ended it as the operator arrived, over and over (#546).
         if (!Powered(world, site, m)) return Stuck(JobStuckKind.NoPower);
         if (m.Health * m.ProductionMult <= 0) return m.Health <= 0 ? Stuck(JobStuckKind.Broken) : Nothing;
-        if (m.Data.IsResearch) return world.Players.ResearchOf(site.Owner).Queue.Count > 0 ? null : Stuck(JobStuckKind.QueueEmpty);
+        if (m.Data.IsResearch)
+        {
+            var research = ResearchFaction(world, m, cold)?.Research ?? world.Players.ResearchOf(site.Owner);
+            return research.Queue.Count > 0 ? null : Stuck(JobStuckKind.QueueEmpty);
+        }
         if (m.Farm is { } f) return FarmNoWork(world, site, m, f, cold, reach);
 
         // A held output is no work: the operator goes on to the next job (a code mod's production hold). A bench's front craft is held only when
@@ -2177,10 +2181,10 @@ public sealed partial class ProductionSystem
         }
 
         if (cold.HaulTo is not { } storeId || cold.HaulSite is not { } at
-            || Site(world, storeId) is not { Complete: true }
+            || Site(world, storeId) is not { Complete: true } target || WorkFrozen(world, target, cold)
             || world.Machines.Find(storeId) is not { } store || !ValidHaulTarget(store, Ditching(cold))
             || Site(world, at) is not { Complete: true } atSite || world.Machines.Find(at) is not { } there || !Able(cold)
-            || cold.Inventory is not { } inv)
+            || WorkFrozen(world, atSite, cold) || cold.Inventory is not { } inv)
         {
             End(world, slot);
             return;

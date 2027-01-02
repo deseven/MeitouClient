@@ -863,7 +863,10 @@ sealed class BuildingSelection(PlayerInterface player)
 
         string value = AccessTierLabel(tier);
         string colour = AccessTierColour(tier);
-        string tip = isCounter ? CounterAccessTip : isBed ? BedAccessTip : AccessTip;
+        string tip = isCounter ? CounterAccessTip
+            : isBed ? BedAccessTip
+            : machine is { Function: Data.Gameplay.Construction.MachineData.ResearchFunction } ? ResearchAccessTip
+            : AccessTip;
         string action = isCounter ? "meitou:building-trade-access" : "meitou:building-public-use";
         stats.Add(playerSite
             ? new(Loc.Tr("Access:"), value, PlayerInterface.MainColour, colour, tip, action, ButtonWidth: 0.36f)
@@ -929,6 +932,12 @@ sealed class BuildingSelection(PlayerInterface player)
     /// The Access line's tooltip for storages and crafting stations.
     /// </summary>
     static string AccessTip => Loc.Tr("Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone.");
+
+    /// <summary>
+    /// A shared bench exposes its books to residents as well as granting them its tech level.
+    /// </summary>
+    static string ResearchAccessTip =>
+        Loc.Tr("{1} Residents with access can use this bench and its books for their own research even while the owner is offline.", EntryAccessTip);
 
     /// <summary>
     /// The Access line's tooltip for player-built beds.

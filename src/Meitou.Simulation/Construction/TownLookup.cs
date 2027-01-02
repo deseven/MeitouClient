@@ -149,29 +149,20 @@ public static class TownLookup
     public static bool HoldsIn(World world, PlayerTown town, int faction)
     {
         if (faction < 0 || faction == town.Owner) return false;
-        if (world.Players.InnRentals.HasTenantInTown(world, town.Number, faction)) return true;
 
-        foreach (var site in world.Buildings.All)
-        {
-            if (PlotTown(world, site, faction) == town.Number) return true;
-        }
-
-        return false;
+        return world.Players.InnRentals.HasTenantInTown(world, town.Number, faction)
+            || OutpostResidents.PlotTowns(world, faction)?.Contains(town.Number) == true;
     }
 
     /// <summary>
-    /// Adds to <paramref name="into"/> every outpost <paramref name="faction"/> holds a house in (<see cref="HoldsIn"/>), in one pass over the
-    /// buildings.
+    /// Adds to <paramref name="into"/> every outpost <paramref name="faction"/> holds a house or inn rental in (<see cref="HoldsIn"/>).
     /// </summary>
     public static void HeldOutposts(World world, int faction, HashSet<int> into)
     {
         if (faction < 0) return;
 
         world.Players.InnRentals.TenantTowns(world, faction, into);
-        foreach (var site in world.Buildings.All)
-        {
-            if (PlotTown(world, site, faction) is > 0 and var town) into.Add(town);
-        }
+        if (OutpostResidents.PlotTowns(world, faction) is { } plots) into.UnionWith(plots);
 
         into.RemoveWhere(number => world.Buildings.FindTown(number) is not { } town || town.Owner == faction);
     }
@@ -187,7 +178,7 @@ public static class TownLookup
         for (int i = from; i < to; i++)
         {
             var site = world.Buildings.All[i];
-            if (site.Owner < 0 || site.Container is not null) continue;
+            if (site.Owner < 0 || site.Container is not null || site.Hibernated || site.Destroyed) continue;
 
             // The plot's own outpost, its root's, before its record tests, which cost more: nearly every building stands in none or its owner's.
             if (MemberTown(world, world.Buildings.TownRoot(site)) is not { } member || member.Owner == site.Owner) continue;
@@ -198,12 +189,6 @@ public static class TownLookup
             set.Add(plot.Town);
         }
     }
-
-    /// <summary>
-    /// The outpost <paramref name="site"/> is a plot of when <paramref name="faction"/> owns it (<see cref="PropertyScope.PlotRefOf"/>); 0 otherwise.
-    /// </summary>
-    static int PlotTown(World world, BuildSite site, int faction) =>
-        site.Owner == faction && site.Container is null && PropertyScope.PlotRefOf(world, site.Id, faction) is { } plot ? plot.Town : 0;
 
     /// <summary>
     /// The canonical building key of <paramref name="site"/>'s <see cref="BuildSite.Container"/> (a player site's id, or a level building's
@@ -293,9 +278,15 @@ public static class TownLookup
     /// </summary>
     public static PlayerTown? HeldGateTown(World world, string? building, int faction)
     {
-        if (building is null || world.Buildings.Find(building) is not { Container: null } site) return null;
-        if (world.SystemOf<ConstructionSystem>()?.FunctionKey(site.Record) != TownRefit.Gate) return null;
+        if (building is null || world.Buildings.Find(building) is not { Complete: true, Destroyed: false, Hibernated: false } site) return null;
+        if (!IsGate(world, site)) return null;
 
         return MemberTown(world, site) is { Twin: false } town && town.Owner == site.Owner && HoldsIn(world, town, faction) ? town : null;
     }
+
+    /// <summary>
+    /// Outpost gate access is for a freestanding gate, never a building's interior doors or furniture.
+    /// </summary>
+    internal static bool IsGate(World world, BuildSite site) =>
+        site.Container is null && world.SystemOf<ConstructionSystem>()?.FunctionKey(site.Record) == TownRefit.Gate;
 }

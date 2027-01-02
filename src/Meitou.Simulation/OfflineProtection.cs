@@ -13,7 +13,12 @@ sealed class OfflineProtection
     /// <summary>
     /// Active human factions without a connected player, excluding the server's local seat from the count.
     /// </summary>
-    readonly HashSet<int> _offline = [];
+    HashSet<int> _offline = [];
+
+    /// <summary>
+    /// Reused across ticks to detect a change of frozen owners even when neither faction has a loaded character.
+    /// </summary>
+    HashSet<int> _previousOffline = [];
 
     /// <summary>
     /// Dissolved human factions (<see cref="Player.PlayerFaction.Dissolved"/>): abandoned rather than offline, so <see cref="Frozen"/> and
@@ -88,9 +93,14 @@ sealed class OfflineProtection
     public bool Frozen(int owner) => _freeze && _offline.Contains(owner);
 
     /// <summary>
-    /// Factions whose sites are suspended, for comparing cached grid membership. Empty when offline simulation continues.
+    /// Changes to the set of suspended factions invalidate the shared power grid and workstation lists.
     /// </summary>
-    internal IReadOnlyCollection<int> FrozenOwners => _freeze ? _offline : Array.Empty<int>();
+    internal long FrozenRevision { get; private set; }
+
+    /// <summary>
+    /// Whether a machine can be unavailable because of its owner's absence.
+    /// </summary>
+    internal bool HasFrozen => _freeze && _offline.Count > 0;
 
     /// <summary>
     /// Whether <paramref name="seat"/> is a remote one that has not confirmed its starter yet (<see cref="Player.PlayerSeat.Starter"/>), or plays
@@ -160,6 +170,7 @@ sealed class OfflineProtection
     /// </summary>
     public void Begin(World world)
     {
+        bool wasFrozen = _freeze;
         _freeze = world.Settings.Server?.FreezeOffline == true;
         _noRaids = world.Settings.Server?.NoOfflineRaids == true;
         _noBreakIns = world.Settings.Server?.NoOfflineBreakIns == true;
@@ -167,6 +178,7 @@ sealed class OfflineProtection
         _cagesOpen = world.Settings.Server?.OfflineCagesOpen == true;
         FindHeld(world);
         if (_freeze || _noRaids || _noBreakIns || _noWar || _cagesOpen) FindOffline(world);
+        if (wasFrozen != _freeze || _freeze && !_offline.SetEquals(_previousOffline)) FrozenRevision++;
 
         if (_held.Count > 0 || _heldCharacters.Count > 0 || _freeze && _offline.Count > 0 || world.Departures.Any)
             Suspend(world.Characters, world.TickSeconds, world.MaxKoSeconds);
@@ -217,6 +229,7 @@ sealed class OfflineProtection
     /// </summary>
     void FindOffline(World world)
     {
+        (_previousOffline, _offline) = (_offline, _previousOffline);
         _offline.Clear();
         _dissolved.Clear();
         foreach (var faction in world.Players.Factions)

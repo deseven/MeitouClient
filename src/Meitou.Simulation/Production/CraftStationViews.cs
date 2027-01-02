@@ -7,7 +7,7 @@ namespace Meitou.Simulation.Production;
 /// <summary>
 /// The crafting stations each human faction's Craft tab lists (<see cref="ProductionSystem.CraftStationsView(World, PlayerFaction)"/>). The
 /// standing stations are shared across a batch of faction views (<see cref="Publishing.FactionViewBatch"/>). Each faction's list is picked out
-/// of them in the machines' order and handed out again while neither the stations nor the faction's allies changed.
+/// of them in the machines' order and handed out again while the stations, alliances and resident access are unchanged.
 /// </summary>
 /// <param name="standing">The site of a crafting machine's station while it stands, else null.</param>
 /// <param name="production">The source of the faction's allies and their standings.</param>
@@ -47,7 +47,7 @@ sealed class CraftStationViews(Func<World, Machine, BuildSite?> standing, Produc
     long _found;
 
     /// <summary>
-    /// The places in <see cref="_stations"/>, ascending, of the stations the same factions list: those of one owner, use access and tenant.
+    /// The places in <see cref="_stations"/>, ascending, grouped by owner, use access and tenant. A group can span several outposts.
     /// </summary>
     readonly Dictionary<(int Owner, AccessTier Tier, int Tenant), List<int>> _groups = [];
 
@@ -188,9 +188,9 @@ sealed class CraftStationViews(Func<World, Machine, BuildSite?> standing, Produc
     #region The factions' lists
 
     /// <summary>
-    /// The list last handed to a faction, with the <see cref="_found"/> and the <see cref="ProductionSystem.AlliesStamp"/> it was picked at.
+    /// The faction's last list and the inputs that selected it. A residency change can affect the selection without changing the stations.
     /// </summary>
-    sealed record FactionList(long Found, (long, int) Allies, IReadOnlyList<CraftStationView> Stations);
+    sealed record FactionList(long Found, (long, int) Allies, OutpostResidents.AccessStamp Access, IReadOnlyList<CraftStationView> Stations);
 
     /// <summary>
     /// The list last handed to each human faction, by <see cref="PlayerFaction.Ordinal"/> (null: none yet).
@@ -213,12 +213,13 @@ sealed class CraftStationViews(Func<World, Machine, BuildSite?> standing, Produc
         while (_lists.Count <= faction.Ordinal) _lists.Add(null);
 
         var allies = production.AlliesStamp(world, faction);
+        var access = world.Offline.HasFrozen || world.Buildings.HasHibernated ? OutpostResidents.Stamp(world) : default;
         var last = _lists[faction.Ordinal];
-        if (last is not null && last.Found == _found && last.Allies == allies) return last.Stations;
+        if (last is not null && last.Found == _found && last.Allies == allies && last.Access == access) return last.Stations;
 
         var picked = Pick(world, faction);
         var stations = last is not null && picked.SequenceEqual(last.Stations) ? last.Stations : picked.ToArray();
-        _lists[faction.Ordinal] = new FactionList(_found, allies, stations);
+        _lists[faction.Ordinal] = new FactionList(_found, allies, access, stations);
         return stations;
     }
 
@@ -237,7 +238,10 @@ sealed class CraftStationViews(Func<World, Machine, BuildSite?> standing, Produc
         }
 
         places.Sort();
-        foreach (int place in places) views.Add(ViewOf(place));
+        foreach (int place in places)
+        {
+            if (!OutpostResidents.Blocked(world, _stations[place].Site.Id, faction.Index)) views.Add(ViewOf(place));
+        }
 
         return views;
     }

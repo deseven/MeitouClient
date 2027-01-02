@@ -11020,6 +11020,9 @@ msgstr "Quels stockages vos personnages choisissent d'eux-mêmes pour ranger ou 
 msgid "Who may trade at this shop counter and see its listings in the Market tab. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Qui peut commercer à ce comptoir et voir ses offres dans l'onglet Marché. Privé : votre faction uniquement. Allié : alliés permanents. Coalition : alliés et membres de coalition. Public : tout le monde."
 
+msgid "{1} Residents with access can use this bench and its books for their own research even while the owner is offline."
+msgstr "{1} Les résidents autorisés peuvent utiliser cet établi et ses livres pour leurs propres recherches, même si le propriétaire est hors ligne."
+
 msgid "Who may work here, haul to and from it, and use its inventory and crafting queue. Private: only your faction. Ally: permanent allies. Coalition: allies and coalition mates. Public: everyone."
 msgstr "Qui peut travailler ici, transporter des ressources et utiliser son inventaire et sa file de fabrication. Privé : votre faction uniquement. Allié : alliés permanents. Coalition : alliés et membres de coalition. Public : tout le monde."
 
@@ -11469,6 +11472,9 @@ msgstr "Des renforts d’élite attaquent {1} !"
 
 msgid "Raid strength"
 msgstr "Force des raids"
+
+msgid "{1} Each outpost counts only for its owner. Extra residents do not increase raid strength."
+msgstr "{1} Chaque avant-poste ne compte que pour son propriétaire. Les résidents supplémentaires n’augmentent pas la puissance des raids."
 
 msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "La force des raids augmente de {1} % par niveau et par avant-poste supplémentaire, jusqu’à {2}."

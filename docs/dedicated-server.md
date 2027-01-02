@@ -145,6 +145,8 @@ Set `"localPatrols": false` or pass `--local-patrols off` to restore the origina
 **[Local raid spawns](replication.md#server-rules)** default on in Clans and off in Co-op, following the running world's mode.
 Set `localRaidSpawns` to `true` or `false` or pass `--local-raid-spawns on` or `off` to override it. The bare flag means on.
 Servers protect offline factions by default. Set `noOfflineRaids` to `false` or pass `--no-offline-raids off` to allow attacks.
+[Outpost residents](simulation.md#outpost-residents) can use shared workshops and pass the gates even with `freezeOffline`.
+Having residents online leaves the owner's raid protection intact.
 `raidBudget` (`--raid-budget`) defaults to 20 hostile raids across all players. Marching and attacking forces count. Returning forces
 free their slots. Zero holds new starts in the queue. Lowering the limit leaves existing raids running.
 In Clans, [`raidScaling`](replication.md#server-rules) defaults to `"combined"` (outpost count and target tier). The options `"outposts"`,

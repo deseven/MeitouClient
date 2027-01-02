@@ -93,13 +93,19 @@ static class ClanShield
 
         return holder.Holder switch
         {
-            Items.ItemHolder.Site => world.Offline.FrozenSite(world, holder.Site) || world.Offline.Frozen(SiteOwner(world, holder.Site))
-                || ShieldsLoot(world, slot, holder.Site),
+            Items.ItemHolder.Site => FrozenGoods(world, taker, holder.Site) || ShieldsLoot(world, slot, holder.Site),
             Items.ItemHolder.Character => holder.Character != taker && world.Characters.TryResolveNext(holder.Character, out int body)
                 && ShieldsNonCombat(world, slot, body),
             _ => false,
         };
     }
+
+    /// <summary>
+    /// A shared bench's own inventory follows the same resident check as its operator. Other frozen fixtures remain protected.
+    /// </summary>
+    static bool FrozenGoods(World world, CharacterId taker, string site) =>
+        (world.Offline.FrozenSite(world, site) || world.Offline.Frozen(SiteOwner(world, site)))
+        && !Construction.OutpostResidents.MayMoveGoods(world, site, taker);
 
     /// <summary>
     /// Whether war rules keep <paramref name="actor"/> from looting or harming <paramref name="target"/> outside combat without a war (both mutual

@@ -31,6 +31,7 @@ public sealed partial class ProductionSystem
     {
         if (cold.HaulSite is not { } id) return null;
         if (Site(world, id) is { Complete: true, Hibernated: false } site && world.Machines.Find(id) is { } m
+            && !WorkFrozen(world, site, cold)
             && (m.Storage is not null || (cold.HaulFetch is not null ? m.Output is not null || m.Craft is not null : m.Inputs.Length > 0)))
             return (site, m);
 

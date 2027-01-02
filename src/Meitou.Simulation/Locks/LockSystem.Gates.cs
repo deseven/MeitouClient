@@ -327,13 +327,15 @@ public sealed partial class LockSystem
     /// <summary>
     /// The door of the shut gate an NPC's walk has to go through: every walk row's list B has 90, whose provider 122 Open gate finds the first gate
     /// on the route that is not open and needs it unlocked (!54), which 78 Unlocking door gives at a gate of its own (70 <c>isObjectMine</c>;
-    /// <b>Verified</b>, row table). Null when its walk did find a path, for a patroller (<see cref="Patrols"/>), at a locked gate of another
-    /// faction that does not let it through (<see cref="Admits"/>; bashing one is the fights' and the raids'), while someone already works the gate, or while its owner is frozen offline. A goal up on
-    /// the walls counts as inside its town (<see cref="AssaultGoals.TownCodeAt"/>), as the fights take a gunner there.
+    /// <b>Verified</b>, row table). NPCs look only after a failed path. A resident looks before asking for a path (<paramref name="asks"/>),
+    /// since a locked gate cuts the path to the workshop or house off entirely. A goal up on the walls counts as inside its town
+    /// (<see cref="AssaultGoals.TownCodeAt"/>), as the fights take a gunner there.
     /// </summary>
-    Fixture? GateOnTheWay(World world, int s)
+    Fixture? GateOnTheWay(World world, int s, bool asks = false)
     {
-        if (Regions is null || FreeWalker(world, s) is not { PathFailed: true, IsPlayer: false } c) return null;
+        if (Regions is null || world.Characters.Cold(s) is not { } c || c.IsPlayer != asks) return null;
+        if (asks ? !Construction.OutpostResidents.HasPlot(world, c.Faction) : !c.PathFailed) return null;
+        if (FreeWalker(world, s, asks) is null) return null;
 
         ref var n = ref world.Characters.Next[s];
         bool onFloor = c.GoalHeightAt == n.Goal && !float.IsNaN(c.GoalHeight);
@@ -342,6 +344,7 @@ public sealed partial class LockSystem
         if (b < 0) b = AssaultGoals.TownCodeAt(world, Regions, to);
         if (RouteState(world, a, b, Flat(n.Position), out var gate) is not (2 or 3) || gate is not { } shut) return null;
         if (MainGateDoor(world, shut.Building) is not { } main || Targeted(shut.Building) || Worked(world, main.Door)) return null;
+        if (asks) return Construction.OutpostResidents.Passes(world, shut.Building, c.Faction) ? main.Door : null;
         if (world.Offline.Frozen(main.Door.Owner)) return null;
 
         bool locked = main.Door.Lock is { EffectivelyLocked: true };
@@ -355,7 +358,7 @@ public sealed partial class LockSystem
     /// house ends at the reachable point nearest the goal, which need not be at its door (for a bed upstairs, the town wall beside it), or is not
     /// found at all. Null in the house or on its roof already (<see cref="ShutIn"/>), at a door not its own (one that would break in does so where
     /// its path ends at the door, <see cref="AtLockedDoor"/>), shut in another house without a way out (<see cref="CanLeave"/>), while a round works
-    /// the house, while its owner is frozen offline, or behind a shut gate, which comes first (90, <see cref="NotBlocked"/>, in the same list B;
+    /// the house, at a frozen door without permission, or behind a shut gate, which comes first (90, <see cref="NotBlocked"/>, in the same list B;
     /// <see cref="GateOnTheWay"/>). <paramref name="asks"/>: it asks for its path now, whatever task walks it (a job's own walk).
     /// A house that lets it through counts as its own (<see cref="Admits"/>).
     /// </summary>
@@ -369,7 +372,8 @@ public sealed partial class LockSystem
         if (DestinationAccess.BuildingAt(world, new Vector3(n.Goal.X, y, n.Goal.Y)) is not { } building) return null;
         if (building == world.Sight.LocationBuildingOf(s) || !world.Fixtures.IsShut(building) || Targeted(building)) return null;
         if (!CanLeave(world, s, n.Goal)) return null;
-        if (MainDoor(world, building) is not { IsGate: false } door || world.Offline.Frozen(door.Owner)) return null;
+        if (MainDoor(world, building) is not { IsGate: false } door) return null;
+        if (world.Offline.Frozen(door.Owner) && !world.Players.MayPassDoor(world, door, c.Faction)) return null;
         if (!Admits(WayThrough(world, s, building, door)) || world.Fixtures.DoorSpotOf(door) is not { } spot) return null;
 
         var at = StandSpot(door, spot);

@@ -5,6 +5,7 @@ using Meitou.Data.Gameplay.Construction;
 using Meitou.Data.World;
 using Meitou.Game.Building;
 using Meitou.Simulation;
+using Meitou.Simulation.Construction;
 using Meitou.Simulation.Locks;
 using Meitou.Simulation.Production;
 
@@ -566,15 +567,31 @@ sealed class FurnitureUse(PlayerInterface player)
         DoorBroken(pick.Door) ? "spanner" : !pick.Locked || DoorLetsIn(pick.Door) ? "door" : pick.Door.Owner == player.Viewer.Faction ? "lock" : "lockpick";
 
     /// <summary>
-    /// Whether <paramref name="door"/> is another faction's locked door whose owner lets the viewer's faction in: the entry tier Ally or Coalition
-    /// (<see cref="Meitou.Simulation.Locks.DoorView.Entry"/>; the simulation's rule is <c>PlayerRoster.MayPassDoor</c>).
+    /// Whether the viewer should see Open on another faction's locked door. The server rechecks <c>PlayerRoster.MayPassDoor</c> on arrival.
     /// </summary>
     internal bool DoorLetsIn(DoorPick door)
     {
+        if (door.Owner == player.Viewer.Faction) return false;
+
         var snapshot = player.Session.CurrentSnapshot;
-        return door.Owner != player.Viewer.Faction
-            && snapshot.Doors.GetValueOrDefault((door.Building, door.Door)).Entry is (AccessTier.Ally or AccessTier.Coalition) and { } tier
-            && DiplomacySection.AllowsAccess(snapshot, tier, door.Owner);
+        var entry = snapshot.Doors.GetValueOrDefault((door.Building, door.Door)).Entry;
+        if (entry is AccessTier.Ally or AccessTier.Coalition && DiplomacySection.AllowsAccess(snapshot, entry.Value, door.Owner))
+            return true;
+
+        if (snapshot.OwnedTowns.Count == 0 || player.Build.Gizmo.FindSite(door.Building) is not { Town: > 0 } site) return false;
+        if (!snapshot.OwnedTowns.Any(t => t.Number == site.Town && t.Owner == door.Owner)) return false;
+        if (player.BuildingSelection.FunctionKeyOf?.Invoke(site.Record) == TownRefit.Gate) return true;
+        if (site.EntryAccess is not (AccessTier.Ally or AccessTier.Coalition) || !DiplomacySection.AllowsAccess(snapshot, site.EntryAccess, door.Owner))
+            return false;
+
+        // The held-town list also includes inn guests. Only the holder of a house can enter a frozen host's shared buildings.
+        foreach (var plot in snapshot.FactionProperties)
+        {
+            if (plot.Kind != FactionPropertyKind.OutpostPlot || plot.Role == FactionPropertyRole.RentedOut) continue;
+            if (player.Build.Gizmo.FindSite(plot.Id)?.Town == site.Town) return true;
+        }
+
+        return false;
     }
 
     /// <summary>

@@ -785,9 +785,17 @@ public sealed partial class LockSystem
             WalkOn(table, s, c);
             return;
         }
+
         if (c.Medical is { Incapacitated: true })
         {
             DropDoorWay(ref next[s], c);
+            return;
+        }
+
+        // A lease or an entry permission can end during the walk to the door.
+        if (world.Offline.Frozen(door.Owner) && !PassesFrozen(world, door, s, c))
+        {
+            FailDoorWay(world, s, c);
             return;
         }
 
@@ -798,7 +806,7 @@ public sealed partial class LockSystem
 
         if (!locked)
         {
-            if (world.Offline.Frozen(door.Owner)) world.Fixtures.LetPass(door);
+            if (world.Offline.Frozen(door.Owner)) LetThrough(world, door, s);
             OpenBy(world, door, c.Faction);
             WalkOn(table, s, c);
         }

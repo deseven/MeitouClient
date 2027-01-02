@@ -1023,7 +1023,7 @@ waits silently until it is up; one with a provider is a step the act-out carries
   [precedence](game/ai-tasks.md#precedence)); anyone else's blocked order waits silently.
 - Every owner takes any character's order (the order giver `FUN_1405d20d0` tests the faction only on its permanent path and the tasks none, **Verified**): moves,
   follows, attacks, build, repair and dismantle (the site, door and town are the site's own; the materials the builder's faction's stores), the machine orders and
-  prospecting (87, 97, 124, 146, 150: a bench counts for the research only when the player owns it, the storages are the worker's faction's,
+  prospecting (87, 97, 124, 146, 150: research uses owned benches and [shared outpost benches](#outpost-residents), storage follows the worker's access,
   `ProductionSystem.StoresFor`, and a prospect's result goes to the Prospecting window, as `Task_Prospecting`'s does), first aid, splint and rest, the Medic, Robotics
   and Rescue buttons' one look (58 / 57 / 148 as plain orders), lifts, kidnap, loot, opening an inventory or a container (26, 76: the window opens for whoever runs it,
   as `Task_Loot_Order`'s start `FUN_140354dc0` opens the interface's with no faction test, **Verified**), a door walk (72, 73, 76 on a door: the walker's own
@@ -1678,7 +1678,7 @@ Ambient and NPC-to-NPC dialogue is unchanged, and a conversation of seat 0 is ha
 
 A character or owner of no human faction answers as the first faction, as a single player's game always did. Per human faction (`PlayerFaction`):
 research (`Research`, resolved by `PlayerRoster.ResearchOf` from a faction, a character or a building owner: a research command acts for the giving
-seat's faction, a bench researches for its owner's, buildings are unlocked by their placer's, and `World.Research` is the first faction's view), the
+seat's faction, a bench works for its owner or a [resident](#outpost-residents), buildings are unlocked by their placer's, and `World.Research` is the first faction's view), the
 squads' memory (`SquadMemory` keeps one player entry and TEMP_ALLY flag per squad and faction ordinal; the first's are the original's keys, the others'
 are Meitou's), the clan's formation (`PlayerFaction.Formation`; the first faction's is `FactionFormations`) and the messages (`World.Post(string)` is
 the first faction's, `Post(faction, text)` and `PostAbout(character or faction, text)` go to the faction concerned and `PostAll` to every human
@@ -1748,7 +1748,7 @@ Mutual war, both UI styles) or at each world a server starts by `--mutual-war` (
   3. **Coalition** (`CoalitionRegistry`, `Coalition` tab): a temporary multi-faction tactical bloc without merging bases/Cats/research or signing permanent treaties (join or leave anytime with no cooldown). Shares combat/defence/medic/repair/pick-up cooperation and war call-ins plus `Coalition`-tier access (which covers both permanent allies and coalition mates), Coalition chat (`/c`), live world map pips, `Alt+drag` tactical pings, and combined boss loot damage claims.
 - **Coalitions** (`CoalitionRegistry`): temporary tactical groupings of human factions in `FreeClans` mode, separate from permanent `FactionTreaty.Allied` treaties and without merging bases, inventories, or squad ownership. No default faction cap (`--max-coalition-factions`, default `0` = unlimited) and no leave cooldown. The lead's diplomacy row shows a pending invitation as Invited - withdraw invite, which withdraws it (`CoalitionWithdrawInviteCommand`, `SeatView.CoalitionInvitesSent`). A faction belongs to at most one coalition, cannot invite or join a coalition containing a war enemy, and must leave its coalition before declaring war on or joining a war against a coalition mate. `FactionRelations` overlays active coalition pairs via `IsCoalitionMate` / `IsTacticalAlly` (war `-100` takes precedence over ally/coalition `+100`), sharing combat targeting, defence, medic AI, manual direct pick-up of downed tactical allies without a carry offer (the automatic rescue job never picks up another human faction's character), `ChatChannel.Coalition` chat, live world map pips, and in-game tactical pings (`TacticalPingCommand`: `Rally`, `Target`, `Defend`, `Medic`, 15 s TTL, rate-limited per player). Persisted in `clans.json` and covered by `ICoalitionObserver` / `IWarObserver` mod hooks.
 - **N-to-N wars** (`WarRegistry`): first-class multi-faction wars with two belligerent sides (`SideA` attackers, `SideB` defenders), each led by a war leader, tracking per-faction casualties. Declaring war (`WarDeclareBlocCommand`) pulls all permanent allies and coalition mates of both the attacker and defender by default (excluding mutual allies of both sides). Under `MutualWar`, war starts as a `WarProposal` until the defending war leader accepts (with optional side opt-outs); without `MutualWar`, it begins immediately. Mid-war reinforcements (`WarRequestJoinCommand` / `WarRespondJoinCommand`) require approval from both war leaders by default (or only the joined side's leader with `--war-open-reinforcements`). Peace can be ended via **Bloc peace** (between the two war leaders) or **Separate peace** (a non-leader faction exiting against the opposing war leader). `WarRegistry.SyncTreaties` derives pairwise `FactionTreaty.War` edges; old saves with raw war treaties migrate cleanly on load.
-- **Four-tier access** (`AccessTier`: `Private`, `Ally`, `Coalition`, `Public`): controls building entry (`BuildSite.EntryAccess`, `FixtureRegistry` door access: a locked door or gate set to `Ally` or `Coalition` opens for those it names and locks again behind them, `PlayerRoster.MayPassDoor`: a walk into such a building goes through it, and a right click or Open in the door's menu opens it, a gate too; a `Public` one's lock holds for everyone, and none opens for allies while its owner's base is frozen), storage/crafting/workbench and player-built bed usage (`BuildSite.UseAccess`; private by default for workplaces, ally by default for beds, waking disallowed player sleepers when narrowed, and active inn rentals still take precedence while leased), shop counter trading & market visibility (`BuildSite.TradeAccess`, separate from `UseAccess` so public counters remain safe from inventory looting), outpost trade visibility (`OutpostTradeVisibility.Coalition` / `Private`), autonomous storage hauling (`HaulReach.Coalition`), and custom map pins (`MapPinScope.Coalition`). `Coalition` grants access to both permanent allies and coalition mates (`FactionRelations.IsTacticalAlly`). Permanent allies and coalition mates can also repair each other's gates, doors and buildings (`PlayerRoster.MayRepair`, `DiplomacySection.CanRepair`, and `ConstructionSystem.EngineerPick`).
+- **Four-tier access** (`AccessTier`: `Private`, `Ally`, `Coalition`, `Public`): controls building entry (`BuildSite.EntryAccess`, `FixtureRegistry` door access: a locked door or gate set to `Ally` or `Coalition` opens for those it names and locks again behind them, `PlayerRoster.MayPassDoor`: a walk into such a building goes through it, and a right click or Open in the door's menu opens it, a gate too; an alliance alone gives no access during an offline freeze, see [outpost residents](#outpost-residents)), storage/crafting/workbench and player-built bed usage (`BuildSite.UseAccess`; private by default for workplaces, ally by default for beds, waking disallowed player sleepers when narrowed, and active inn rentals still take precedence while leased), shop counter trading & market visibility (`BuildSite.TradeAccess`, separate from `UseAccess` so public counters remain safe from inventory looting), outpost trade visibility (`OutpostTradeVisibility.Coalition` / `Private`), autonomous storage hauling (`HaulReach.Coalition`), and custom map pins (`MapPinScope.Coalition`). `Coalition` grants access to both permanent allies and coalition mates (`FactionRelations.IsTacticalAlly`). Permanent allies and coalition mates can also repair each other's gates, doors and buildings (`PlayerRoster.MayRepair`, `DiplomacySection.CanRepair`, and `ConstructionSystem.EngineerPick`).
 - **Outpost ally building** in Clans. Both town panels set `OutpostBuildAccess` to `Off` (default), `Ally` or `Coalition`
   (`SetTownAllyBuildAccess`, saved under `meitou ally build access`, reset on property transfer). Freezing the owner suspends access
   on the server and in snapshots (`PlayerRoster.BuildAccess`). Permitted allies can place buildings inside the [outpost limits](game/buildings-production.md#placement)
@@ -1893,7 +1893,7 @@ in white on both backends (`BuildingSelection.OutlinedBuildings`, Building outli
 **Engine** (not in the original). A complete production building or storage the player built (a site with a machine) is private by default; its
 owner marks it public or private with the building panel's `Access:` toggle, both UI styles (`SetSitePublicUse`, owner only; `BuildSite.PublicUse`,
 saved as [`meitou public use`](formats/save.md)). It is not the original's Open to public flag (`BuildSite.Public`, NPCs walking in). A public one is
-anyone's to use, whatever the faction (`PlayerRoster.MayUse`):
+anyone's to use while active (`PlayerRoster.MayUse`). During an offline freeze only [residents](#outpost-residents) retain workshop access.
 - Player characters of every human faction may be ordered to it or given jobs on it (operating, Hauling to) and move items into and out of it within
   the owner's reach (`ProductionSystem.Near`).
 - Where a human faction's characters pick a storage or source on their own (the operator's output storage and its fetch from a storage or producer,
@@ -2008,7 +2008,7 @@ and buyer (a deed). A live trade (`Exchange`) offers the plots a faction holds i
   an admin-placed one public again). Else the reclaim is void, posted to both.
 - **Rented houses.** Reclaimed from the landlord (the deed and compensation are its), and told to the tenant too; at completion the lease ends
   with the landlord refunding the tenant the unused part of the day. A town's faction renting out its own house ends the lease instead.
-- **Holders in an outpost.** A faction holding a plot in another's outpost (`TownLookup.HoldsIn`) may open and close the outpost's gates
+- **Holders in an outpost.** A faction holding a plot in another's [outpost](#outpost-residents) may open and close the active owner's gates
   (`ToggleDoorsOrder`, which unlocks a locked one as it opens it; the lock toggle stays the owner's); Unstuck does not move its characters out of
   that outpost; a shop counter in the house is listed under the outpost. Every outpost is made before the clans' buildings at a load, and the
   house market's sidecar keeps each plot's outpost (its owner and centre), as neither side's save files can name the other's outposts.
@@ -2028,6 +2028,21 @@ inactive in single player and Co-op) a human faction holding n houses of one tow
 town's or an admin-placed one), buying or renting it on the house market, accepting it as an offer or claiming it from a dissolved clan is refused
 with a message, and the offer stays open. A house counts for the faction that owns it (a tenant too) and for the landlord renting it out; plots of
 outposts do not count. An operator's `property` does not ask, and houses held over the cap stay. Only built: no live run and no test covers it.
+
+#### Outpost residents
+
+**Observed** in `OutpostResidents`, `LockSystem` and `ProductionSystem` (Clans). Buying, receiving or renting a complete house in another
+faction's outpost makes the holder a resident while it holds a completed, active house there. Destroyed and hibernated houses do not count.
+An inn bed alone grants only [inn rights](#inn-rentals).
+
+- Residents pass the owner's gates even when the owner is frozen. Doors close and relock after passage. For a workshop, grant building
+  entry and set **Access** on each machine to Ally, Coalition or Public. A locked public house stays locked. An unlocked public house
+  of a frozen owner admits residents only when it contains a workstation shared with them.
+- Shared research benches advance the operator's faction queue. Within normal research range they lend their level and supply books after
+  the faction's own benches. The borrowed level is temporary. Completed research and paid projects remain with the faction.
+- With `freezeOffline`, an online resident keeps the owner's wind generators and permitted research, crafting and production machines
+  (including item furnaces) on the outpost's existing grid. Access covers the machine's inventory. The owner's separate stores, batteries,
+  fuel generators and farms stay frozen. Hibernated sites grant no access.
 
 #### Renting
 
@@ -3690,7 +3705,7 @@ crafting benches, generators and batteries. Facts: [production](game/buildings-p
 [farming](game/buildings-production.md#farming), [research](game/buildings-production.md#research), [power](game/buildings-production.md#power).
 - **Reuse across ticks** (engine choice). `SeatFacings` groups targets by parent or outdoor town in placement order, original tables first.
   `BuildingRegistry.LayoutRevision` covers structural edits, moves and direct property changes. Grid membership also tracks machine order,
-  site resolution, town centres, rentals and frozen owners. Independent towns share power in parallel and publish totals in town order.
+  site resolution, town centres, rentals, frozen owners and [resident permissions](#outpost-residents). Independent towns share power in parallel and publish totals in town order.
   Between shares only batteries integrate the last grants. Weather and fuel still step every tick. Job rounds count operators by site,
   with a live scan for training dummies that also accept pretend users. `OperatorArrivals` reuses a stopped
   worker's successful use-node check only for matching geometry, reach, navmesh and door state.
@@ -3735,7 +3750,7 @@ crafting benches, generators and batteries. Facts: [production](game/buildings-p
   ([ui-input](game/ui-input.md)); a rock's or bench's output too, not only storage (`ProductionSystem.Placed` with `bagFirst`, #1481).
 - **Research** (`Construction/ResearchState`). A queue paid at queue time from the benches' storage; a paid id is never
   charged again.
-  - Bench level is the best `tech level` a complete player bench reached; it never falls (0 again on a load).
+  - Owned bench level is the best `tech level` a complete player bench reached. Only the [resident bonus](#outpost-residents) can fall before reload.
   - Several operators add with the 0.6^k falloff.
   - Partial progress is kept off the queue (in memory only).
   - Blueprints ([rules](game/buildings-production.md#blueprints)): `GameDatabase.AddGearBlueprints` makes the `.TECH.1` research after loading;

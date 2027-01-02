@@ -1723,7 +1723,8 @@ public sealed partial class World : IDisposable
     /// </summary>
     public Items.StoragePriority StorageRank(CharacterId who, string storage, Items.StorageUse use, string? record)
     {
-        if (Offline.FrozenSite(this, storage)) return Items.StoragePriority.Forbidden;
+        if (Offline.FrozenSite(this, storage) && !Construction.OutpostResidents.MayMoveGoods(this, storage, who))
+            return Items.StoragePriority.Forbidden;
         if (!StorageHooks.Allows(this, who, storage, use, record)) return Items.StoragePriority.Forbidden;
 
         var own = OwnStorageLevels && Machines.Find(storage) is { } m ? m.PriorityFor(use) : Items.StoragePriority.Normal;

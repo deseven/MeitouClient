@@ -134,7 +134,7 @@ internal static class CommandGuards
         RepeatCrafts c => CraftSite(world, seat, c.Site) ? c : null,
         SetMachinePower c => OwnSite(world, seat, c.Site) ? c : null,
         SetStorageShopStock c => OwnSite(world, seat, c.Site) ? c : null,
-        ArrangeMachine c => UsableSite(world, seat, c.Site) || c.Site == seat.OpenContainer ? c : null,
+        ArrangeMachine c => UsableSite(world, seat, c.Site, allowOpenContainer: true) ? c : null,
         PlaceBuildings c => c.Plans.Count <= MaxPlans && c.Plans.All(SoundPlan) ? c : null,
         MoveBuilding c => Sound(c.Position) && Sound(c.Rotation) ? c : null,
         DebugMoveBuilding c => Sound(c.Position) && Sound(c.Rotation) ? c : null,
@@ -188,13 +188,18 @@ internal static class CommandGuards
     static bool OwnSite(World world, PlayerSeat seat, string site) => world.Buildings.Find(site) is { } found && found.Owner == seat.Faction.Index;
 
     /// <summary>
-    /// Whether <paramref name="site"/> is a building site usable by <paramref name="seat"/>'s faction under ownership, inn rental, or
-    /// <see cref="BuildSite.UseAccess"/>. An active inn rental restricts access to its tenant alone.
+    /// A machine must still be available to the faction when the command arrives, even if its window was open before the owner left.
+    /// An active inn rental restricts access to its tenant alone.
     /// </summary>
-    static bool UsableSite(World world, PlayerSeat seat, string site) =>
-        world.Players.InnRentals.TenantOfSite(site) is >= 0 and var tenant
-            ? seat.Faction.Index == tenant
-            : OwnSite(world, seat, site) || world.Buildings.Find(site) is { } found && world.Players.MayUseSite(seat.Faction.Index, found);
+    static bool UsableSite(World world, PlayerSeat seat, string site, bool allowOpenContainer = false)
+    {
+        int faction = seat.Faction.Index;
+        if (OutpostResidents.Blocked(world, site, faction)) return false;
+        if (world.Players.InnRentals.TenantOfSite(site) is >= 0 and var tenant) return faction == tenant;
+        if (allowOpenContainer && site == seat.OpenContainer) return true;
+
+        return world.Buildings.Find(site) is { } found && world.Players.MayUseSite(faction, found);
+    }
 
     /// <summary>
     /// Whether <paramref name="site"/> is a bench <paramref name="seat"/>'s faction may order crafts at, the ones its Craft tab lists

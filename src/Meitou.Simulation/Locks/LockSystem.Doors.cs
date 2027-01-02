@@ -631,12 +631,10 @@ public sealed partial class LockSystem
     }
 
     /// <summary>
-    /// Whether the character in <paramref name="slot"/> may go through a door of a base frozen for its owner's absence: an inn tenant both ways,
-    /// anyone else only out of the building it stands in, so nobody is shut in a house until the owner comes back (engine choice). A gate has no
-    /// inside, so it lets only tenants through.
+    /// Inn tenants and residents may use their permitted entrances even while the owner is absent. Anyone inside can still leave.
     /// </summary>
     internal static bool PassesFrozen(World world, Fixture door, int slot, CharacterCold c) =>
-        world.Players.InnRentals.MayPassDoor(world, door, c.Faction) || world.Sight.BuildingOf(slot) == door.Building;
+        world.Sight.BuildingOf(slot) == door.Building || world.Players.MayPassDoor(world, door, c.Faction);
 
     /// <summary>
     /// Checks a nearby walker against the leaf. The opening rows 72 and 74 share the same repertoire (0x41), which excludes animals: a house's shut
