@@ -141,7 +141,8 @@ public sealed partial class AiSystem
     };
 
     /// <summary>
-    /// The activation: a cannibal retreat goes to <see cref="RetreatTown"/>. Slave shipping goes to <see cref="SlaveShipping.Town"/>.
+    /// The activation: a cannibal retreat goes to <see cref="RetreatTown"/>. Slave shipping goes to <see cref="SlaveShipping.Town"/>,
+    /// or one that comes back to the town it was on its way to (<see cref="Blackboard.HeldMission"/>).
     /// </summary>
     internal void CaptiveStarted(World world, Squad squad, Blackboard board, AiPackage package, PackageClass kind)
     {
@@ -155,7 +156,9 @@ public sealed partial class AiSystem
                 board.MissionTown = board.Destination.Site;
                 return;
             case PackageClass.SlaverShipping:
-                board.MissionTown = SlaveShipping.Town(data, at, squad.Faction, package.Signal);
+                board.MissionTown = board.HeldTown(kind) is { Site: >= 0 and var held }
+                    ? held
+                    : SlaveShipping.Town(data, at, squad.Faction, package.Signal);
                 break;
         }
 

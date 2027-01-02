@@ -220,6 +220,7 @@ public static partial class SaveCapture
             // or sector.
             WriteWild(builder, world, data, options, clock, buildings, races, campItems, campCages);
             WriteNestTowns(factionsPopulation);
+            WriteHomeMissions(game, data);
 
             options.HandlesWritten?.Invoke(pass.Handles);
             game.LastingIds = world.LastingIds.Write(game, pass.ColdHandles);
@@ -403,6 +404,26 @@ public static partial class SaveCapture
         {
             var home = Hand.Read(platoon.Record, "homebuilding");
             if (home.Type == (int)FcsRecordType.Building && !Owns(platoon.Record, home)) WriteOwned(platoon.Record, home, home);
+        }
+    }
+
+    /// <summary>
+    /// Every platoon whose running package stays at home (<see cref="Ai.PackageClasses.StaysHome"/>) names its <c>hometown</c> as the package's
+    /// <c>mission town</c>, as every one the original writes does (docs/formats/save.md "Platoon blackboard"): the original's load puts the null
+    /// handle over the town the package's start found, and its residents then have no town to patrol or to come back to. Platoons made by Meitou
+    /// have none yet, here or from an older Meitou save. One under a contract has that one's.
+    /// </summary>
+    static void WriteHomeMissions(SaveGame game, PopulationData data)
+    {
+        foreach (var platoon in game.Platoons)
+        {
+            var record = platoon.Record;
+            if (record.Strings.GetValueOrDefault(AiSave.ContractKey) is { Length: > 0 } || record.Bools.GetValueOrDefault("campaign")) continue;
+            if (record.Strings.GetValueOrDefault("currentPackage") is not { Length: > 0 } id || data.Ai.Package(id) is not { } package) continue;
+            if (!Ai.PackageClasses.StaysHome(package.Signal) || !Hand.Read(record, AiSave.MissionTownKey).IsNull) continue;
+
+            var home = Hand.Read(record, "hometown");
+            if (!home.IsNull) home.Write(record, AiSave.MissionTownKey);
         }
     }
 
@@ -690,13 +711,18 @@ public static partial class SaveCapture
     }
 
     /// <summary>
-    /// Writes a stay's town and arrival hour, and the town its squad's bar package goes to under <see cref="AiSave.MissionTownKey"/> (a record of a
-    /// squad without one keeps what it holds).
+    /// Writes a stay's town and arrival hour, and the town its squad's package goes to under <see cref="AiSave.MissionTownKey"/>, a slave
+    /// shipping's also as its <see cref="AiSave.TargetKey"/> (<c>FUN_140287520</c>, <b>Verified</b>); a record of a squad without one keeps what it
+    /// holds.
     /// </summary>
     static void WriteCurrentTown(FcsRecord record, Ai.TownStay stay)
     {
         WriteCurrentTown(record, stay.Town, stay.Since);
-        if (stay.Mission is { } site && s_memoryPass?.TownHands is { } hands) hands(CampaignTown.OfSite(site)).Write(record, AiSave.MissionTownKey);
+        if (stay.Mission is not { } mission || s_memoryPass?.TownHands is not { } hands) return;
+
+        var hand = hands(mission.Town);
+        hand.Write(record, AiSave.MissionTownKey);
+        if (mission.Class == Ai.PackageClass.SlaverShipping) hand.Write(record, AiSave.TargetKey);
     }
 
     /// <summary>

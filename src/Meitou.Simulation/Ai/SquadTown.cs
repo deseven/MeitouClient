@@ -125,14 +125,15 @@ internal static class SquadTown
     internal static int StartBarTown(World world, PopulationData data, Squad squad, Blackboard board, Vector3 at)
     {
         if (!Home(world, squad, board).IsNone) return -1;
-        if (board.HeldMission is { Site: >= 0 } held) return held.Site;
+        var held = board.HeldMission is { } mission && mission.Fits(PackageClass.Bar) ? mission.Town : (CampaignTown?)null;
+        if (held is { Site: >= 0 } town) return town.Site;
 
-        bool passing = board.HeldMission is { IsNone: true } && board.InTown.Nest > 0;
+        bool passing = held is { IsNone: true } && board.InTown.Nest > 0;
         if (!board.InTown.IsNone && !passing) return board.InTown.Site;
 
         var here = new Vector2(at.X, at.Z);
-        int town = SlaveShipping.NearestTown(data, here, squad.Faction, TownType.Town);
-        return town >= 0 ? town : SlaveShipping.NearestTown(data, here, squad.Faction, TownType.Nest);
+        int near = SlaveShipping.NearestTown(data, here, squad.Faction, TownType.Town);
+        return near >= 0 ? near : SlaveShipping.NearestTown(data, here, squad.Faction, TownType.Nest);
     }
 
     /// <summary>

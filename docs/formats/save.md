@@ -1388,9 +1388,9 @@ reads its own keys. Keys are looked up by name: **Observed**, two saves hold eac
 |---|---|---|---|---|
 | `runningAwayMode` | bool | `+0x14c` | set by `FUN_140269320`; while set the update `FUN_1402732b0` makes no package choice or package update; the constructor clears it | not modelled; kept as read |
 | `currentPackage` | string | `+0x48` | the running package's AI_PACKAGE id, "" none | written ([NPC platoons](#npc-platoons-meitou-mapping)) |
-| `target town` | handle | `+0xf0` | the null handle for none | `AiSave`, with a contract; a clan's outpost: [clans](#clans) |
+| `target town` | handle | `+0xf0` | the null handle for none | `AiSave`, with a contract; a trader's and a slave shipping's: "Mission town", below; a clan's outpost: [clans](#clans) |
 | `towntime` | float | `+0x140` | the game hour (day x 24 + hour) the squad came into `currenttown` (`FUN_1402688d0`) | `CurrentTownSave`, below |
-| `mission town` | handle | the package's `+0x8` | the running package's mission town (`FUN_140269640`), the null handle for none; read over what the package's start chose (`FUN_140269790`) | `AiSave` with a contract; `CurrentTownSave` for a homeless squad's bar package, below |
+| `mission town` | handle | the package's `+0x8` | the running package's mission town (`FUN_140269640`), the null handle for none; read over what the package's start chose (`FUN_140269790`) | `AiSave` with a contract; else "Mission town", below |
 | `mission data` | string | `+0x100` | a record id (looked up as type 71), "" none | kept as read |
 | `currenttown` | handle | `+0x138` | the town the squad is in (`FUN_1402688d0`, [ai](../game/ai.md#package-classes)), the null handle for none | `CurrentTownSave`, below; a clan's outpost: [clans](#clans) |
 | `jobhr` | float | `+0x218` | the contract's end hour | `AiSave` |
@@ -1405,11 +1405,20 @@ reads its own keys. Keys are looked up by name: **Observed**, two saves hold eac
   load reads pairs until a `target <i>` is missing; the writer numbers them from 0 again. **Observed**: none in the 1933 platoons of seven original saves.
   Meitou writes the loaded record back, so the keys keep their values (**Observed**:
   one of them given a pair or two on each of its 538 platoons, loaded headless and saved: every platoon written back keeps them).
-- **Mission town of a bar package**: a homeless caravan on its way to a town keeps it across a save (`Blackboard.BarMission`, `HeldMission`) and
-  while its squad is out of the world (`TownStay.Mission`), so one saved in a nest on its way goes on to its town (#3673). A record with the null handle
-  (Meitou's before it wrote the key) names none: a homeless squad in a nest then takes the nearest town of a faction not hostile to it
-  (engine choice), elsewhere what its start finds. A platoon first read from an original save keeps the town the original wrote until Meitou
-  writes the key, so its squad may set off once for a town it had already been to.
+- **Mission town**: the original has it set on nearly every squad with a package. **Observed** (made squads without a contract in 114 saves only the
+  original wrote): the `hometown` for all 1674 with a home and a package on the base start ([ai](../game/ai.md#package-classes)), 2196 of 2198 bar packages
+  (the other two at a bar elsewhere) and 33 of 33 cannibal retreats; the town it is on its way to for all 124 traders and 5 slave shippings, the latter's also as `mission target`;
+  none for all 495 patrols. The load puts a null handle over the town the start found (`FUN_140269790`). The start of a trader and a slave shipping sets `target town` to the
+  same town, and only the mission town gets its saved value back after it, so a trader's two can differ once it was loaded (55 of 123 records). It goes to the
+  mission town ([the squad's town](../game/ai-tasks.md)).
+  Meitou writes the town a package chose itself, a homeless bar squad's, a trader's and a slave shipping's (`Blackboard.RunningMission`; the last one's as
+  `mission target` too, `target town` is left as read), and gives every other record with a package that stays at home and the null handle its
+  `hometown`, one of an older Meitou save too (`SaveCapture.WriteHomeMissions`, `PackageClasses.StaysHome`). It reads the key for the three that
+  choose (`HeldMission`): the package the squad starts first goes on to that town when it is of that class (another one drops it), and so does a squad that was out of the world (`TownStay.Mission`), so a
+  caravan saved in a nest on its way goes on to its town (#3673). A record with the null handle (an older Meitou save's) names none: a
+  homeless bar squad in a nest then takes the nearest town of a faction not hostile to it (engine choice), any other what its start finds. A
+  platoon first read from an original save keeps the town the original wrote until Meitou writes the key, so its squad may set off once for
+  a town it had already been to.
 - **Current town**: the update `FUN_1402688d0` stamps `towntime` and says ENTER_TOWN only when `currenttown` was none, so a loaded squad still in its
   saved town keeps its saved hour. Meitou (`Saving/CurrentTownSave`, `Blackboard.InTown` / `InTownSince`) writes both for a squad in the world,
   the wild squads the population made too, and for a wild or travelling squad kept out of the world (`TownStay`).

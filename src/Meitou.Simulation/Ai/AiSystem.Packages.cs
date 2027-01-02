@@ -642,7 +642,8 @@ public sealed partial class AiSystem
 
     /// <summary>
     /// The trader's start (vtable +0x30): a stay of uniform [5, 8) hours, state 0 and the next town (<see cref="PopulationData.TraderTown"/> from
-    /// where its leader is, not the town it is in); none found leaves it without one, so its next update tries again.
+    /// where its leader is, not the town it is in); none found leaves it without one, so its next update tries again. One that comes back goes on
+    /// to the town it was on its way to (<see cref="Blackboard.HeldMission"/>).
     /// </summary>
     void TraderStart(World world, Squad squad, Blackboard board)
     {
@@ -650,6 +651,12 @@ public sealed partial class AiSystem
         board.TraderWait = 5 + 3 * Rng.Float(Rng.Hash(world.Seed, key, RngPurpose.Think, SeedSalts.AiTraderWait));
         board.TraderState = 0;
         board.VisitArrivalPending = false;
+        if (board.HeldTown(PackageClass.WanderingTrader) is var held && SquadTown.Stands(world, held))
+        {
+            board.Destination = held;
+            return;
+        }
+
         var at = LeaderPosition(world, squad) ?? squad.Position;
         ulong townSeed = Rng.Hash(world.Seed, key, RngPurpose.Think, SeedSalts.AiTraderTown);
         board.Destination = data.TraderTown(squad.Faction, Flat(at), board.InTown, world.Buildings.Towns, townSeed);
