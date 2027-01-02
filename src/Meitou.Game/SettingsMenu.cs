@@ -1001,7 +1001,7 @@ sealed class SettingsMenu(PlayerInterface player, SettingsPanel values, InputBin
                 or "Foundations to the ground" or WorldFrame.RockSmoothingSwitch
                 or WorldFrame.SimpleTerrainSwitch => "Terrain",
             "Foliage ranges" or "Foliage levels" or "Far impostors" or WorldFrame.GrassCoverSwitch or WorldFrame.NearTreeFadeSwitch
-                or "Interactive grass" or WorldFrame.ImpostorVegetationSwitch or WorldFrame.ImpostorRocksSwitch
+                or "Interactive grass" or "Grass clumps" or WorldFrame.ImpostorVegetationSwitch or WorldFrame.ImpostorRocksSwitch
                 or WorldFrame.ImpostorRuinsSwitch or WorldFrame.ImpostorDebrisSwitch
                 or WorldFrame.ImpostorResourcesSwitch => "Vegetation",
             WorldFrame.VolumetricHazeSwitch or "Night air" or "Night sky" or "Clouds" or "Cloud shadows" or "Cloud shadows in fog" or "High Altitude Clouds"

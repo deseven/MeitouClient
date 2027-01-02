@@ -18767,3 +18767,18 @@ msgstr "IME solo nei campi di testo"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "Impedisce al metodo di input di Windows di intercettare i tasti di movimento e le scorciatoie da tastiera durante il gioco."
+
+msgid "Grass clumps"
+msgstr "Ciuffi d'erba"
+
+msgid "flat cards"
+msgstr "piani piatti"
+
+msgid "3D clumps"
+msgstr "ciuffi 3D"
+
+msgid "Turns flat one- and two-plane grass cards into arched, offset multi-plane clumps with soft base fade, varied sizes and mixed textures."
+msgstr "Trasforma le carte d'erba piatte a uno o due piani in ciuffi arcuati multipiano sfalsati, con base sfumata, dimensioni varie e texture mescolate."
+
+msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
+msgstr "il gioco disegna ogni ciuffo d'erba come una o due carte strettamente verticali e identiche che si incrociano esattamente al centro; Meitou trasforma ogni ciuffo in un volume 3D arcuato multipiano con centri sfalsati, dimensioni variate, base sfumata, ombreggiatura radiale a cupola e texture affini mescolate (docs/render-foliage.md \"Grass clumps\")"

@@ -18775,3 +18775,18 @@ msgstr "IME только в текстовых полях"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "Не даёт методу ввода Windows перехватывать клавиши движения и горячие клавиши во время игры."
+
+msgid "Grass clumps"
+msgstr "Объёмные пучки травы"
+
+msgid "flat cards"
+msgstr "плоские карточки"
+
+msgid "3D clumps"
+msgstr "3D-пучки"
+
+msgid "Turns flat one- and two-plane grass cards into arched, offset multi-plane clumps with soft base fade, varied sizes and mixed textures."
+msgstr "Превращает плоские одно- и двухплоскостные карточки травы в объёмные изогнутые многоплоскостные пучки со смещённым центром, мягким растворением у основания, разным размером и смешанными текстурами."
+
+msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
+msgstr "оригинальная игра рисует каждый пучок травы как одну или две строго вертикальные одинаковые карточки, пересекающиеся точно по центру; Meitou превращает каждый пучок в изогнутый многоплоскостной 3D-куст со смещёнными центрами, разным размером плоскостей, мягким растворением у основания, радиальным купольным затенением и смешиванием родственных текстур (docs/render-foliage.md \"Grass clumps\")"

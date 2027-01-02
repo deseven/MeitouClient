@@ -1656,7 +1656,6 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         state.MaxY = prepared.MaxY;
         state.Ground = ground;
         SetGrassPatches(state, filter ? [] : zone.Grass.Where(p => p.Grass.Sprite is not null && p.Density.Any(d => d != 0)).ToList());
-
         state.Ready = true;
         state.Complete = zone.Complete && !filter;
         state.MeshLayers = zone.Complete || tier != FoliageZoneTier.Far;
@@ -1673,6 +1672,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         state.GrassWalk = null;
         state.LongestGrassPatch = 0;
         state.PatchTextures = new (WorldTexture?, WorldTexture?)[patches.Count];
+        state.PatchSiblings = GrassClumps.FindSiblings(patches);
 
         for (int i = 0; i < patches.Count; i++)
         {
@@ -2430,6 +2430,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         if (!state.Pages.TryGetValue(key, out var page)) page = state.Pages[key] = new FoliageGrassPage();
         var patches = state.Patches;
         var ground = state.Ground!;
+        var heightSnap = Terrain?.Snapshot();
         state.GrassRunning++;
         _grassWaiting--;
         page.Job = BackgroundWork.Run(() =>
@@ -2441,6 +2442,15 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             {
                 blades[i] = FoliageGrassField.RentBladesWithPrefixes(patches[i], ground, x0, z0, PageSize, out prefixes[i], out floats[i],
                         MaxGrassDensity);
+                // Snap blade roots from 36-unit FoliageGround onto the live 18-unit terrain heightmap so page bounds, GPU blades and traced-sun
+                // grass shadows all sit on the real rendered floor instead of bridging over 18-unit gullies and dips.
+                if (heightSnap is { } snap)
+                {
+                    var b = blades[i];
+                    int count = floats[i];
+                    for (int k = 0; k < count; k += FoliageGrassField.Stride)
+                        b[k + 1] = snap.HeightAt(b[k], b[k + 2]);
+                }
             }
             return (blades, floats, prefixes);
         });
@@ -5173,9 +5183,9 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         /// </summary>
         public FoliageGrassBuffer Buffer;
         /// <summary>
-        /// Vertices per blade (12 for crossed quads, else 6), the sprite's and the colour map's texture keys (0: none).
+        /// Vertices per blade, first-vertex layout offset (32 for near 2x2 curved shells, else 0), primary and sibling sprite keys and colour map key.
         /// </summary>
-        public uint Vertices, Sprite, Colour;
+        public uint Vertices, FirstVertex, Sprite, AltSprite1, AltSprite2, Colour;
         /// <summary>
         /// The page's ground distance from the eye.
         /// </summary>
@@ -5196,9 +5206,9 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         /// </summary>
         public FoliageGrassBuffer Buffer;
         /// <summary>
-        /// Vertices per blade and the sprite's texture key.
+        /// Vertices per blade, first-vertex layout offset and the primary and sibling sprite texture keys.
         /// </summary>
-        public uint Vertices, Sprite;
+        public uint Vertices, FirstVertex, Sprite, AltSprite1, AltSprite2;
         /// <summary>
         /// The patch's push constants.
         /// </summary>
@@ -5327,6 +5337,20 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     }
 
     /// <summary>
+    /// Resolves the secondary plane sprite keys for patch <paramref name="index"/> of <paramref name="state"/> when <see cref="GrassClumps.Enabled"/>
+    /// is on, falling back to <paramref name="primary"/> when a sibling is absent or not yet loaded.
+    /// </summary>
+    static (uint Alt1, uint Alt2) SiblingSprites(FoliageZoneState state, int index, uint primary)
+    {
+        if (!GrassClumps.Enabled || primary == 0 || index >= state.PatchSiblings.Length) return (primary, primary);
+
+        var (s1, s2) = state.PatchSiblings[index];
+        uint alt1 = s1 >= 0 && s1 < state.PatchTextures.Length && state.PatchTextures[s1].Sprite is { Key: not 0 } t1 ? t1.Key : primary;
+        uint alt2 = s2 >= 0 && s2 < state.PatchTextures.Length && state.PatchTextures[s2].Sprite is { Key: not 0 } t2 ? t2.Key : primary;
+        return (alt1, alt2);
+    }
+
+    /// <summary>
     /// The blade draws of the pages in view, nearest page first (so the depth test rejects most of the hidden blades before they are shaded).
     /// </summary>
     void PrepareGrass(Vector3 eye, Vector4[] frustum, WorldRenderOptions options, bool coverage)
@@ -5360,12 +5384,18 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                 if (b.Sprite is not { Key: not 0 } sprite) continue;
                 var g = patch.Grass;
                 bool hasColour = options.Textures && b.ColourMap is { Key: not 0 };
+                bool clumps = GrassClumps.AppliesTo(g);
+                var (alt1, alt2) = clumps ? SiblingSprites(state, i, sprite.Key) : (sprite.Key, sprite.Key);
+                var (verts, firstVert) = GrassClumps.DrawRange(g, d);
                 _grassDraws.Add(new GrassDraw
                 {
                     Buffer = b,
                     Distance = d,
-                    Vertices = g.CrossQuads ? 12u : 6u,
+                    Vertices = verts,
+                    FirstVertex = firstVert,
                     Sprite = options.Textures ? sprite.Key : 0,
+                    AltSprite1 = options.Textures ? alt1 : 0,
+                    AltSprite2 = options.Textures ? alt2 : 0,
                     Colour = hasColour ? b.ColourMap!.Key : 0,
                     Push = new GrassPush
                     {
@@ -5378,6 +5408,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                         Range = range,
                         Frequency = 2f,
                         Cross = g.CrossQuads ? 1u : 0u,
+                        Clumps = clumps ? 1u : 0u,
                         HasColourMap = hasColour ? 1u : 0u,
                         Coverage = coverage ? 1u : 0u,
                         Wireframe = options.Wireframe == 2 ? 1u : 0u,
@@ -5426,10 +5457,12 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         {
             var pc = d.Push;
             pc.Sprite = Texture(d.Sprite);
+            pc.AltSprite1 = Texture(d.AltSprite1);
+            pc.AltSprite2 = Texture(d.AltSprite2);
             pc.ColourMap = Texture(d.Colour);
             var buffer = d.Buffer;
-            job.Draws[job.Count++] = new GrassJob.Draw { Push = pc, Vertices = d.Vertices, Instances = (uint)buffer.Shown,
-                FirstInstance = buffer.FirstBlade };
+            job.Draws[job.Count++] = new GrassJob.Draw { Push = pc, Vertices = d.Vertices, FirstVertex = d.FirstVertex,
+                Instances = (uint)buffer.Shown, FirstInstance = buffer.FirstBlade };
         }
         Gpu.Record("foliage grass", job);
     }
@@ -5461,9 +5494,9 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             /// </summary>
             public GrassPush Push;
             /// <summary>
-            /// Vertices per blade, the blades shown and the first blade.
+            /// Vertices per blade, first-vertex layout offset, the blades shown and the first blade.
             /// </summary>
-            public uint Vertices, Instances, FirstInstance;
+            public uint Vertices, FirstVertex, Instances, FirstInstance;
         }
 
         /// <summary>
@@ -5522,7 +5555,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             {
                 ref readonly var d = ref Draws[i];
                 PushTo(cmd, Program, in d.Push, ref last, ref pushed);
-                cmd.Draw(d.Vertices, d.Instances, 0, d.FirstInstance);
+                cmd.Draw(d.Vertices, d.Instances, d.FirstVertex, d.FirstInstance);
             }
         }
 
@@ -5697,11 +5730,17 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                     float reach = _motionScale > 0 ? MathF.Min(range, MathF.Max(sway * _motionScale, bendReach)) : range;
                     if (b.Shown == 0 || d >= reach) continue;
                     if (b.Sprite is not { Key: not 0 } sprite) continue;
+                    bool clumps = GrassClumps.AppliesTo(g);
+                    var (alt1, alt2) = clumps ? SiblingSprites(state, i, sprite.Key) : (sprite.Key, sprite.Key);
+                    var (verts, firstVert) = GrassClumps.DrawRange(g, d);
                     _motionDraws.Add(new MotionDraw
                     {
                         Buffer = b,
-                        Vertices = g.CrossQuads ? 12u : 6u,
+                        Vertices = verts,
+                        FirstVertex = firstVert,
                         Sprite = sprite.Key,
+                        AltSprite1 = alt1,
+                        AltSprite2 = alt2,
                         Push = new GrassPush
                         {
                             Size = new Vector4(g.QuadMinWidth, g.QuadMaxWidth, g.QuadMinHeight, g.QuadMaxHeight),
@@ -5711,6 +5750,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                             Sway = sway,
                             Range = range,
                             Frequency = 2f,
+                            Clumps = clumps ? 1u : 0u,
                         },
                     });
                 }
@@ -5755,10 +5795,12 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         {
             var pc = d.Push;
             pc.Sprite = Texture(d.Sprite);
+            pc.AltSprite1 = Texture(d.AltSprite1);
+            pc.AltSprite2 = Texture(d.AltSprite2);
             pc.NearDepth = nearDepth;
             var buffer = d.Buffer;
             Push(cmd, p, in pc, ref last, ref pushed);
-            cmd.Draw(d.Vertices, (uint)buffer.Shown, 0, buffer.FirstBlade);
+            cmd.Draw(d.Vertices, (uint)buffer.Shown, d.FirstVertex, buffer.FirstBlade);
         }
         Gpu.EndGuest(cmd);
     }
@@ -5874,7 +5916,8 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     /// <summary>
     /// Resolved grass-type parameters per patch slot in a snapshotted zone for <see cref="RunRayGrass"/>.
     /// </summary>
-    internal readonly record struct RayGrassTypeInfo(RayGrassSprite? Sprite, float Range, Vector4 Size, float Sway, bool Cross, float QuadMaxHeight);
+    internal readonly record struct RayGrassTypeInfo(RayGrassSprite? Sprite, float Range, Vector4 Size, float Sway, bool Cross, float QuadMaxHeight,
+        bool Clumps = false, RayGrassSprite? AltSprite1 = null, RayGrassSprite? AltSprite2 = null, int Cards = 0);
 
     /// <summary>
     /// Reusable render-thread snapshot of ready grass pages and resolved zone patch types for lock-free background gathering in
@@ -6040,7 +6083,8 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     /// in (<see cref="GrassSunk"/>).
     /// </summary>
     internal readonly record struct RayGrassPatch(object Key, uint FirstBlade, int Blades, Vector3 Corner, float YSpan, Vector4 Size, bool Cross,
-        RayGrassSprite Sprite, float Distance, float Sway, float Sunk = 0, long Born = 0, float BaseSink = 0);
+        RayGrassSprite Sprite, float Distance, float Sway, float Sunk = 0, long Born = 0, float BaseSink = 0, bool Clumps = false,
+        RayGrassSprite? AltSprite1 = null, RayGrassSprite? AltSprite2 = null, int Cards = 0);
 
     /// <summary>
     /// The arena holding the blades (read by <see cref="Gi.TracedGrass"/>'s kernel).
@@ -6081,6 +6125,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         hash.Add(Scale);
         hash.Add(Gi.GrassTransmission.Enabled);
         hash.Add(ReliefDisplaceSink);
+        hash.Add(GrassClumps.Enabled);
         foreach (var state in _zones.Values)
         {
             if (state.Pages.Count == 0 || state.Patches.Count == 0) continue;
@@ -6088,9 +6133,35 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
 
             hash.Add(state.Zone);
             hash.Add(state.GrassVersion);
-            for (int i = 0; i < state.Patches.Count; i++) hash.Add(ResidentRayGrassSprite(state.Patches[i].Grass.Sprite) is not null);
+            for (int i = 0; i < state.Patches.Count; i++)
+            {
+                var sprite = ResidentRayGrassSprite(state.Patches[i].Grass.Sprite);
+                hash.Add(sprite is not null);
+                if (GrassClumps.Enabled && sprite is not null && i < state.PatchSiblings.Length)
+                {
+                    var (alt1, alt2) = RaySiblingSprites(state, i, sprite);
+                    hash.Add(alt1 is not null);
+                    hash.Add(alt2 is not null);
+                }
+            }
         }
         return hash.ToHashCode();
+    }
+
+    /// <summary>
+    /// Resolves the secondary plane ray-scene sprites for patch <paramref name="index"/> of <paramref name="state"/> (<c>null</c> when absent,
+    /// unloaded, or matching <paramref name="primary"/>).
+    /// </summary>
+    (RayGrassSprite? Alt1, RayGrassSprite? Alt2) RaySiblingSprites(FoliageZoneState state, int index, RayGrassSprite? primary)
+    {
+        if (!GrassClumps.Enabled || primary is null || index >= state.PatchSiblings.Length) return (null, null);
+
+        var (s1, s2) = state.PatchSiblings[index];
+        var alt1 = s1 >= 0 && s1 < state.Patches.Count ? ResidentRayGrassSprite(state.Patches[s1].Grass.Sprite) : null;
+        var alt2 = s2 >= 0 && s2 < state.Patches.Count ? ResidentRayGrassSprite(state.Patches[s2].Grass.Sprite) : null;
+        if (ReferenceEquals(alt1, primary) || alt1?.Index == primary.Index) alt1 = null;
+        if (ReferenceEquals(alt2, primary) || alt2?.Index == primary.Index) alt2 = null;
+        return (alt1, alt2);
     }
 
     /// <summary>
@@ -6123,7 +6194,12 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                 if (sprite is not null) snapshot.Sprites.Add(sprite);
                 var size = new Vector4(g.QuadMinWidth, g.QuadMaxWidth, g.QuadMinHeight, g.QuadMaxHeight);
                 float sway = patch.Layer.Wind ? g.SwayLength : 0f;
-                snapshot.Types.Add(new RayGrassTypeInfo(sprite, GrassRange(patch), size, sway, g.CrossQuads, g.QuadMaxHeight));
+                bool clumps = GrassClumps.AppliesTo(g);
+                var (alt1, alt2) = clumps ? RaySiblingSprites(state, i, sprite) : (null, null);
+                if (alt1 is not null) snapshot.Sprites.Add(alt1);
+                if (alt2 is not null) snapshot.Sprites.Add(alt2);
+                snapshot.Types.Add(new RayGrassTypeInfo(sprite, GrassRange(patch), size, sway, g.CrossQuads, g.QuadMaxHeight,
+                    clumps, alt1, alt2, GrassClumps.FarPlanesFor(g)));
             }
             int typeCount = snapshot.Types.Count - typeStart;
 
@@ -6214,7 +6290,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                     float baseSink = ReliefRootSink(snapshot.ReliefSink, t.Size.Z, t.Size.W);
                     float sunk = AppearSunkAt(page.Born, snapshot.Now, snapshot.AppearFade, t.QuadMaxHeight) + baseSink;
                     into.Add(new RayGrassPatch(b, b.FirstBlade, shown, corner, ySpan, t.Size, t.Cross, sprite, d, t.Sway, sunk,
-                        page.Born, baseSink));
+                        page.Born, baseSink, t.Clumps, t.AltSprite1, t.AltSprite2, t.Cards));
                 }
             }
         }
