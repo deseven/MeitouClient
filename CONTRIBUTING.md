@@ -18,33 +18,11 @@ Code is cheap today; sharing the vision, short/medium/long-term goals, and revie
 
 ## What's welcome right now
 
-The project is in a deliberately slower phase. I'm taking on **small
-contributions** and not accepting **large features or new systems** for
-the foreseeable future.
-
-Always welcome, no need to ask first:
-
-- Bug fixes, parity fixes against the original game, crash reports with repros
-- Tests, tooling, docs, translations
-- Platform specific bugs or features - stuff like making Vulkan-only features available on the Metal renderer
-
-Ask first (ping/DM `_sashkaa` on Discord), and expect
-a "not now" to be possible:
-
-- Anything new in gameplay, simulation or the UI
-- Optional extras and mode toggles (postfx, bloom-style effects, UI skins).
-  These are welcome if they're self-contained: own files, off by default,
-  no changes to core systems.
-- A new code hook for mods - if proposing one, please do explain why it shouldn't be done thru harmony patching. Hate to be a killjoy, but each code hook
-  adds more API surface and complexity - the enemy of any long-running project.
-- General performance work
+Thoughts and prayers - we're temporarily undergoing a huge refactor internally within the core team to make the code more readable and better structured!
 
 Not accepted at the moment:
 
-- Large features or systems. I am really sorry, but I don't have the bandwidth to
-  review and fit them into the overall design right now 🙁. Keep them on
-  your fork and we can revisit later.
-- Larger refactors - Meitou is a huge project and Kenshi is one hell of a beast, keeping track of everything is already a daunting task.
+- Anything
 
 ## Before you start
 
