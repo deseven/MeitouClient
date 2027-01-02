@@ -6454,6 +6454,12 @@ msgstr "Щидірний поділ їжі"
 msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
 msgstr "Товариші поідку сиділять їжу з основного інвентаря, а також з носіемого рюкзака, і починають їсти спільну їжу нижче 250 голоду (як власну) замість 225. Вимкнено: правило гри."
 
+msgid "Fuel generators cover load"
+msgstr "Генератори на паливі криють навантаження"
+
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "Режим «Вірний» палить паливо в кожному працюючому генераторі пропорційно його витраті, навіть коли вітер вже pokrýває попит. Meitou дозволяє вітру та іншим генераторам без палива покривати навантаження першим, тому генератори на паливі палають лише тим, що залишилося."
+
 #. machine-translated
 msgid "Downloaded {1}"
 msgstr "Завантажено {1}"

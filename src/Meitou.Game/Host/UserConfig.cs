@@ -1394,10 +1394,18 @@ sealed class UserConfig
     public bool AnimalsEatLimbs { get; set; } = true;
     /// <summary>
     /// Squad mates share food from the main inventory as well as the worn backpack, and start eating shared food below 250 hunger (the same as
-    /// their own) instead of 225 (Gameplay settings, Meitou; off: the game's rule; <c>World.GenerousFoodSharing</c>).
+    /// their own) instead of 225 (Advanced settings, off by default; <c>World.GenerousFoodSharing</c>).
     /// </summary>
     [WorldSetting]
     public bool GenerousFoodSharing { get; set; }
+
+    /// <summary>
+    /// Wind and other no-fuel generators cover the load first, and fuel generators only burn fuel for what is left (Advanced settings, a Faithful /
+    /// Meitou switch; Faithful: fuel burns in proportion to each generator's output, even when wind already covers the demand;
+    /// <c>World.FuelGeneratorsCoverLoad</c>).
+    /// </summary>
+    [WorldSetting]
+    public bool FuelGeneratorsCoverLoad { get; set; } = true;
     /// <summary>
     /// Workers carry a full load of output to a storage (Advanced settings, a Faithful / Meitou switch; Faithful: 5 per trip, as the game does;
     /// <c>World.FullHaulLoads</c>).

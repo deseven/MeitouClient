@@ -6476,6 +6476,12 @@ msgstr "Щедрое разделение еды"
 msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
 msgstr "Товарищи по взводу делятся едой из основного инвентаря, а также из носимого рюкзака, и начинают есть общую еду ниже 250 голода (как свою собственную) вместо 225. Выкл.: правило игры."
 
+msgid "Fuel generators cover load"
+msgstr "Генераторы на топливе покрывают нагрузку"
+
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "Режим «Верный» сжигает топливо в каждом работающем генераторе пропорционально его выработке, даже когда ветер уже покрывает спрос. Meitou позволяет ветру и другим безтопливным генераторам покрывать нагрузку сначала, поэтому генераторы на топливе сжигают только то, что осталось."
+
 #. machine-translated
 msgid "Downloaded {1}"
 msgstr "Загружен {1}"

@@ -1121,9 +1121,15 @@ public sealed partial class World : IDisposable
     public bool AnimalsEatLimbs { get; set; } = true;
     /// <summary>
     /// Squad mates share food from the main inventory as well as the worn backpack, and start eating shared food below 250 hunger (the same as
-    /// their own) instead of 225 (Gameplay settings, Meitou; off: the game's rule).
+    /// their own) instead of 225 (Advanced settings, off by default).
     /// </summary>
     public bool GenerousFoodSharing { get; set; }
+
+    /// <summary>
+    /// Wind and other no-fuel generators cover the load first, and fuel generators only burn fuel for what is left (Advanced settings; off: fuel
+    /// burns in proportion to each generator's output, even when wind already covers the demand).
+    /// </summary>
+    public bool FuelGeneratorsCoverLoad { get; set; } = true;
     /// <summary>
     /// Keep player characters at their group's pace during combat, including retaliation and Attack Move (Advanced settings).
     /// </summary>
