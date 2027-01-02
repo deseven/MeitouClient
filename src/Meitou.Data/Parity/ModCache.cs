@@ -119,9 +119,22 @@ public static class ModCache
         : 0;
 
     /// <summary>
-    /// Records only the verified names and addresses, never paths provided by the server.
+    /// Records only the verified names and addresses, never paths provided by the server. Uses <see cref="Utf8JsonWriter"/> so Native AOT callers
+    /// (the launcher) need no reflection JSON serializer.
     /// </summary>
-    public static void Select(IReadOnlyDictionary<string, string> selected) => File.WriteAllText(Selection, JsonSerializer.Serialize(selected));
+    public static void Select(IReadOnlyDictionary<string, string> selected)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Selection)!);
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, digest) in selected) writer.WriteString(name, digest);
+            writer.WriteEndObject();
+        }
+
+        File.WriteAllBytes(Selection, stream.ToArray());
+    }
 
     /// <summary>
     /// Resolves the session's selection before the first load. A missing or modified entry aborts the join.
@@ -130,10 +143,14 @@ public static class ModCache
     {
         if (!File.Exists(Selection)) return;
 
-        var map = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Selection)) ?? [];
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(Selection));
+        if (doc.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Invalid session mod.");
+
         List<ModInfo> mods = [];
-        foreach (var (name, digest) in map)
+        foreach (var entry in doc.RootElement.EnumerateObject())
         {
+            string name = entry.Name;
+            string? digest = entry.Value.ValueKind == JsonValueKind.String ? entry.Value.GetString() : null;
             if (!ModParityCodec.IsSafeName(name) || digest is null || !ModPackage.ValidDigest(digest))
                 throw new InvalidDataException("Invalid session mod.");
 

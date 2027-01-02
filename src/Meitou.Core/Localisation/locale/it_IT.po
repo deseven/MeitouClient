@@ -18959,3 +18959,81 @@ msgstr "I progetti non avviati non rivendicano terreno"
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "I progetti di edifici e mura fondano un avamposto solo a costruzione completata, impedendo a capanne non iniziate di rivendicare terreno. Nell'originale, piazzare un progetto rivendica subito il terreno."
+
+msgid "Server version unavailable"
+msgstr "Versione del server non disponibile"
+
+msgid "Join {1}"
+msgstr "Unisciti a {1}"
+
+msgid "Prepare and join"
+msgstr "Prepara e unisciti"
+
+msgid "Preparing to join"
+msgstr "Preparazione alla connessione"
+
+msgid "Could not sync from Steam Workshop: {1}"
+msgstr "Impossibile sincronizzare da Steam Workshop: {1}"
+
+msgid "Mod sync incomplete"
+msgstr "Sincronizzazione mod incompleta"
+
+msgid "Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?"
+msgstr "Alcune mod non corrispondono su Steam Workshop: {1}. Unirsi comunque per far controllare al gioco i download dal server?"
+
+msgid "Join anyway"
+msgstr "Unisciti comunque"
+
+msgid "A download is already running."
+msgstr "È già in corso un download."
+
+msgid "Checking server mods..."
+msgstr "Controllo delle mod del server..."
+
+msgid "Join cancelled."
+msgstr "Connessione annullata."
+
+msgid "This server runs Meitou v{1}, which is not installed and not available to download."
+msgstr "Questo server usa Meitou v{1}, che non è installato né disponibile per il download."
+
+msgid "This server runs Meitou v{1}, which has no build for {2}."
+msgstr "Questo server usa Meitou v{1}, che non ha una build per {2}."
+
+msgid "Use installed Meitou {1} for this join (your default version stays unchanged)."
+msgstr "Usa Meitou {1} installato per questa connessione (la tua versione predefinita resta invariata)."
+
+msgid "Download {1} mod(s) from Steam Workshop (temporary cache): {2}"
+msgstr "Scarica {1} mod da Steam Workshop (cache temporanea): {2}"
+
+msgid "Subscribe to {1} mod(s) on Steam Workshop: {2}"
+msgstr "Iscriviti a {1} mod su Steam Workshop: {2}"
+
+msgid "C# code mod(s) will run on your computer: {1}"
+msgstr "Mod di codice C# verranno eseguite sul tuo computer: {1}"
+
+msgid "Use vanilla (no mods) for this session (your own mod list stays unchanged)."
+msgstr "Usa il gioco base (senza mod) per questa sessione (la tua lista mod resta invariata)."
+
+msgid "Use the server's mod list ({1} mods) for this session (your own mod list stays unchanged)."
+msgstr "Usa la lista mod del server ({1} mod) per questa sessione (la tua lista mod resta invariata)."
+
+msgid "Steam is unavailable, so Workshop mods could not be fetched before launching: {1}"
+msgstr "Steam non è disponibile, quindi le mod di Workshop non sono state recuperate prima dell'avvio: {1}"
+
+msgid "Not available from Steam Workshop (the game will check with the server): {1}"
+msgstr "Non disponibile su Steam Workshop (il gioco verificherà con il server): {1}"
+
+msgid "Download and install Meitou {1}."
+msgstr "Scarica e installa Meitou {1}."
+
+msgid "Download and install Meitou {1} ({2} MB)."
+msgstr "Scarica e installa Meitou {1} ({2} MB)."
+
+msgid "Steam's library was not found."
+msgstr "Libreria di Steam non trovata."
+
+msgid "This server runs another version than yours. Joining will switch to or install it."
+msgstr "Questo server usa una versione diversa dalla tua. Unendoti verrà selezionata o installata."
+
+msgid "Steam workshop ({1}/{2}): Downloading {3}"
+msgstr "Steam Workshop ({1}/{2}): Download di {3}"

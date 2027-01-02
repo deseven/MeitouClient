@@ -18951,3 +18951,81 @@ msgstr "未着工の設計図で領地を確保しない"
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "建物や壁の設計図は完成後にのみ拠点を作成し、未着工の小屋で土地を占有できないようにします。オリジナルでは設置と同時に領地を確保します。"
+
+msgid "Server version unavailable"
+msgstr "サーバーのバージョンを利用できません"
+
+msgid "Join {1}"
+msgstr "{1} に参加"
+
+msgid "Prepare and join"
+msgstr "準備して参加"
+
+msgid "Preparing to join"
+msgstr "参加の準備中"
+
+msgid "Could not sync from Steam Workshop: {1}"
+msgstr "Steam ワークショップから同期できませんでした: {1}"
+
+msgid "Mod sync incomplete"
+msgstr "MODの同期が完了していません"
+
+msgid "Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?"
+msgstr "一部のMODがSteam ワークショップと一致しませんでした: {1}。このまま参加してゲーム側でサーバーからのダウンロードを確認しますか？"
+
+msgid "Join anyway"
+msgstr "このまま参加"
+
+msgid "A download is already running."
+msgstr "別のダウンロードが進行中です。"
+
+msgid "Checking server mods..."
+msgstr "サーバーのMODを確認中..."
+
+msgid "Join cancelled."
+msgstr "参加をキャンセルしました。"
+
+msgid "This server runs Meitou v{1}, which is not installed and not available to download."
+msgstr "このサーバーは Meitou v{1} を使用していますが、未インストールかつダウンロードできません。"
+
+msgid "This server runs Meitou v{1}, which has no build for {2}."
+msgstr "このサーバーは Meitou v{1} を使用していますが、{2} 用のビルドがありません。"
+
+msgid "Use installed Meitou {1} for this join (your default version stays unchanged)."
+msgstr "今回の参加ではインストール済みの Meitou {1} を使用します（通常起動のバージョンは変わりません）。"
+
+msgid "Download {1} mod(s) from Steam Workshop (temporary cache): {2}"
+msgstr "Steam ワークショップから {1} 件のMODをダウンロードします（一時キャッシュ）: {2}"
+
+msgid "Subscribe to {1} mod(s) on Steam Workshop: {2}"
+msgstr "Steam ワークショップで {1} 件のMODをサブスクライブします: {2}"
+
+msgid "C# code mod(s) will run on your computer: {1}"
+msgstr "C# コードMODがこのコンピューター上で実行されます: {1}"
+
+msgid "Use vanilla (no mods) for this session (your own mod list stays unchanged)."
+msgstr "このセッションではバニラ（MODなし）を使用します（通常のMODリストは変わりません）。"
+
+msgid "Use the server's mod list ({1} mods) for this session (your own mod list stays unchanged)."
+msgstr "このセッションではサーバーのMODリスト（{1} 件）を使用します（通常のMODリストは変わりません）。"
+
+msgid "Steam is unavailable, so Workshop mods could not be fetched before launching: {1}"
+msgstr "Steam を利用できないため、起動前にワークショップMODを取得できませんでした: {1}"
+
+msgid "Not available from Steam Workshop (the game will check with the server): {1}"
+msgstr "Steam ワークショップでは利用できません（起動後にゲームがサーバーに確認します）: {1}"
+
+msgid "Download and install Meitou {1}."
+msgstr "Meitou {1} をダウンロードしてインストールします。"
+
+msgid "Download and install Meitou {1} ({2} MB)."
+msgstr "Meitou {1}（{2} MB）をダウンロードしてインストールします。"
+
+msgid "Steam's library was not found."
+msgstr "Steam ライブラリが見つかりませんでした。"
+
+msgid "This server runs another version than yours. Joining will switch to or install it."
+msgstr "このサーバーは異なるバージョンで動作しています。参加すると自動で切り替えまたはインストールされます。"
+
+msgid "Steam workshop ({1}/{2}): Downloading {3}"
+msgstr "Steam ワークショップ ({1}/{2}): {3} をダウンロード中"

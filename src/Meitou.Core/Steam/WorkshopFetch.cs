@@ -2,14 +2,14 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using Meitou.Steam;
 
-namespace Meitou.Game.Host.Steamworks;
+namespace Meitou.Steam;
 
 /// <summary>
-/// A temporary Workshop download without a subscription. Steam's callbacks run in a separate process as in WorkshopSubscribeProcess.
+/// A temporary Workshop download without a subscription. Steam's callbacks run in a separate process as in <see cref="WorkshopSubscribeProcess"/>.
+/// Shared by the game's mod sync and the launcher's pre-join preparation.
 /// </summary>
-static class WorkshopFetch
+internal static class WorkshopFetch
 {
     /// <summary>
     /// Child invocation, taking the library and one Workshop id.
@@ -71,7 +71,7 @@ static class WorkshopFetch
     }
 
     /// <summary>
-    /// Waits for DownloadItemResult_t for this item and app before accessing the files. A stalled request yields to the fallback.
+    /// Waits for <c>DownloadItemResult_t</c> for this item and app before accessing the files. A stalled request yields to the fallback.
     /// </summary>
     static bool Download(SteamUgc ugc, ulong id)
     {

@@ -2,8 +2,36 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Threading;
 
 namespace Meitou.Launcher;
+
+/// <summary>
+/// Handle to a cancellable progress overlay shown on <c>SetupHost</c>; disposing closes the overlay.
+/// </summary>
+sealed class ProgressDialog(Action<string, string, double> update, Action close) : IDisposable
+{
+    /// <summary>
+    /// Whether this overlay has already been closed.
+    /// </summary>
+    bool _closed;
+
+    /// <summary>
+    /// Updates the status text, detail text and progress fraction (0..1) from any thread.
+    /// </summary>
+    public void Update(string status, string detail, double fraction) => update(status, detail, fraction);
+
+    /// <summary>
+    /// Closes the overlay on the UI thread if it is still open.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_closed) return;
+
+        _closed = true;
+        close();
+    }
+}
 
 /// <summary>
 /// Questions as a floating Meitou rust plate over the dimmed window (SetupHost), placed so its primary parchment button sits under the pointer.
@@ -96,6 +124,67 @@ public sealed partial class MainWindow
         SetupHost.IsVisible = true;
         buttons[0].Focus();
         return answer.Task;
+    }
+
+    /// <summary>
+    /// Shows a cancellable progress plate over the window on <c>SetupHost</c>; cancelling signals <paramref name="cancel"/>.
+    /// </summary>
+    ProgressDialog ShowProgressDialog(string title, CancellationTokenSource cancel)
+    {
+        var statusText = Wrapped("");
+        var detailText = new TextBlock { Classes = { "desc" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontFamily = Mono };
+        var bar = new ProgressBar { Minimum = 0, Maximum = 1, Value = 0 };
+        var cancelButton = new Button { Content = Tr("Cancel"), HorizontalAlignment = HorizontalAlignment.Right };
+
+        void RequestCancel()
+        {
+            cancelButton.IsEnabled = false;
+            try
+            {
+                cancel.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Already finished.
+            }
+        }
+
+        cancelButton.Click += (_, _) => RequestCancel();
+
+        var header = new Border { Classes = { "header" }, Margin = new(0, 0, 0, 12), Child = new TextBlock { Text = title } };
+        var bodyStack = new StackPanel { Spacing = 8, Children = { statusText, detailText, bar } };
+        var bodyWell = new Border { Classes = { "warm-well" }, Padding = new(14, 12), Child = bodyStack };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 16, 0, 0), Children = { cancelButton } };
+        var content = new StackPanel { Children = { header, bodyWell, row } };
+        var tint = new Border { Background = MarkdownView.Brush("PlateTintOverlay"), Padding = new(18, 16), Child = content };
+        var rust = new Border { Background = MarkdownView.Brush("PlateSurface"), CornerRadius = new(7), ClipToBounds = true, Child = tint };
+        var plate = new Border
+        {
+            Classes = { "plate" }, Width = 540, Padding = new(0), Child = rust,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+        };
+        plate.KeyDown += (_, e) => { if (e.Key == Key.Escape) RequestCancel(); };
+
+        SetupHost.Child = plate;
+        SetupHost.IsVisible = true;
+        cancelButton.Focus();
+
+        return new ProgressDialog(
+            (status, detail, fraction) => Dispatcher.UIThread.Post(() =>
+            {
+                statusText.Text = status;
+                detailText.Text = detail;
+                detailText.IsVisible = detail.Length > 0;
+                bar.Value = Math.Clamp(fraction, 0, 1);
+            }),
+            () =>
+            {
+                if (ReferenceEquals(SetupHost.Child, plate))
+                {
+                    SetupHost.IsVisible = false;
+                    SetupHost.Child = null;
+                }
+            });
     }
 
     /// <summary>

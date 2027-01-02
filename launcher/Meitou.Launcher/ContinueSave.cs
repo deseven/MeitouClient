@@ -1,12 +1,9 @@
-using System.Net;
-using System.Net.Sockets;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Meitou.Join;
 using Meitou.Online;
 using Avalonia.Interactivity;
 using Meitou.Content;
-using Meitou.Data.Parity;
 
 namespace Meitou.Launcher;
 
@@ -58,8 +55,8 @@ public sealed partial class MainWindow
                 return;
             }
 
-            var names = await new ServerMods(server).ReadAsync();
-            if (_continueServer == target) await StartGame(false, target, names);
+            var list = await new ServerMods(server).ReadAsync();
+            if (_continueServer == target) await JoinServerAsync(target, server, list);
         }
         finally
         {
@@ -130,7 +127,7 @@ public sealed partial class MainWindow
     /// </summary>
     async Task<ScannedServer?> RefreshServerAsync(JoinTarget target)
     {
-        var server = await QueryServerAsync(target);
+        var server = await ServerMods.QueryAsync(target);
         if (_continueServer != target) return null;
 
         string name = server?.Info.Name ?? target.HostAndPort;
@@ -140,32 +137,6 @@ public sealed partial class MainWindow
         ToolTip.SetTip(ContinueButton, string.Join(Environment.NewLine, name, target.HostAndPort, count));
 
         return server;
-    }
-
-    /// <summary>
-    /// Ask the remembered address directly, even if the server is absent from the public directory.
-    /// </summary>
-    static async Task<ScannedServer?> QueryServerAsync(JoinTarget target)
-    {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-
-        try
-        {
-            var hosts = await Dns.GetHostAddressesAsync(target.Host, timeout.Token);
-            var host = hosts.FirstOrDefault(ip => ip.AddressFamily == AddressFamily.InterNetwork) ?? hosts.FirstOrDefault();
-            if (host is null) return null;
-
-            var answer = await ServerPing.AskAsync(new IPEndPoint(host, target.Port), TimeSpan.FromSeconds(1.5), 2, timeout.Token);
-            if (answer is null) return null;
-
-            var entry = new ServerEntry(target.Host, target.Port, answer.Info);
-
-            return new ScannedServer(entry, answer.Info, answer.PingMs);
-        }
-        catch (Exception ex) when (ex is SocketException or OperationCanceledException or ArgumentException)
-        {
-            return null;
-        }
     }
 
     /// <summary>
@@ -240,45 +211,5 @@ public sealed partial class MainWindow
 
         return await AskAsync(Tr("Different mods"), string.Join(Environment.NewLine + Environment.NewLine, lines),
             Tr("Continue"), Tr("Cancel"));
-    }
-
-    /// <summary>
-    /// A remote server must not silently enable a disabled executable mod.
-    /// </summary>
-    async Task<bool> ConfirmCodeMods(string[] names)
-    {
-        if (!ModsReady()) return false;
-
-        var code = _mods.Where(m => !m.Enabled && m.Mod.HasCode && names.Contains(m.Name, StringComparer.OrdinalIgnoreCase))
-            .Select(m => m.Name)
-            .ToArray();
-        if (code.Length == 0) return true;
-
-        return await AskAsync(Tr("Code mod: runs C# code of its own"), string.Join(Environment.NewLine, code),
-            Tr("Join"), Tr("Cancel"));
-    }
-
-    /// <summary>
-    /// Keep a server's order separate from the player's list. The game recognises the multiplayer path when switching back.
-    /// </summary>
-    bool TryWriteLaunchMods(string[]? names, out string? path)
-    {
-        path = null;
-        if (names is null) return true;
-
-        try
-        {
-            ModSession.RememberPlayerList(null);
-
-            path = ModSession.ModsCfgPath;
-            ModList.WriteModsCfg(path, names);
-
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Status(Tr("Could not save the mod list: {1}", ex.Message));
-            return false;
-        }
     }
 }

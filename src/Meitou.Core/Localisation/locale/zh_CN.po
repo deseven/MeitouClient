@@ -19533,3 +19533,81 @@ msgstr "未动工蓝图不占领土地"
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "建筑和城墙蓝图只在建成后才会建立新前哨站，防止用未动工的小屋占领土地。原版放置蓝图就会立刻占领土地。"
+
+msgid "Server version unavailable"
+msgstr "服务器版本不可用"
+
+msgid "Join {1}"
+msgstr "加入 {1}"
+
+msgid "Prepare and join"
+msgstr "准备并加入"
+
+msgid "Preparing to join"
+msgstr "正在准备加入"
+
+msgid "Could not sync from Steam Workshop: {1}"
+msgstr "无法从 Steam 创意工坊同步：{1}"
+
+msgid "Mod sync incomplete"
+msgstr "模组同步未完成"
+
+msgid "Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?"
+msgstr "部分模组无法在 Steam 创意工坊中匹配：{1}。仍要加入并让游戏检查服务器下载吗？"
+
+msgid "Join anyway"
+msgstr "仍要加入"
+
+msgid "A download is already running."
+msgstr "已有下载正在进行。"
+
+msgid "Checking server mods..."
+msgstr "正在检查服务器模组..."
+
+msgid "Join cancelled."
+msgstr "已取消加入。"
+
+msgid "This server runs Meitou v{1}, which is not installed and not available to download."
+msgstr "此服务器运行 Meitou v{1}，该版本未安装且无法下载。"
+
+msgid "This server runs Meitou v{1}, which has no build for {2}."
+msgstr "此服务器运行 Meitou v{1}，没有适用于 {2} 的构建。"
+
+msgid "Use installed Meitou {1} for this join (your default version stays unchanged)."
+msgstr "本次加入使用已安装的 Meitou {1}（你的默认版本保持不变）。"
+
+msgid "Download {1} mod(s) from Steam Workshop (temporary cache): {2}"
+msgstr "从 Steam 创意工坊下载 {1} 个模组（临时缓存）：{2}"
+
+msgid "Subscribe to {1} mod(s) on Steam Workshop: {2}"
+msgstr "在 Steam 创意工坊订阅 {1} 个模组：{2}"
+
+msgid "C# code mod(s) will run on your computer: {1}"
+msgstr "以下 C# 代码模组将在你的电脑上运行：{1}"
+
+msgid "Use vanilla (no mods) for this session (your own mod list stays unchanged)."
+msgstr "本次会话使用原版（无模组，你的模组列表保持不变）。"
+
+msgid "Use the server's mod list ({1} mods) for this session (your own mod list stays unchanged)."
+msgstr "本次会话使用服务器的模组列表（{1} 个模组，你的模组列表保持不变）。"
+
+msgid "Steam is unavailable, so Workshop mods could not be fetched before launching: {1}"
+msgstr "Steam 不可用，启动前无法获取创意工坊模组：{1}"
+
+msgid "Not available from Steam Workshop (the game will check with the server): {1}"
+msgstr "Steam 创意工坊中不可用（游戏将向服务器检查）：{1}"
+
+msgid "Download and install Meitou {1}."
+msgstr "下载并安装 Meitou {1}。"
+
+msgid "Download and install Meitou {1} ({2} MB)."
+msgstr "下载并安装 Meitou {1}（{2} MB）。"
+
+msgid "Steam's library was not found."
+msgstr "未找到 Steam 库。"
+
+msgid "This server runs another version than yours. Joining will switch to or install it."
+msgstr "此服务器运行与你不同的版本。加入时将自动切换或安装该版本。"
+
+msgid "Steam workshop ({1}/{2}): Downloading {3}"
+msgstr "Steam 创意工坊 ({1}/{2})：正在下载 {3}"

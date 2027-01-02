@@ -129,9 +129,20 @@ public sealed partial class MainWindow
     /// <summary>
     /// Where the version Play starts keeps its <c>settings-schema.json</c> (beside its executable, which may lack it); null with none installed.
     /// </summary>
-    string? PlaySchemaPath() => PlayVersion is { } version && Releases.FindGame(Releases.VersionDirectory(version)) is { } exe
+    string? PlaySchemaPath() => SchemaPathFor(PlayVersion);
+
+    /// <summary>
+    /// Where <paramref name="version"/> keeps its <c>settings-schema.json</c>, or null when that version is not installed.
+    /// </summary>
+    static string? SchemaPathFor(string? version) => version is not null && Releases.FindGame(Releases.VersionDirectory(version)) is { } exe
         ? Path.Combine(Path.GetDirectoryName(exe)!, SettingsSchema.FileName)
         : null;
+
+    /// <summary>
+    /// Reads the settings schema of <paramref name="version"/> when installed and readable, else null.
+    /// </summary>
+    static SettingsSchema? SchemaForVersion(string? version) =>
+        SchemaPathFor(version) is { } path ? SettingsSchema.Read(path) : null;
 
     /// <summary>
     /// The schema of the version Play starts, and why there is none.

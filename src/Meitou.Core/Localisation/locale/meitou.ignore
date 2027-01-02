@@ -1366,3 +1366,7 @@ Pause
 Scroll Lock
 Super
 Win
+
+# Download progress figures (numeric units only).
+{0} · {1:0.0} Mbps
+{0:N1} / {1:N1} MiB · {2:N1} MiB/s

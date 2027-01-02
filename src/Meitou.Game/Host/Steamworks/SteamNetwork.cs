@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using Meitou.Steam;
 
 namespace Meitou.Game.Host.Steamworks;
 

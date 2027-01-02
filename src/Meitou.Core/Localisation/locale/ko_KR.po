@@ -18951,3 +18951,81 @@ msgstr "미착공 설계도는 영토를 점유하지 않음"
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "건물과 성벽 설계도는 완공된 뒤에야 새 전초기지를 세워, 짓지 않은 오두막으로 땅을 점유하지 못하게 합니다. 원작에서는 설계도를 놓자마자 영토를 점유합니다."
+
+msgid "Server version unavailable"
+msgstr "서버 버전을 사용할 수 없습니다"
+
+msgid "Join {1}"
+msgstr "{1} 참가"
+
+msgid "Prepare and join"
+msgstr "준비 후 참가"
+
+msgid "Preparing to join"
+msgstr "참가 준비 중"
+
+msgid "Could not sync from Steam Workshop: {1}"
+msgstr "Steam 창작마당에서 동기화할 수 없습니다: {1}"
+
+msgid "Mod sync incomplete"
+msgstr "모드 동기화 미완료"
+
+msgid "Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?"
+msgstr "일부 모드가 Steam 창작마당과 일치하지 않습니다: {1}. 그래도 참가하여 게임에서 서버 다운로드를 확인하시겠습니까?"
+
+msgid "Join anyway"
+msgstr "그래도 참가"
+
+msgid "A download is already running."
+msgstr "이미 다운로드가 진행 중입니다."
+
+msgid "Checking server mods..."
+msgstr "서버 모드 확인 중..."
+
+msgid "Join cancelled."
+msgstr "참가가 취소되었습니다."
+
+msgid "This server runs Meitou v{1}, which is not installed and not available to download."
+msgstr "이 서버는 Meitou v{1}을 사용하지만 설치되어 있지 않으며 다운로드할 수 없습니다."
+
+msgid "This server runs Meitou v{1}, which has no build for {2}."
+msgstr "이 서버는 Meitou v{1}을 사용하지만 {2}용 빌드가 없습니다."
+
+msgid "Use installed Meitou {1} for this join (your default version stays unchanged)."
+msgstr "이번 참가에 설치된 Meitou {1}을 사용합니다(기본 버전은 변경되지 않습니다)."
+
+msgid "Download {1} mod(s) from Steam Workshop (temporary cache): {2}"
+msgstr "Steam 창작마당에서 모드 {1}개 다운로드(임시 캐시): {2}"
+
+msgid "Subscribe to {1} mod(s) on Steam Workshop: {2}"
+msgstr "Steam 창작마당에서 모드 {1}개 구독: {2}"
+
+msgid "C# code mod(s) will run on your computer: {1}"
+msgstr "C# 코드 모드가 컴퓨터에서 실행됩니다: {1}"
+
+msgid "Use vanilla (no mods) for this session (your own mod list stays unchanged)."
+msgstr "이 세션에서 바닐라(모드 없음)를 사용합니다(내 모드 목록은 변경되지 않습니다)."
+
+msgid "Use the server's mod list ({1} mods) for this session (your own mod list stays unchanged)."
+msgstr "이 세션에서 서버의 모드 목록({1}개)을 사용합니다(내 모드 목록은 변경되지 않습니다)."
+
+msgid "Steam is unavailable, so Workshop mods could not be fetched before launching: {1}"
+msgstr "Steam을 사용할 수 없어 실행 전에 창작마당 모드를 받을 수 없습니다: {1}"
+
+msgid "Not available from Steam Workshop (the game will check with the server): {1}"
+msgstr "Steam 창작마당에서 받을 수 없음(게임에서 서버와 확인합니다): {1}"
+
+msgid "Download and install Meitou {1}."
+msgstr "Meitou {1} 다운로드 및 설치."
+
+msgid "Download and install Meitou {1} ({2} MB)."
+msgstr "Meitou {1}({2} MB) 다운로드 및 설치."
+
+msgid "Steam's library was not found."
+msgstr "Steam 라이브러리를 찾을 수 없습니다."
+
+msgid "This server runs another version than yours. Joining will switch to or install it."
+msgstr "이 서버는 현재와 다른 버전을 사용합니다. 참가 시 자동으로 전환하거나 설치합니다."
+
+msgid "Steam workshop ({1}/{2}): Downloading {3}"
+msgstr "Steam 창작마당 ({1}/{2}): {3} 다운로드 중"

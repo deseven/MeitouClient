@@ -14,7 +14,7 @@ namespace Meitou.Launcher;
 /// <summary>
 /// What the Servers page takes from the window: the version Play starts (null: none installed) and the start of the game on a server.
 /// </summary>
-sealed record ServersHost(Func<string?> PlayedVersion, Func<JoinTarget, string[]?, Task> Join);
+sealed record ServersHost(Func<string?> PlayedVersion, Func<JoinTarget, ScannedServer?, ServerModList?, Task> Join);
 
 /// <summary>
 /// The Servers page (docs/launcher.md "Servers"): the public server list (docs/replication.md "Server list") with favorite toggles,
@@ -346,7 +346,9 @@ public sealed class ServersPage : UserControl
             if (!target.IsLobby) settings.ClearMultiplayerGateway(target.HostAndPort);
             settings.Save(settings.Version ?? 1);
 
-            await host.Join(target, null);
+            var server = await ServerMods.QueryAsync(target);
+            var list = server is not null ? await new ServerMods(server).ReadAsync() : null;
+            await host.Join(target, server, list);
         }
         finally
         {
@@ -668,12 +670,12 @@ public sealed class ServersPage : UserControl
 
         button.Click += async (_, _) =>
         {
-            var names = await mods.ReadAsync();
-            text.Text = names switch
+            var list = await mods.ReadAsync();
+            text.Text = list?.Names switch
             {
                 null => Tr("Unavailable"),
                 [] => Tr("Mods") + " (0)",
-                _ => string.Join("\n", names),
+                var names => string.Join("\n", names),
             };
         };
 
@@ -687,7 +689,7 @@ public sealed class ServersPage : UserControl
     {
         bool same = SameVersion(server);
         var cell = Cell(server.Info.Version, 5, same ? "desc" : "warn");
-        if (!same) ToolTip.SetTip(cell, Tr("This server runs another version than yours. Pick its version on the Versions page to join."));
+        if (!same) ToolTip.SetTip(cell, Tr("This server runs another version than yours. Joining will switch to or install it."));
 
         return cell;
     }
@@ -707,11 +709,11 @@ public sealed class ServersPage : UserControl
             if (_host is not { } host || JoinTarget.ForAddress(server.Entry.JoinHost, server.Entry.Port) is not { } target) return;
 
             join.IsEnabled = false;
-            var names = await mods.ReadAsync();
+            var list = await mods.ReadAsync();
             join.IsEnabled = true;
 
             RememberGateway(server.Entry);
-            await host.Join(target, names);
+            await host.Join(target, server, list);
         };
         return join;
     }

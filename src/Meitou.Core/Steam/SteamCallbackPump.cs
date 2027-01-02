@@ -1,15 +1,15 @@
-namespace Meitou.Game.Host.Steamworks;
+namespace Meitou.Steam;
 
 /// <summary>
 /// Takes a callback's payload; valid only during the call (the client frees the buffer after the handlers ran).
 /// </summary>
-delegate void SteamCallbackHandler(ReadOnlySpan<byte> payload);
+internal delegate void SteamCallbackHandler(ReadOnlySpan<byte> payload);
 
 /// <summary>
 /// The one place the client's callbacks of this process's pipe are taken from (<c>Steam_BGetCallback</c> and <c>Steam_FreeLastCallback</c>, the calls
 /// under <c>SteamAPI_RunCallbacks</c>) and handed to whoever subscribed to a callback id. Any thread may call <see cref="Pump"/>; one runs at a time.
 /// </summary>
-sealed unsafe class SteamCallbackPump
+internal sealed unsafe class SteamCallbackPump
 {
     /// <summary>
     /// The most callbacks one <see cref="Pump"/> takes, so a flood cannot hold the thread.

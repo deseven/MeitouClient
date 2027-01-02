@@ -10,8 +10,9 @@ static class Program
 {
     /// <summary>
     /// Runs Velopack's hooks, loads the native libraries and starts the Avalonia app; with <see cref="WorkshopSyncChild.Argument"/> it only
-    /// does a Workshop sync, with <see cref="WorkshopSubscribeProcess.Argument"/> it only subscribes to Workshop items and with
-    /// <see cref="WorkshopSubscribeProcess.UnsubscribeArgument"/> it only unsubscribes from them, all without a window.
+    /// does a Workshop sync, with <see cref="WorkshopSubscribeProcess.Argument"/> it only subscribes to Workshop items, with
+    /// <see cref="WorkshopSubscribeProcess.UnsubscribeArgument"/> it only unsubscribes from them and with <see cref="WorkshopFetch.Argument"/> it
+    /// fetches one temporary Workshop item, all without a window.
     /// </summary>
     [STAThread]
     public static void Main(string[] args)
@@ -24,13 +25,19 @@ static class Program
 
         if (args is [WorkshopSubscribeProcess.Argument, _, _, ..])
         {
-            WorkshopSubscribeProcess.RunChild(args[1..]);
+            Environment.ExitCode = WorkshopSubscribeProcess.RunChild(args[1..]);
             return;
         }
 
         if (args is [WorkshopSubscribeProcess.UnsubscribeArgument, _, _, ..])
         {
-            WorkshopSubscribeProcess.RunChild(args[1..], unsubscribe: true);
+            Environment.ExitCode = WorkshopSubscribeProcess.RunChild(args[1..], unsubscribe: true);
+            return;
+        }
+
+        if (args is [WorkshopFetch.Argument, var library, var item])
+        {
+            Environment.ExitCode = WorkshopFetch.Run(library, item);
             return;
         }
 

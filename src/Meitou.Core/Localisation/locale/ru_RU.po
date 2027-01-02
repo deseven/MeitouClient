@@ -18967,3 +18967,81 @@ msgstr "Неначатые чертежи не захватывают землю
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "Чертежи зданий и стен основывают аванпост только после постройки, не позволяя неначатым хижинам захватывать землю. В оригинале размещение чертежа сразу захватывает территорию."
+
+msgid "Server version unavailable"
+msgstr "Версия сервера недоступна"
+
+msgid "Join {1}"
+msgstr "Войти на {1}"
+
+msgid "Prepare and join"
+msgstr "Подготовить и войти"
+
+msgid "Preparing to join"
+msgstr "Подготовка к подключению"
+
+msgid "Could not sync from Steam Workshop: {1}"
+msgstr "Не удалось синхронизировать из Мастерской Steam: {1}"
+
+msgid "Mod sync incomplete"
+msgstr "Синхронизация модов не завершена"
+
+msgid "Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?"
+msgstr "Некоторые моды не удалось сопоставить в Мастерской Steam: {1}. Всё равно войти, чтобы игра проверила загрузки с сервера?"
+
+msgid "Join anyway"
+msgstr "Всё равно войти"
+
+msgid "A download is already running."
+msgstr "Загрузка уже выполняется."
+
+msgid "Checking server mods..."
+msgstr "Проверка модов сервера..."
+
+msgid "Join cancelled."
+msgstr "Подключение отменено."
+
+msgid "This server runs Meitou v{1}, which is not installed and not available to download."
+msgstr "Этот сервер работает на Meitou v{1}, которая не установлена и недоступна для загрузки."
+
+msgid "This server runs Meitou v{1}, which has no build for {2}."
+msgstr "Этот сервер работает на Meitou v{1}, для которой нет сборки для {2}."
+
+msgid "Use installed Meitou {1} for this join (your default version stays unchanged)."
+msgstr "Использовать установленную Meitou {1} для этого подключения (ваша версия по умолчанию не изменится)."
+
+msgid "Download {1} mod(s) from Steam Workshop (temporary cache): {2}"
+msgstr "Загрузить моды ({1}) из Мастерской Steam (временный кэш): {2}"
+
+msgid "Subscribe to {1} mod(s) on Steam Workshop: {2}"
+msgstr "Подписаться на моды ({1}) в Мастерской Steam: {2}"
+
+msgid "C# code mod(s) will run on your computer: {1}"
+msgstr "На вашем компьютере будет запущен C#-код модов: {1}"
+
+msgid "Use vanilla (no mods) for this session (your own mod list stays unchanged)."
+msgstr "Использовать ванильную игру (без модов) в этой сессии (ваш список модов не изменится)."
+
+msgid "Use the server's mod list ({1} mods) for this session (your own mod list stays unchanged)."
+msgstr "Использовать список модов сервера ({1}) в этой сессии (ваш список модов не изменится)."
+
+msgid "Steam is unavailable, so Workshop mods could not be fetched before launching: {1}"
+msgstr "Steam недоступен, поэтому моды из Мастерской не удалось получить до запуска: {1}"
+
+msgid "Not available from Steam Workshop (the game will check with the server): {1}"
+msgstr "Недоступно в Мастерской Steam (игра проверит их на сервере): {1}"
+
+msgid "Download and install Meitou {1}."
+msgstr "Загрузить и установить Meitou {1}."
+
+msgid "Download and install Meitou {1} ({2} MB)."
+msgstr "Загрузить и установить Meitou {1} ({2} МБ)."
+
+msgid "Steam's library was not found."
+msgstr "Библиотека Steam не найдена."
+
+msgid "This server runs another version than yours. Joining will switch to or install it."
+msgstr "Этот сервер работает на другой версии. При входе лаунчер переключится на неё или установит её."
+
+msgid "Steam workshop ({1}/{2}): Downloading {3}"
+msgstr "Мастерская Steam ({1}/{2}): загрузка {3}"

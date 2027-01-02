@@ -15,6 +15,7 @@ using Avalonia.VisualTree;
 using Meitou.Content;
 using Meitou.Join;
 using Meitou.Localisation;
+using Meitou.Online;
 using Meitou.Settings;
 using Meitou.Steam;
 
@@ -111,6 +112,16 @@ public sealed partial class MainWindow : Window
     /// Whether the older installed versions are being removed.
     /// </summary>
     bool _removingOlderVersions;
+
+    /// <summary>
+    /// Active cancellation token while preparing a server join (version download or Workshop mod sync); null when idle.
+    /// </summary>
+    CancellationTokenSource? _joinCancel;
+
+    /// <summary>
+    /// Whether a server join preparation flow is currently active.
+    /// </summary>
+    bool _joining;
 
     /// <summary>
     /// Each translated control's English text, so a language switch translates from the original.
@@ -265,6 +276,7 @@ public sealed partial class MainWindow : Window
             }
 
             SaveWindowSize();
+            _joinCancel?.Cancel();
             _workshopSync.Stop();
             BenchmarkPage.Stop();
             ServersPage.Stop();
@@ -602,7 +614,7 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// Gives the Servers page the version Play starts and the game's start on a server.
     /// </summary>
-    void AttachServers() => ServersPage.Attach(new ServersHost(() => PlayVersion, (join, mods) => StartGame(false, join, mods)));
+    void AttachServers() => ServersPage.Attach(new ServersHost(() => PlayVersion, JoinServerAsync));
 
     /// <summary>
     /// Gives the Benchmark page the window's HTTP client, installer, settings, release list, Kenshi folder, the game Play starts (for its tier
@@ -4188,47 +4200,252 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Starts the played version with the newest save for Continue or the server's advertised order for Join.
+    /// Starts the played version with the newest save for Continue or a join link.
     /// </summary>
-    async Task StartGame(bool continueSave, JoinTarget? join = null, string[]? launchMods = null)
+    async Task StartGame(bool continueSave, JoinTarget? join = null)
     {
-        if (_removingOlderVersions) return;
+        if (!CanStartGame()) return;
+        if (FindPlayedGame() is not (string exe, string version)) return;
+
+        SaveModSlot? save = null;
+        if (continueSave)
+        {
+            save = await ContinueTarget(_install!);
+            if (save is null) return;
+        }
+
+        if (_removingOlderVersions || _running is { HasExited: false }) return;
+        if (!SaveMods()) return;
+        if (_graphicsSave?.IsEnabled == true) SaveGame();
+
+        LaunchGame(exe, version, save, join, modsPath: null);
+    }
+
+    /// <summary>
+    /// Checks version and mod parity for <paramref name="target"/>, asks before downloading or switching, prepares the matching version and
+    /// Workshop mods, and launches the game once straight into the server.
+    /// </summary>
+    async Task JoinServerAsync(JoinTarget target, ScannedServer? server, ServerModList? mods)
+    {
+        if (_joining || !CanStartGame()) return;
+        if (_download is not null)
+        {
+            Status("A download is already running.");
+            return;
+        }
+        if (mods is not null && !ModsReady()) return;
+
+        _joining = true;
+        try
+        {
+            if (server is not null && _allReleases.Count == 0) await RefreshReleasesAsync(updateLauncher: false);
+
+            var versionPlan = ServerJoinPrep.PlanVersion(server?.Info.Version, PlayVersion, _installedVersions, _allReleases);
+            if (versionPlan.Kind == ServerVersionKind.Unavailable)
+            {
+                await ChooseAsync(Tr("Server version unavailable"), [Wrapped(versionPlan.Reason!)], [(Tr("OK"), true)], cancel: false);
+                return;
+            }
+
+            Status("Checking server mods...");
+            var plan = await ServerJoinPrep.PlanAsync(_install!, _mods, versionPlan, mods, CancellationToken.None);
+            Status("");
+
+            if (plan.NeedsPrompt && !await ConfirmJoinPlanAsync(target, server, plan)) return;
+            if ((plan.NeedsVersionInstall || plan.NeedsModSync) && !await PrepareJoinAsync(plan)) return;
+
+            if (_removingOlderVersions || _running is { HasExited: false }) return;
+            if (FindTargetGame(plan.Version) is not (string exe, string version)) return;
+
+            if (!ServerJoinPrep.TryWriteSessionMods(plan.ServerMods?.Names, plan.SelectedCache, out var modsPath, out var writeError))
+            {
+                if (writeError is not null) Status(writeError);
+                return;
+            }
+
+            if (!SaveMods()) return;
+            if (_graphicsSave?.IsEnabled == true) SaveGame();
+
+            LaunchGame(exe, version, save: null, target, modsPath);
+        }
+        finally
+        {
+            _joining = false;
+        }
+    }
+
+    /// <summary>
+    /// Common preconditions before launching or preparing a game session.
+    /// </summary>
+    bool CanStartGame()
+    {
+        if (_removingOlderVersions) return false;
 
         if (_install is null)
         {
             Status("Set the Kenshi folder first (Settings).");
-            return;
+            return false;
         }
-        if (FindPlayedGame() is not (string exe, string version)) return;
 
         if (BenchmarkPage.Running)
         {
             Status("A benchmark is running: cancel it on the Benchmark page first.");
-            return;
+            return false;
         }
 
         // A second game would share meitou.user.json and the mod list with the first; whichever closes last overwrites the other's.
         if (_running is { HasExited: false })
         {
             Status("Meitou is already running: close it before starting it again.");
-            return;
+            return false;
         }
 
-        SaveModSlot? save = null;
-        if (continueSave)
+        return true;
+    }
+
+    /// <summary>
+    /// Shows one confirmation plate listing every version and mod action needed before joining <paramref name="target"/>.
+    /// </summary>
+    Task<bool> ConfirmJoinPlanAsync(JoinTarget target, ScannedServer? server, ServerJoinPlan plan)
+    {
+        string title = Tr("Join {1}", server?.DisplayName ?? target.HostAndPort);
+        var body = ServerJoinPrep.BuildSummaryLines(plan).Select(Wrapped).Cast<Control>().ToList();
+        string confirm = plan.NeedsVersionInstall || plan.NeedsModSync ? Tr("Prepare and join") : Tr("Join");
+        return ChooseAsync(title, body, [(Tr("Cancel"), false), (confirm, true)], cancel: false);
+    }
+
+    /// <summary>
+    /// Runs the version download and Workshop mod sync under a cancellable progress overlay; returns true when ready to launch.
+    /// </summary>
+    async Task<bool> PrepareJoinAsync(ServerJoinPlan plan)
+    {
+        using var cts = _joinCancel = new CancellationTokenSource();
+        ServerModSyncOutcome? outcome = null;
+        try
         {
-            save = await ContinueTarget(_install);
-            if (save is null) return;
+            using (var progress = ShowProgressDialog(Tr("Preparing to join"), cts))
+            {
+                if (plan.Version is { Kind: ServerVersionKind.InstallRelease, Release: { } release })
+                {
+                    if (!await InstallForJoinAsync(release, progress, cts)) return false;
+                }
+
+                if (plan.NeedsModSync)
+                    outcome = await ServerJoinPrep.SyncModsAsync(_install!, plan, progress.Update, cts.Token);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            Status("Join cancelled.");
+            return false;
+        }
+        finally
+        {
+            _joinCancel = null;
         }
 
-        if (launchMods is not null && !await ConfirmCodeMods(launchMods)) return;
-        if (_removingOlderVersions || _running is { HasExited: false }) return;
-        if (!TryWriteLaunchMods(launchMods, out var modsPath)) return;
+        if (plan.WorkshopSubDownloads.Count > 0) LoadMods();
+        if (outcome is null) return true;
 
-        if (!SaveMods()) return;
-        if (_graphicsSave?.IsEnabled == true) SaveGame();
+        if (outcome.Problem is not null)
+        {
+            string message = Tr("Could not sync from Steam Workshop: {1}", outcome.Problem);
+            await ChooseAsync(Tr("Mod sync incomplete"), [Wrapped(message)], [(Tr("OK"), true)], cancel: false);
+            return false;
+        }
 
-        LaunchGame(exe, version, save, join, modsPath);
+        if (outcome.FailedMods.Count > 0)
+        {
+            string text = Tr("Some mods could not be matched on Steam Workshop: {1}. Join anyway to let the game check for server downloads?",
+                ServerJoinPrep.FormatModNames(outcome.FailedMods));
+            return await ChooseAsync(Tr("Mod sync incomplete"), [Wrapped(text)], [(Tr("Cancel"), false), (Tr("Join anyway"), true)], cancel: false);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Downloads and installs <paramref name="release"/> for a server join without changing the player's normal default Play version.
+    /// </summary>
+    async Task<bool> InstallForJoinAsync(Release release, ProgressDialog progress, CancellationTokenSource cts)
+    {
+        _download = cts;
+        ShowVersionButtons();
+        var clock = Stopwatch.StartNew();
+        double sampleTime = 0, bitsPerSecond = 0;
+        long sampleBytes = 0;
+        progress.Update(Tr("Downloading {1}...", release.Title), "", 0);
+
+        try
+        {
+            await _installer.InstallAsync(release, new Progress<(long Done, long Total)>(p =>
+            {
+                double now = clock.Elapsed.TotalSeconds;
+                if (now - sampleTime >= 0.5)
+                {
+                    double rate = (p.Done - sampleBytes) * 8 / (now - sampleTime);
+                    bitsPerSecond = bitsPerSecond == 0 ? rate : 0.7 * bitsPerSecond + 0.3 * rate;
+                    (sampleTime, sampleBytes) = (now, p.Done);
+                }
+
+                double fraction = p.Total > 0 ? (double)p.Done / p.Total : 0;
+                progress.Update(Tr("Downloading {1}", release.Title), FormatReleaseProgress(p.Done, p.Total, bitsPerSecond), fraction);
+            }), cts.Token);
+
+            RefreshInstalled();
+            ShowReleases();
+            Status(Tr("{1} installed.", release.Title));
+            return true;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            Status(Tr("Download of {1} cancelled.", release.Title));
+            return false;
+        }
+        catch (Exception ex)
+            when (ex is HttpRequestException or OperationCanceledException or IOException or InvalidDataException
+                or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status(Tr("Install failed: {1}", ex.Message));
+            return false;
+        }
+        finally
+        {
+            _download = null;
+            ShowVersionButtons();
+            ShowFooter();
+        }
+    }
+
+    /// <summary>
+    /// Formats a release download's byte count and smoothed transfer rate.
+    /// </summary>
+    static string FormatReleaseProgress(long done, long total, double bitsPerSecond)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        string size = total > 0
+            ? string.Format(invariant, "{0:0.0} / {1:0.0} MB", done / 1e6, total / 1e6)
+            : string.Format(invariant, "{0:0.0} MB", done / 1e6);
+        return bitsPerSecond > 0
+            ? string.Format(invariant, "{0} · {1:0.0} Mbps", size, bitsPerSecond / 1e6)
+            : size;
+    }
+
+    /// <summary>
+    /// Resolves the game executable for <paramref name="versionPlan"/>: the server's specific installed version when switching, else Play's version.
+    /// </summary>
+    (string Exe, string Version)? FindTargetGame(ServerVersionPlan versionPlan)
+    {
+        if (versionPlan.Kind is ServerVersionKind.UseInstalled or ServerVersionKind.InstallRelease
+            && versionPlan.Version is { } targetVersion)
+        {
+            if (Releases.FindGame(Releases.VersionDirectory(targetVersion)) is { } exe) return (exe, targetVersion);
+
+            Status(Tr("Meitou {1} is not installed any more.", targetVersion));
+            return null;
+        }
+
+        return FindPlayedGame();
     }
 
     /// <summary>
@@ -4240,7 +4457,7 @@ public sealed partial class MainWindow : Window
 
         var start = GameStartInfo(exe, _install);
         var steamAppIdFiles = SteamAppIdFiles.SetUp(start, exe, _install, _config.LaunchAsSteamKenshi);
-        if (!SetUpRenderer(start, steamAppIdFiles, out string? renderer)) return;
+        if (!SetUpRenderer(start, version, steamAppIdFiles, out string? renderer)) return;
         AddArguments(start, renderer, save, join, modsPath);
 
         string started = Tr("Meitou {1} started.", version);
@@ -4301,12 +4518,12 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// macOS: the renderer to pass and its environment; false (a dialog says why, the app ID files removed) when it cannot start.
     /// </summary>
-    bool SetUpRenderer(ProcessStartInfo start, List<string> steamAppIdFiles, out string? renderer)
+    bool SetUpRenderer(ProcessStartInfo start, string version, List<string> steamAppIdFiles, out string? renderer)
     {
         renderer = null;
         if (!OperatingSystem.IsMacOS()) return true;
 
-        var schema = PlaySchema().Schema;
+        var schema = SchemaForVersion(version) ?? PlaySchema().Schema;
         renderer = PlayRenderer(schema);
         if (renderer == MacSupport.Metal)
         {

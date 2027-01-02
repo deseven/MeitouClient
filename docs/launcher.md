@@ -3,8 +3,8 @@
 `launcher/Meitou.Launcher` (Avalonia, `meitou-launcher`): installs game releases from GitHub, edits the mod list like Kenshi's own
 launcher, keeps mod presets and starts the game. Styled after the Meitou UI kit ([meitou-ui](meitou-ui.md)) with its own title bar; Exo 2
 (`KenshiFonts`) and the rust, parchment, forged button, tickbox and katana textures from `Kenshi_UI.png` (`MeitouSkin`, `NineSliceSurface`)
-are read from the Kenshi install at runtime (falling back to token gradients without an install), nothing is shipped. Mods come only from disk (`mods/` and downloaded workshop
-items). The launcher never downloads or hosts mods. Settings → Multiplayer mod cache → Clear cache removes the game's
+are read from the Kenshi install at runtime (falling back to token gradients without an install), nothing is shipped. Mods come from disk (`mods/` and downloaded workshop
+items), or from Steam Workshop when joining a server. The launcher never hosts mods. Settings → Multiplayer mod cache → Clear cache removes the game's
 [session downloads](replication.md#mod-parity) after confirmation while the game is closed.
 
 Tooltips open beside the pointer, never under it (`ToolTipPlacement.cs`): below the cursor, else above it with a 4 px gap. **Observed**
@@ -683,13 +683,10 @@ and clicking any column header sorts by that column (flipping direction on repea
 out; Refresh reads the list again. A direct-connect bar (`host:port`, `udp://`, bare host defaulting to `27015`, or an invite link) starts
 the played version on an unlisted server through the same `+connect` path and remembers the address in `meitou.user.json`. While the servers are asked the rows are drawn again as the answers come, but not while the player is at a
 row's button (over it, pressing it, waiting for its Join or reading its popup), so no click is lost (#4634). Favorites and last-joined times are shared with the game in `meitou.user.json`. A version other
-than the one Play starts (a tag's leading `v` ignored) is in the warning colour with what to do; with no version installed nothing is
-marked. Join remembers the join time and starts the played version with `+connect ip:<host>:<port>`, as a join link does. Clicking the mod
-count opens the load order. For nonzero counts the launcher asks the server for it (`ClientMessage.ModList`, which every build from protocol 105
+than the one Play starts (a tag's leading `v` ignored) is in the warning colour with a tooltip noting that Join will switch to or install it; with no version installed nothing is
+marked. Clicking the mod count opens the load order. For nonzero counts the launcher asks the server for it (`ClientMessage.ModList`, which every build from protocol 105
 on answers whatever the launcher's own protocol; an older server's list is *Unavailable*) and checks
-the returned manifest against the scan. Join uses the server order via `--mods-cfg` and the [multiplayer session list](replication.md#mod-parity),
-empty for vanilla. If the manifest is unavailable the game handles parity. Join preserves the regular selection and asks
-before enabling disabled C# mods.
+the returned manifest against the scan. Before starting the game, Join (and server Continue, and direct-connect when a UDP server answers) checks both the server's version and its full `ModParityManifest` (`ServerJoinPrep`): when the version, mods or load order differ, it asks once with a summary of everything it will do, then switches to the installed server version (or downloads and installs it from GitHub Releases without changing the default Play version), fetches missing/outdated data-only Workshop mods into `mp-mod-cache` without subscribing (`--workshop-fetch`), subscribes to required script/code Workshop mods after confirmation, writes `mp-session/mods.cfg` and `mp-session/packages.json` without changing the player's regular mod list, and launches the matching build once with `+connect ip:<host>:<port>`. Non-Workshop mods or Workshop revisions that differ from the server's manifest fall back to the launched game so it can authenticate and handle server-hosted downloads. If the manifest is unavailable the game handles parity.
 
 ## Benchmark
 
