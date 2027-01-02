@@ -242,7 +242,7 @@ Meitou (g-008): a town unloads with its coverage zones only; a town squad with a
 A pinned platoon is otherwise wanted and made with its town's zone (engine choice), except one under a contract (hired bodyguards, a base defence;
 `PopulationSystem.TownBound`): that one is wanted, gated and activated by its own place like any original platoon, at game load too, and
 unloads after the original's 4 s outside the loaded zones (#858).
-No distance, age or emptiness rule removes a persistent platoon. A wiped-out town refills only through its pools, with non-persistent squads;
+No distance, age or emptiness rule removes a persistent platoon, but one can lose the flag ([while held](#while-held)). A wiped-out town refills only through its pools, with non-persistent squads;
 no path re-running the initial resident placement was found.
 
 **Active platoon out of zone** (**Verified** `FUN_14079c600`, called by the platoon step `FUN_1405003c0` each frame once `FUN_1404febd0`'s timer has run out): a platoon that is
@@ -268,8 +268,7 @@ shoulder or in a cage does not hold up the respawn; and a body split off a town 
 
 **Verified** (decompile of `FUN_14079c1c0` and its callers `FUN_140330600` and `FUN_14079c600`): the split runs on entering a cage and during platoon unload, when the platoon has no pointer at +0xe8. It skips a member whose chain-owner handle (+0x330, type 1 or 0x22) resolves to an
 active owner (a chained slave whose owner exists); else it is split off when imprisoned (`+0x2f8` = 2) or carried (+0x3d4) by a resolvable character (hand +0x388) that it does not regard as friendly (vfunc `0x3f0`, member asks about carrier) or whose faction has the player flag (+0x250); a friendly NPC carrier keeps it in the squad. The split makes a new
-squad of the same faction and template record at the member's place through the squad factory `FUN_1407f4420`, moves the member into it, marks it persistent when the old platoon is persistent or the member is unique, and
-copies the old squad's mode fields; when the old platoon is persistent and has just this one member left it is reused instead. The new squad's blackboard gets the AI package `CAPTURED_NPC` ("captured NPC": goals
+squad of the same faction and template record at the member's place through the squad factory `FUN_1407f4420`, moves the member into it, and copies the old squad's mode fields; the factory is asked for a persistent platoon, so every one is, whatever the old one and the member are ([while held](#while-held)); when the old platoon is persistent and has just this one member left it is reused instead. The new squad's blackboard gets the AI package `CAPTURED_NPC` ("captured NPC": goals
 self-preservation, not unarmed, flee home, attack, "get out of cage - opportunistic escape"; `unloaded func` 4), or `5344-gamedata.base` ("Slave only squad") when the member's slave state is 1 (`FUN_1405c8aa0`); with no
 blackboard the member is destroyed ("_putTheSpecialCharactersInNewSquads"). So a prisoner stays in the world as a squad of its own when its captors unload. **Observed** (1.0.65, live and in the saves it then wrote): a knocked-out member of a wandering squad, read from a save or made in play, carried on by the player until his squad was outside the loaded zones, is a PLATOON of one at the carrier's place with `persistent` true, although his squad had it false, and is on the shoulder after a load; put down and left, he was still in a save 1.5 game hours later. Saved while his squad, some 12,000 behind, is still in the loaded zones he is filed with it, and gone after a load. Meitou (`PopulationSystem.SplitCaptives`, called where a platoon with 2+ members has been out of the loaded zones for its grace, before its members are thinned, for each town squad of 2+ when its town unloads, before it is kept or stored, for a homeless squad of 2+ filed under a sector that is not loaded, `Refile`, and for a wild squad of 2+ still in the world with its site, once its own place has been outside the loaded zones for the original's 4 s, `SplitCarriedAway`, as the member carried beside the player keeps its site loaded, #4873): each imprisoned or carried-off member (`CarriedAway`: friendly = same faction or allied) gets a squad and platoon of its own (same origin town, template and faction; loaded at its place, so it keeps or loses its zone by its own test; `Platoon.Persistent` when the old one is persistent or the member unique; the package ids as above, applied as the squad's saved `change AI`). On caging, `SplitOnImprisonment` runs the same pass immediately for multi-member NPC squads, keeping slaves whose master squad has a loaded leader.
 Town templates that spawn prisoners or slaves directly in cages initialize their captive squads together. The split before the thinning checks the chain
@@ -278,6 +277,17 @@ made from the save (`InOwnPen`; engine choice: a town's squads leave one after a
 their town was left, **Observed**); they split off one carried away or caged elsewhere. A slave alone in the squad it was split off into, or in its pen's
 while others split off it live, as in the saves of versions that took the pens apart, is given a squad of its own when it is freed (`OfSplitPen`,
 engine choice).
+
+#### While held
+
+**Verified** (disassembly): the intact test `FUN_1407a5be0` ([rule](perception.md): always intact while a member is caged or carried by a non-ally) compares its answer with the
+last one (platoon `+0x100`). Intact before and not now: `declareDead` (`dead` set, `persistent` cleared), though somebody may be alive; a living unique member undoes both.
+Not intact before and a member caged or carried now: `dead` cleared, `persistent` set. So once nobody holds a split-off person, the ordinary rule decides whether he stays.
+**Observed** (1.0.65, live): of three carried off and put down, two had `dead` true and `persistent` false in the next save, alive and getting up, and no record once
+they had run out of the loaded zones; the third, a dog, kept the flag and his record. On unload a second test (`FUN_1409a7730`, **Verified**) clears `persistent` when the
+whole squad is down and nobody in it is caged nor its leader in a bed, and on a platoon with no home town, no unique member (`+0xac`), no campaign before phase 2 and
+no slave of the player's faction.
+Meitou sets the flag only when the old platoon has it or the member is unique.
 
 **The way back** (**Verified**, `FUN_14079c1c0`, `FUN_1404ff060`, `FUN_140372ef0`): the split writes the old platoon's own hand, or the hand that one was itself split from, into the new platoon's `+0xb8` (saved as the PLATOON hand `separated`). The new platoon's periodic update, while that platoon is active within squared distance 1.0404496e7 (`DAT_1416e3210`), moves each member that is in nothing, not carried, not down and not slave state 1 into it, clearing its escaped and kidnap victim flags, and drops its own persistence once empty (`FUN_1407ebdd0`). Meitou keeps the parent squad id until the town's first unload gives it a platoon id. `SaveCapture` writes the parent's `separated` link by handle
 in either case. For a lone `CAPTURED_NPC` missing that link in a Meitou save, `SaveLoader` accepts only a single town-bound match by placed town,

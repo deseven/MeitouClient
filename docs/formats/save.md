@@ -1074,7 +1074,7 @@ has an override world state (its lists are then replaced) or `0-buildinglist` ho
   level 100 (**Verified** live: 202 of 202, 18 to 79 units).
   The original keeps a loaded entry as it is saved (**Observed**, harness: a Meitou-written interior of 242 objects and 36 groups loaded and saved
   again came back with the same ids, handles and values, `usagenode_<k>` added).
-- Meitou (`Saving/InteriorSave`) writes a house's interior this way when one of its layout's cages holds a prisoner, one of its machines is
+- Meitou (`Saving/InteriorSave`) writes a house's interior this way when one of its layout's cages or beds holds somebody, one of its machines is
   no longer as it was made (Town machines, above) or one of its containers holds goods, and its state has no `serialised interior` 1 (a zone file Meitou
   made): a standing house that was neither bought nor furnished anew by an override, nor is the player's. The locks are
   the fixtures' (else the house's `meitou lock <i>`), an empty slot's `respawn time` its due hour, new handles take the slots after the
@@ -1267,9 +1267,10 @@ of the record 33 away). A building of the player's is known by its zone and inst
 takes it and the other is let go where it stands (**engine choice**, `FixtureRegistry.Claims`). A nest's generated buildings are numbered in the order
 they were kept when it was laid, so after another load or visit a number can name another piece: the prisoners of a nest take the cages they stand at, then the others the one their
 number names, where they are put; one for whom the standing nest has neither free goes free (**engine choice**, `FixtureRegistry.BindByPlace`, #3970), and so does one whose nest a server moved to another place meanwhile (`--relocate-nests`, `PopulationSystem.CampGone`, #4554). Meitou-only keys `meitou in something` (int) /
-`meitou in what` (fixture id) carry the rest and win on load. A prisoner in a layout cage is written with `in what` naming the cage's
+`meitou in what` (fixture id) carry the rest and win on load. A prisoner in a layout cage or a sleeper in a layout bed is written with `in what` naming the
 entry when the save holds it (the house's saved interior, else the one `InteriorSave` writes, [Zone files](#zone-files)), the entry's
-`locked` and `lock lvl` as the cage's lock is now; a prisoner of a platoon the save leaves as read gets it too. The held characters are bound (`FixtureRegistry.Bind`) when a town registers
+`locked` and `lock lvl` as a cage's lock is now; so is one of a platoon the save leaves as read. **Observed**: of 630 sleepers in beds inside buildings, in saves only
+the original wrote, every one has `in something` 1 and `in what` naming an entry of the save. The held characters are bound (`FixtureRegistry.Bind`) when a town registers
 and again when a saved or stored platoon comes in, since a town's saved platoons are made after it registers. Unchanged held state keeps
 the original keys as read while they name its building's handle; a changed one without a building handle writes `in something` 0 and the null handle.
 Somebody in a bed, cage or pole the player built (people and animals, the player's own too) has `in something` 1 or 2 and that building's own handle, the
@@ -1394,9 +1395,9 @@ reads its own keys. Keys are looked up by name: **Observed**, two saves hold eac
 |---|---|---|---|---|
 | `runningAwayMode` | bool | `+0x14c` | set by `FUN_140269320`; while set the update `FUN_1402732b0` makes no package choice or package update; the constructor clears it | not modelled; kept as read |
 | `currentPackage` | string | `+0x48` | the running package's AI_PACKAGE id, "" none | written ([NPC platoons](#npc-platoons-meitou-mapping)) |
-| `target town` | handle | `+0xf0` | the null handle for none | `AiSave`, with a contract; a clan's outpost: [clans](#clans) |
+| `target town` | handle | `+0xf0` | the null handle for none | `AiSave`, with a contract; a trader's and a slave shipping's: "Mission town", below; a clan's outpost: [clans](#clans) |
 | `towntime` | float | `+0x140` | the game hour (day x 24 + hour) the squad came into `currenttown` (`FUN_1402688d0`) | `CurrentTownSave`, below |
-| `mission town` | handle | the package's `+0x8` | the running package's mission town (`FUN_140269640`), the null handle for none; read over what the package's start chose (`FUN_140269790`) | `AiSave` with a contract; `CurrentTownSave` for a homeless squad's bar package, below |
+| `mission town` | handle | the package's `+0x8` | the running package's mission town (`FUN_140269640`), the null handle for none; read over what the package's start chose (`FUN_140269790`) | `AiSave` with a contract; else "Mission town", below |
 | `mission data` | string | `+0x100` | a record id (looked up as type 71), "" none | kept as read |
 | `currenttown` | handle | `+0x138` | the town the squad is in (`FUN_1402688d0`, [ai](../game/ai.md#package-classes)), the null handle for none | `CurrentTownSave`, below; a clan's outpost: [clans](#clans) |
 | `jobhr` | float | `+0x218` | the contract's end hour | `AiSave` |
@@ -1411,11 +1412,20 @@ reads its own keys. Keys are looked up by name: **Observed**, two saves hold eac
   load reads pairs until a `target <i>` is missing; the writer numbers them from 0 again. **Observed**: none in the 1933 platoons of seven original saves.
   Meitou writes the loaded record back, so the keys keep their values (**Observed**:
   one of them given a pair or two on each of its 538 platoons, loaded headless and saved: every platoon written back keeps them).
-- **Mission town of a bar package**: a homeless caravan on its way to a town keeps it across a save (`Blackboard.BarMission`, `HeldMission`) and
-  while its squad is out of the world (`TownStay.Mission`), so one saved in a nest on its way goes on to its town (#3673). A record with the null handle
-  (Meitou's before it wrote the key) names none: a homeless squad in a nest then takes the nearest town of a faction not hostile to it
-  (engine choice), elsewhere what its start finds. A platoon first read from an original save keeps the town the original wrote until Meitou
-  writes the key, so its squad may set off once for a town it had already been to.
+- **Mission town**: the original has it set on nearly every squad with a package. **Observed** (made squads without a contract in 114 saves only the
+  original wrote): the `hometown` for all 1674 with a home and a package on the base start ([ai](../game/ai.md#package-classes)), 2196 of 2198 bar packages
+  (the other two at a bar elsewhere) and 33 of 33 cannibal retreats; the town it is on its way to for all 124 traders and 5 slave shippings, the latter's also as `mission target`;
+  none for all 495 patrols. The load puts a null handle over the town the start found (`FUN_140269790`). The start of a trader and a slave shipping sets `target town` to the
+  same town, and only the mission town gets its saved value back after it, so a trader's two can differ once it was loaded (55 of 123 records). It goes to the
+  mission town ([the squad's town](../game/ai-tasks.md)).
+  Meitou writes the town a package chose itself, a homeless bar squad's, a trader's and a slave shipping's (`Blackboard.RunningMission`; the last one's as
+  `mission target` too, `target town` is left as read), and gives every other record with a package that stays at home and the null handle its
+  `hometown`, one of an older Meitou save too (`SaveCapture.WriteHomeMissions`, `PackageClasses.StaysHome`). It reads the key for the three that
+  choose (`HeldMission`): the package the squad starts first goes on to that town when it is of that class (another one drops it), and so does a squad that was out of the world (`TownStay.Mission`), so a
+  caravan saved in a nest on its way goes on to its town (#3673). A record with the null handle (an older Meitou save's) names none: a
+  homeless bar squad in a nest then takes the nearest town of a faction not hostile to it (engine choice), any other what its start finds. A
+  platoon first read from an original save keeps the town the original wrote until Meitou writes the key, so its squad may set off once for
+  a town it had already been to.
 - **Current town**: the update `FUN_1402688d0` stamps `towntime` and says ENTER_TOWN only when `currenttown` was none, so a loaded squad still in its
   saved town keeps its saved hour. Meitou (`Saving/CurrentTownSave`, `Blackboard.InTown` / `InTownSince`) writes both for a squad in the world,
   the wild squads the population made too, and for a wild or travelling squad kept out of the world (`TownStay`).

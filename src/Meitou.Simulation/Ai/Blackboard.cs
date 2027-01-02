@@ -118,6 +118,19 @@ public static class PackageClasses
     internal static bool IsBar(PackageClass kind) => kind is PackageClass.Bar or PackageClass.BarOutdoors or PackageClass.CannibalsAtHome;
 
     /// <summary>
+    /// Whether a package of class <paramref name="kind"/> may choose its mission town itself, which its platoon and a save then keep
+    /// (<see cref="Blackboard.RunningMission"/>): a homeless squad's bar package, the trader's and the slave shipping's.
+    /// </summary>
+    internal static bool ChoosesTown(PackageClass kind) => IsBar(kind) || kind is PackageClass.WanderingTrader or PackageClass.SlaverShipping;
+
+    /// <summary>
+    /// Whether the mission town of package signal <paramref name="signal"/> is the squad's home town when it has one: the classes on the base
+    /// start (<c>FUN_1402856c0</c>, <b>Verified</b>), the bar classes and the cannibals' retreat to their own nest.
+    /// </summary>
+    internal static bool StaysHome(int signal) =>
+        signal == 1 || Of(signal) is PackageClass.Plain or PackageClass.Retreat or PackageClass.PrisonerGathering || IsBar(Of(signal));
+
+    /// <summary>
     /// The class of package signal <paramref name="signal"/>.
     /// </summary>
     public static PackageClass Of(int signal) => signal switch
@@ -569,16 +582,40 @@ public sealed class Blackboard
     public int MissionTown { get; set; } = -1;
 
     /// <summary>
-    /// The <see cref="MissionTown"/> of the running bar package, which its platoon keeps while the squad is out of the world and in a save
-    /// (<see cref="TownStay"/>); null: another package or a contract runs, or it has none.
+    /// The town the running package chose at its start, which its platoon keeps while the squad is out of the world and in a save
+    /// (<see cref="TownStay"/>): a bar package's <see cref="MissionTown"/> (a homeless squad's), a slave shipping's, a trader's
+    /// <see cref="Destination"/>; null: another package or a contract runs, or it has none.
     /// </summary>
-    internal int? BarMission => Contract is null && MissionTown >= 0 && Current is not null && PackageClasses.IsBar(CurrentClass) ? MissionTown : null;
+    internal HeldMission? RunningMission
+    {
+        get
+        {
+            if (Contract is not null || Current is null) return null;
+
+            var town = CurrentClass switch
+            {
+                PackageClass.WanderingTrader => Destination,
+                PackageClass.Bar or PackageClass.BarOutdoors or PackageClass.CannibalsAtHome or PackageClass.SlaverShipping when MissionTown >= 0 =>
+                    CampaignTown.OfSite(MissionTown),
+                _ => CampaignTown.None,
+            };
+            return town.IsNone ? null : new HeldMission(CurrentClass, town);
+        }
+    }
 
     /// <summary>
-    /// The mission town its platoon held for the bar package the board starts first (<see cref="CampaignTown.None"/>: a save that names none), put
-    /// over what the start finds (<see cref="SquadTown.StartBarTown"/>); null: no such platoon. Cleared by the first start; hashed while held.
+    /// The mission town its platoon held for the package the board starts first (<see cref="CampaignTown.None"/>: a save that names none), put over
+    /// what the start finds (<see cref="SquadTown.StartBarTown"/>, <see cref="HeldTown"/>); null: no such platoon. Cleared by the first start of
+    /// any package; hashed while held.
     /// </summary>
-    internal CampaignTown? HeldMission { get; set; }
+    internal HeldMission? HeldMission { get; set; }
+
+    /// <summary>
+    /// The town its platoon held (<see cref="HeldMission"/>) for a package of class <paramref name="started"/> that starts now;
+    /// <see cref="CampaignTown.None"/> when it held none for it.
+    /// </summary>
+    internal CampaignTown HeldTown(PackageClass started) =>
+        HeldMission is { } held && held.Fits(started) ? held.Town : CampaignTown.None;
 
     /// <summary>
     /// The town the squad is in (the original's Blackboard +0x138, docs/game/ai.md "Package classes": its leader's status town, a nest included,
@@ -1123,7 +1160,7 @@ public sealed class Blackboard
         hasher.Add(Home?.Position ?? default);
         if (BarTable >= 0) hasher.Add(BarTable);
         if (MissionTown >= 0) hasher.Add(MissionTown + 0x4D69);
-        if (HeldMission is { } held) hasher.Add(held.Site + 0x48654C64);
+        HeldMission?.Hash(ref hasher, 0x48654C64);
 
         // The package classes' own state, only once one has run (worlds without them hash as before).
         if (BarWaits) hasher.Add(0x62617277);

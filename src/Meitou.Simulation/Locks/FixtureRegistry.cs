@@ -1282,6 +1282,11 @@ public sealed partial class FixtureRegistry
     }
 
     /// <summary>
+    /// What stands between the building's id and the bed's number in a bed fixture's id (<see cref="Fixture.Id"/>).
+    /// </summary>
+    internal const string BedMark = "@bed";
+
+    /// <summary>
     /// Adds each interior bed in spot order, or the standalone building's own bed when it has no interior and is intact.
     /// </summary>
     void AddBeds(GameDatabase db, int site, TownBuilding b, int owner, List<Fixture> list)
@@ -1293,7 +1298,7 @@ public sealed partial class FixtureRegistry
 
             list.Add(new Fixture
             {
-                Id = $"{b.Key}@bed{bed.ToString(CultureInfo.InvariantCulture)}",
+                Id = $"{b.Key}{BedMark}{bed.ToString(CultureInfo.InvariantCulture)}",
                 Building = b.Key,
                 Kind = FixtureKind.Bed,
                 Site = site,

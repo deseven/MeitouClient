@@ -382,6 +382,10 @@ public sealed partial class PopulationSystem
         bool moved = p.Position != from || p.MasterPlatoon >= 0;
         if (moved && p.Stay is { } stay && (!p.Wild || p.ModDrafted) && LeftTown(world, stay.Town, p.Position))
             p.Stay = stay.OnTheRoad;
+
+        // A stand-in that goes on to another town than its package set out for forgets that one (a trader's next town, chosen off screen).
+        if (moved && p.Stay is { Mission: { } going } road && !going.Fits(PackageClass.Bar) && going.Town.Site != p.Target)
+            p.Stay = TownStay.Of(road.Town, road.Since);
     }
 
     /// <summary>

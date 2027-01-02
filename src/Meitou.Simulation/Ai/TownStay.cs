@@ -7,14 +7,14 @@ namespace Meitou.Simulation.Ai;
 /// The town a squad is in and the game hour it came in (<see cref="Blackboard.InTown"/>, <see cref="Blackboard.InTownSince"/>), held while the squad
 /// is out of the world. The original's platoon owns the blackboard (<c>FUN_1407ee2d0</c> makes it, +0xf8) and its unload and activation replace only
 /// the active half (<c>FUN_1407ef4b0</c>, <c>FUN_1407ebdf0</c>, <b>Verified</b>), so a stay goes on while its squad is away, and so does the walk to
-/// its bar package's <see cref="Mission"/> town.
+/// its package's <see cref="Mission"/> town.
 /// </summary>
 internal readonly record struct TownStay(CampaignTown Town, double Since)
 {
     /// <summary>
-    /// The town (site index) a homeless squad's running bar package started with (<see cref="Blackboard.BarMission"/>); null: none.
+    /// The town the squad's running package started for (<see cref="Blackboard.RunningMission"/>); null: none.
     /// </summary>
-    internal int? Mission { get; init; }
+    internal HeldMission? Mission { get; init; }
 
     /// <summary>
     /// What is left of the stay once the squad is out of its town: the walk to its <see cref="Mission"/> town, null without one.
@@ -31,7 +31,7 @@ internal readonly record struct TownStay(CampaignTown Town, double Since)
     /// <summary>
     /// The stay <paramref name="board"/> holds.
     /// </summary>
-    internal static TownStay Of(Blackboard board) => new(board.InTown, board.InTownSince) { Mission = board.BarMission };
+    internal static TownStay Of(Blackboard board) => new(board.InTown, board.InTownSince) { Mission = board.RunningMission };
 
     /// <summary>
     /// The stay a squad without a board holds: in <paramref name="town"/> since hour <paramref name="since"/>; null when neither is set.
@@ -48,6 +48,6 @@ internal readonly record struct TownStay(CampaignTown Town, double Since)
         h.Add(Town.PlayerTown);
         h.Add(Town.Nest);
         h.Add(Since);
-        if (Mission is { } site) h.Add(site + 0x4D69);
+        Mission?.Hash(ref h, 0x4D69);
     }
 }

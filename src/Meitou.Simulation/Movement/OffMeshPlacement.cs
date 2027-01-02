@@ -36,7 +36,7 @@ sealed class OffMeshPlacement
             if (AwaitsMesh(world, nav, at, step)) return false;
 
             // A point no further off than the step is the closest of all: a nearer one would lie in the searched cube too.
-            if (PointWithin(walk, nav.World, at, radius, step) is { } point && Vector3.Distance(at, point) <= step)
+            if (PointWithin(walk, nav.World, at, radius, step) is { } point && (Vector3.Distance(at, point) <= step || step >= Reach))
             {
                 n.Position = point with { Y = walk.GroundHeight(point.X, point.Z, point.Y) };
                 n.Velocity = Vector3.Zero;

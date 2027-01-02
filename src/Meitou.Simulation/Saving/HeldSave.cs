@@ -9,8 +9,8 @@ namespace Meitou.Simulation.Saving;
 /// Beds, cages, sentences and building locks in a save (docs/formats/save.md "Locks, cages and sentences"; the key facts in docs/game/locks.md "Save
 /// keys" and economy.md 11.5). Character keys of GAMESTATE_CHARACTER: <c>in something</c> (int, <see cref="HeldState"/>), <c>in what</c> (a building
 /// handle), <c>sentence</c> (int, the sentence's start in game hours, day x 24 + hour, truncated) and <c>psts</c> (float, its length in hours);
-/// Meitou's own <c>meitou in something</c> / <c>meitou in what</c> (the <see cref="Fixture.Id"/>) carry what the original's handle cannot name (an
-/// interior bed, a cage whose entry the save does not hold). Building locks are read from and written into the zones' existing
+/// Meitou's own <c>meitou in something</c> / <c>meitou in what</c> (the <see cref="Fixture.Id"/>) carry what the original's handle cannot name (a
+/// cage or bed whose entry the save does not hold). Building locks are read from and written into the zones' existing
 /// GAMESTATE_BUILDING records only.
 /// </summary>
 public static class HeldSave
@@ -213,8 +213,21 @@ public static class HeldSave
     /// </summary>
     static Hand HandOf(World? world, FixtureRegistry fixtures, string id, IReadOnlyDictionary<string, FcsRecord> buildings)
     {
-        string building = fixtures.Find(id) is { } f ? BuildingOf(f) : id;
+        string building = fixtures.Find(id) is { } f ? BuildingOf(f) : UnregisteredPlayerBed(world, id);
         return HandOfBuilding(world, building, buildings);
+    }
+
+    /// <summary>
+    /// Strips <see cref="FixtureRegistry.BedMark"/> when <paramref name="id"/> names an unregistered player-built bed whose building is in the world,
+    /// leaving town-house bed ids untouched so they keep resolving to their own interior entry.
+    /// </summary>
+    static string UnregisteredPlayerBed(World? world, string id)
+    {
+        int at = id.LastIndexOf(FixtureRegistry.BedMark, StringComparison.Ordinal);
+        if (at <= 0 || world is null) return id;
+
+        string stripped = id[..at];
+        return world.Buildings.Find(stripped) is { LevelPlacement: null } ? stripped : id;
     }
 
     /// <summary>
