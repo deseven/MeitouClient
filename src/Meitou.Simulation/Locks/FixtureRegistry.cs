@@ -1078,6 +1078,22 @@ public sealed partial class FixtureRegistry
     }
 
     /// <summary>
+    /// Whether <paramref name="id"/> names a building of the player's (by its instance, or as a handle's key) whose fixtures are still to be
+    /// registered (<see cref="RegisterPlayerBuilding"/>), or a fixture of one: after a load they come in the first tick's doors phase, an unfinished
+    /// building's once it is built. Never one that gets none (<see cref="HasFixtures"/>).
+    /// </summary>
+    internal bool UnregisteredPlayerBuilding(World world, PopulationData data, string id)
+    {
+        int at = id.IndexOf('@');
+        string building = at < 0 ? id : id[..at];
+        building = building[(building.IndexOf(':') + 1)..];
+        return !_byBuilding.ContainsKey(building)
+            && world.Buildings.Find(building) is { Destroyed: false } site
+            && data.Db.Find(site.Record) is { } record
+            && HasFixtures(data.Db, record);
+    }
+
+    /// <summary>
     /// What works out the rooms and lights of the site's standing buildings ahead of <see cref="RegisterSite"/> (<see cref="ISightSource.Prepare"/>),
     /// for the build thread; null when the site is registered already.
     /// </summary>
@@ -1464,10 +1480,9 @@ public sealed partial class FixtureRegistry
     /// </summary>
     public void RegisterPlayerBuilding(World world, PopulationData data, Construction.BuildSite site)
     {
-        if (_byBuilding.ContainsKey(site.Id) || data.Db.Find(site.Record) is not { } record) return;
+        if (_byBuilding.ContainsKey(site.Id) || data.Db.Find(site.Record) is not { } record || !HasFixtures(data.Db, record)) return;
         var bed = BedDataOf(data.Db, record);
         var own = Lockable(data.Db, record);
-        if (record.GetReferences("doors").Count == 0 && bed is null && own is null) return;
         var faction = site.Owner >= 0 && site.Owner < data.Factions.Count ? data.FactionRecord(site.Owner) : null;
         var list = new List<Fixture>();
         float yaw = TownBuildings.YawOf(site.Rotation);
@@ -1488,6 +1503,12 @@ public sealed partial class FixtureRegistry
         SyncDoors(site.Id);
         if (bed is not null) Bind(world);
     }
+
+    /// <summary>
+    /// Whether a building the player places of this record gets fixtures (<see cref="RegisterPlayerBuilding"/>): doors, a bed or a lock of its own.
+    /// </summary>
+    bool HasFixtures(GameDatabase db, GameRecord record) =>
+        record.GetReferences("doors").Count > 0 || BedFunctionOf(db, record) is not null || Lockable(db, record) is not null;
 
     /// <summary>
     /// Whether the player's building has no doors: what a stowed one must be to keep its fixtures (docs/modding.md "Carriers").
@@ -2559,11 +2580,24 @@ public sealed partial class FixtureRegistry
         if (_byId.TryGetValue(what, out var f) && Holds(world.Characters, f, held)) return f;
         if (c.InSomething == HeldState.Imprisoned && world.NestBuildings.Stands(what)) return f is { Kind: FixtureKind.Cage } ? f : null;
 
-        if (f is not null) return f;
-        if (StandaloneBed(c, what) is { } bed) return bed;
-        if (PlayerBuildingFixture(c, what) is { } own) return own;
+        return f ?? Named(c.InSomething, what);
+    }
+
+    /// <summary>
+    /// The bed the original's handle on a Sleep order names, by the handle's key; null while it is not registered.
+    /// </summary>
+    internal Fixture? BedNamed(string key) => Named(HeldState.Bed, key) is { Kind: FixtureKind.Bed } bed ? bed : null;
+
+    /// <summary>
+    /// The bed or cage (by <paramref name="held"/>) a building's key in an original save names: a standalone bed, a building of the player's, or a
+    /// generated interior piece.
+    /// </summary>
+    Fixture? Named(HeldState held, string what)
+    {
+        if (StandaloneBed(held, what) is { } bed) return bed;
+        if (PlayerBuildingFixture(held, what) is { } own) return own;
         if (SavedSpots?.GetValueOrDefault(what) is not { } spot) return null;
-        return c.InSomething switch
+        return held switch
         {
             HeldState.Imprisoned => InteriorCageAt(spot),
             HeldState.Bed => InteriorBedAt(spot),
@@ -2594,22 +2628,22 @@ public sealed partial class FixtureRegistry
     /// <summary>
     /// A standalone bed's fixture: such a bed is saved as a building, including when it belongs to a town.
     /// </summary>
-    Fixture? StandaloneBed(CharacterCold c, string building) =>
-        c.InSomething == HeldState.Bed && _byId.TryGetValue(building + "@bed0", out var f) && !f.Indoors ? f : null;
+    Fixture? StandaloneBed(HeldState held, string building) =>
+        held == HeldState.Bed && _byId.TryGetValue(building + "@bed0", out var f) && !f.Indoors ? f : null;
 
     /// <summary>
     /// The cage or bed of a building of the player's that the original's <c>in what</c> names: the save's state is known by its zone and instance
     /// (<see cref="BuildingKey"/>), the player's building by its instance alone (<c>BuildingSave</c>), so a prisoner in a cage the player built
     /// sat in none (#1271).
     /// </summary>
-    Fixture? PlayerBuildingFixture(CharacterCold c, string what)
+    Fixture? PlayerBuildingFixture(HeldState held, string what)
     {
         int colon = what.IndexOf(':');
         if (colon < 0) return null;
 
         string instance = what[(colon + 1)..];
         if (_byId.TryGetValue(instance, out var f) && f.Id == f.Building) return f;
-        return StandaloneBed(c, instance);
+        return StandaloneBed(held, instance);
     }
 
     /// <summary>

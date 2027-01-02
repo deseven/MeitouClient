@@ -1315,10 +1315,10 @@ A player character's order queue (the deque at `AITaskSytem` +0x40, [order queue
   once that is made (**Observed**), a dead one too (**Verified**: a character hand is looked up in its platoon's list, then in the dead characters' map at `DAT_142134110`
   `+0x708`, which `FUN_140623920` fills for a character with the dead byte `+0x5bc`). Meitou: an order on a character of one of the save's NPC platoons not made yet (a
   dead member too, whose body comes back with its platoon), or on a fixture of a town whose fixtures are not registered
-  yet (both come in on later ticks), waits in its place in the second list as no candidate (`OrderEntry.Awaits`) and is made on the first look that finds its target; one whose
+  yet (both come in on later ticks) or of a building of the player's (registered at the end of the first tick, after the orders are read, an unfinished one once it is built; none for one without doors, bed or lock), waits in its place in the second list as no candidate (`OrderEntry.Awaits`) and is made on the first look that finds its target; one whose
   target will come no more stays there spent (`OrderEntry.Spent`: no candidate until the list is cleared). An order is dropped when no system owns its row, its target
   character or site is neither in the world nor still to come, or its handle names nothing the save holds; an entry of a finder row
-  (125, 16, 58, 57, 250, 238) is kept whatever its hand names, as its finder picks the target. A building handle is the building's instance (a build site, or a fixture whose id is the building's own, a bed too); a CHARACTER handle finds the character by its saved handle.
+  (125, 16, 58, 57, 250, 238) is kept whatever its hand names, as its finder picks the target. A building handle is the building's instance (a build site, or a fixture whose id is the building's own; on a bed order the bed fixture standing for it); a CHARACTER handle finds the character by its saved handle.
 - **Meitou keys**: string `meitou tjob<i>` (the order's site id: a build site, fixture or rock, which wins on load over a building handle, as `meitou pjob<i>`), int `meitou tjobK<i>` (the owner's
   detail code, `IOrderOwner.SaveKind`: a loot that opens the window, a bed named by a put-in order, a lock order done in place), float `meitou tjobR<i>` (the order's own
   reach, `OrderEntry.Reach`; a value not finite or below 0 reads as none), each written only when set. Ground-item

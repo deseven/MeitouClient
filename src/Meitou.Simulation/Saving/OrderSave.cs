@@ -200,7 +200,7 @@ public static class OrderSave
     /// <see cref="PlayerOrders.Give"/>): nothing is started, its owner readies it (<see cref="IOrderOwner.Restored"/>), and the chooser scores it
     /// from its next look. The loader's add makes an entry whatever its hand names (<c>FUN_1405086d0</c> → <c>FUN_14032ebd0</c> copies the hand
     /// and tests only its type), and the scorer weighs each entry alone (<c>FUN_14050df10</c>), so an order whose target character is in one of the
-    /// save's NPC platoons not made yet, or whose fixture is a town's not registered yet or a camp's not laid yet, waits in its place in the list as
+    /// save's NPC platoons not made yet, or whose fixture is a town's or a player's building's not registered yet or a camp's not laid yet, waits in its place in the list as
     /// no candidate while the orders around it are scored, and is made on the first look that finds its target (<see cref="Settle"/>). An order whose
     /// row no system owns, whose target character or site is neither in the world nor still to come, or whose handle named nothing is left out.
     /// </summary>
@@ -340,11 +340,16 @@ public static class OrderSave
         && saved.Platoons.Exists(sp => sp.PlatoonId >= 0 && !sp.Despawned && sp.Members.Exists(m => !m.Gone && m.Source.Handle == hand));
 
     /// <summary>
-    /// Whether the fixture an order names (its site id, else the instance a building handle named) is one of a town's whose fixtures are registered
-    /// only when the town comes into the world (<see cref="Locks.FixtureRegistry.Unregistered"/>).
+    /// Whether the fixture an order names (its site id, else the instance a building handle named) is still to be registered: a town's when the town
+    /// comes into the world (<see cref="Locks.FixtureRegistry.Unregistered"/>), one of a building of the player's in the first tick
+    /// (<see cref="Locks.FixtureRegistry.UnregisteredPlayerBuilding"/>), whose doors phase comes after the orders are read, or once it is built.
     /// </summary>
-    static bool SiteAwaited(World world, SavedOrder o) =>
-        world.SystemOf<Population.PopulationSystem>()?.Data is { } data && (o.Site ?? o.InstanceKey) is { } id && world.Fixtures.Unregistered(data, id);
+    static bool SiteAwaited(World world, SavedOrder o)
+    {
+        if (world.SystemOf<Population.PopulationSystem>()?.Data is not { } data || (o.Site ?? o.InstanceKey) is not { } id) return false;
+
+        return world.Fixtures.UnregisteredPlayerBuilding(world, data, id) || world.Fixtures.Unregistered(data, id);
+    }
 
     /// <summary>
     /// The queue row of a saved order. A container order an older Meitou wrote as row 3 on a site is 26 (kind 0, opening it), and one that only
@@ -394,13 +399,15 @@ public static class OrderSave
 
     /// <summary>
     /// The site an order names: Meitou's id when the world has it (a build site, a fixture, a rock, a town dummy or turret), else the instance a building handle named, as a
-    /// build site or a fixture.
+    /// build site or a fixture; a bed order's is the bed's own fixture, which is not its building's (<see cref="Locks.FixtureRegistry.BedNamed"/>).
     /// </summary>
     static string? SiteOf(World world, SavedOrder o)
     {
         if (o.Site is { } id) return RowStates.SiteGone(world, id) ? null : id;
 
         var key = o.InstanceKey!;
+        if (o.Row == TaskType.UseBedOrder) return world.Fixtures.BedNamed(key)?.Id;
+
         int colon = key.IndexOf(':');
         if (colon >= 0 && world.Buildings.Find(key[(colon + 1)..]) is not null) return key[(colon + 1)..];
 
