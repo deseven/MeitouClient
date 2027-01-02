@@ -368,6 +368,30 @@ a `plantData` shader array; Meitou instances each plant (batched by mesh). Its b
 [farm plants](game/buildings-production.md#farm-plants)) multiplies its albedo, packed into a negative spare `M44`
 (`FarmPlants.PackTint`: 8 bits per channel over [0, 1.275]). A plant's material is cut out by its normal map's alpha (threshold `alpha threshold`, 128 when absent) and two-sided whatever its `material type` (`PlacedMesh.FarmPlant`, `BuildingMaterial.FromSpec`): **Verified** against the installed `foliage.material` `FarmPlants` (cull none, `Object_DoubleSided_Coloured_FP` = `TRANSPARENCY,COLOURING,DOUBLESIDED2`, `objects.hlsl` `clip(normalTex.a - threshold)`); with the spec's own type the Wheat's cards drew as solid quads (**Observed**, the scene of the Bughouse's interior). The shown loose instances (`InWorld = true`; harvested or unshown plants set `InWorld = false`) are in the traced scene (`WorldObjectRenderer.RayInstances`), so only standing crops cast traced sun and lamp shadows.
 
+## Ground skirts
+
+The original draws a building as modelled, so a foundation can end over uneven ground: the placement rules test only the four corners of a part's
+box, and only upwards for a wall ([vertical margins](game/buildings-production.md)). Switch `groundskirt` (Meitou, off in Faithful; `GroundSkirts`): what
+ends over the ground is drawn on into it. Visual only: collision, navmesh, picking and placement are unchanged, and a ghost shows none.
+
+- **Edges** (`MeshRim`): an edge of a steep face with none going on under it, at most 1 unit over the building's origin. Not one over a lower one, above
+  the lower half of the mesh's depth, or of a body (corners that hang together) lower than a quarter of that depth (a rail between stilts); and none of
+  a part that goes down less than a quarter of the building's lowest. **Observed** (base meshes): house bases and their stairs all end about 60 under
+  the origin, a swamp hut's walls at 0 on a platform whose stilts end at -45. Found from the mesh alone, so mods' buildings take part.
+- **Depth**: the largest gap under the part's edges + 6, rounded up to one of eight depths so equal buildings share meshes; none past 300 (it stands
+  on a rock or a bridge). Worked out with the zone's layout (`WorldObjects.LayPlacement`). When the terrain patches or the switch change
+  (`GroundSkirtWatch`), a zone's skirts alone are made again and changed in place (`ObjectStreamer.RefreshSkirts`).
+- **Carried**: a part with most of its edges over other buildings' boxes that start 20 or more under them takes none (towns stack buildings;
+  **Observed**: drawn on, they showed through the walls under them).
+- **Who**: outdoor buildings that are not placed in or on another, when an edge of theirs is in the ground, or that are made to stand in it (an
+  `interior` list, `links together`, or a foundation over 20 deep). The rest (a turret on a wall) stands on something else. Doors, turning parts and
+  interior parts take none.
+- **Mesh** (`GroundSkirtMesh`): a part of its own (`PlacedMesh.Skirt`, `MeshKey`) with the wall's material, normals and vertex colours, its texture
+  mirrored at the edge and back over the height of the wall's lowest row of faces: many building textures are atlases, where going straight on shows
+  another piece. `ObjectMeshCache` makes it from the mesh file at each decode. No shader of its own, so both backends draw it (Metal untested).
+- **Cost**: none measurable in the frame (**Observed**, RX 9070 XT, 720x540, three places: 3 to 7 more draw calls); heights are read once a zone
+  (`ZoneGround`), and a building whose stored boxes lie in the ground is left at that.
+
 ## Moving meshes
 
 `MovingMeshes` (`WorldObjectRenderer.Moving`): sets of meshes the host moves every frame (the code mods' moving meshes,

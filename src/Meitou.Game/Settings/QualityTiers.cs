@@ -252,7 +252,7 @@ sealed class QualityTiers(SettingsMenu menu)
         // their start values. The water's smallest wave grid, the GI parts (with the hybrid GI on) and the blood detail effects all stayed within
         // the noise.
         WorldFrame.WaterOceanSlider, WorldFrame.BloodDrawsSlider,
-        .. SwitchKeys("Blood cells", "Bloody footprints", "Blood on weapons and gear", WorldFrame.GiRelocateSwitch, WorldFrame.GiCloudShadowsSwitch),
+        .. SwitchKeys("Foundations to the ground", "Blood cells", "Bloody footprints", "Blood on weapons and gear", WorldFrame.GiRelocateSwitch, WorldFrame.GiCloudShadowsSwitch),
     ]);
 
     /// <summary>

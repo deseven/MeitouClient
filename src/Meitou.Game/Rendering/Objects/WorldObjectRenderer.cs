@@ -101,6 +101,11 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
     MapPatches _clearSeen = MapPatches.Empty(MapKind.Clear);
 
     /// <summary>
+    /// What the laid-out zones' ground skirts were made with (<see cref="Update(Vector3, double)"/>).
+    /// </summary>
+    readonly GroundSkirtWatch _skirtWatch = new();
+
+    /// <summary>
     /// Lays out the zones around the camera on worker threads, and keeps the landmarks and the loose instances (ghosts, farm plants).
     /// </summary>
     readonly ObjectStreamer _streamer;
@@ -147,6 +152,7 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
         Gpu = gpu;
         this._assets = assets;
         this._objects = objects;
+        objects.Skirts = new GroundSkirts(assets);
         bool feedbackFaulted;
         (_colourFaulted, _solidFaulted, _seeThroughFaulted, feedbackFaulted) = GuardPipelines(gpu);
         _feedback = feedback is { Enabled: true } && !feedbackFaulted ? feedback : null;
@@ -1161,6 +1167,7 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
                 _streamer.Reload(touched);
             }
         }
+        _streamer.RefreshSkirts(_skirtWatch.Stale(() => _streamer.LaidOut));
         int scale = Covered ? 8 : 1, resolves = Covered ? 64 * 40 : 40;
         _streamer.Update(eye, streamRange, unlimited ? 64 : scale, Covered);
         ResolveTowns(eye);
@@ -1481,7 +1488,7 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
         }
 
         // A part's look comes from the material the layout chose (which differs per town), else from the resolver's candidates.
-        var key = inst.Placed.MeshPath;
+        var key = inst.Placed.MeshKey;
         var mkey = StudioMaterials is { } sm && sm.ContainsKey(inst.Placed.PlacementId)
             ? (key.ToLowerInvariant(), "studio", inst.Placed.PlacementId)
             : inst.Placed.Material is { } spec

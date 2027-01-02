@@ -79,6 +79,7 @@ sealed class FeatureGrouping(SettingsMenu menu)
         new("Ground trails", "Ground trails", []),
         new("Ground normal maps", "Ground normal maps", []),
         new("Ground blend", "Ground blend", []),
+        new("Foundations to the ground", "Foundations to the ground", []),
 
         // Vegetation
         new("Foliage ranges", "Foliage ranges", ["Foliage draw distance x", "Foliage LOD distance x (lod Meitou)", "Large foliage range (F6 Meitou)",

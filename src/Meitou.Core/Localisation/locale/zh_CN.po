@@ -10941,6 +10941,21 @@ msgstr "游戏照亮太阳和灯光高光的强度，比其自身漫反射光所
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "在光线追踪草地阴影中，每张草卡片在其贴图边缘要么完全挡住阳光，要么完全不挡；Meitou 读取卡片贴图覆盖阴影光线足迹的比例，使少许阳光透过稀疏的草，而浓密的草丛仍投下阴影（docs/render-shadows.md \"Grass coverage\"）"
 
+msgid "Foundations to the ground"
+msgstr "地基延伸至地面"
+
+msgid "as modelled"
+msgstr "按模型原样"
+
+msgid "down to the ground"
+msgstr "延伸至地面"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "游戏按模型原样绘制建筑，因此在不平整的地面上，地基可能悬在空中；Meitou 会用墙壁、立柱和支脚自身的纹理将它们向下延伸到地里（仅为视觉效果：角色、射击和放置规则均不受影响；docs/render-objects.md \"Ground skirts\"）"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "在不平整的地面上将建筑的墙壁和立柱延伸至地面，使下方不露出空隙。"
+
 msgid "Ground blend"
 msgstr "地面融合"
 

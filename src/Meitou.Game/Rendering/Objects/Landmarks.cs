@@ -66,9 +66,10 @@ sealed class LandmarkClass(AssetLocator assets)
     public float WorldRadius(PlacedMesh p) => MeshRadius(p.MeshPath) * Scale(p.Transform);
 
     /// <summary>
-    /// Whether a placement is a landmark: its world radius is at least <see cref="MinRadius"/>.
+    /// Whether a placement is a landmark: its world radius is at least <see cref="MinRadius"/>. A ground skirt is none: it stays in its zone, where it
+    /// is made again when the ground changes, and nobody sees a gap under a landmark from farther.
     /// </summary>
-    public bool IsLandmark(PlacedMesh p) => WorldRadius(p) >= MinRadius;
+    public bool IsLandmark(PlacedMesh p) => p.Skirt is null && WorldRadius(p) >= MinRadius;
 
     /// <summary>
     /// Whether a placement is the Ashland Skylink, the cable that stands into the sky by Cat-Lon's Exile
@@ -89,7 +90,7 @@ sealed class LandmarkClass(AssetLocator assets)
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount - 3) }, zone =>
         {
             List<(PlacedMesh, float)>? found = null;
-            foreach (var p in objects.BuildZone(zone).Items)
+            foreach (var p in objects.BuildZone(zone, skirts: false).Items)
             {
                 float radius = WorldRadius(p);
                 if (radius >= MinRadius) (found ??= []).Add((p, radius));

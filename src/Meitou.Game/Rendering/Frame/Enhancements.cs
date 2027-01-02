@@ -506,6 +506,11 @@ public static class Enhancements
             "the game draws buildings, rocks and trunks straight into the ground, with a hard line where their polygons meet the terrain; Meitou "
                 + "drifts the ground's own sand and soil up their foot (more on a taller object, at most two units up a wall) and lights it "
                 + "as the ground beside it (KenshiNative's terrain blend; docs/render-objects.md \"Terrain-object blend\")"),
+        new("groundskirt", "Foundations to the ground", "as modelled", "down to the ground",
+            () => Objects.GroundSkirts.Enabled, v => Objects.GroundSkirts.Enabled = v,
+            "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and "
+                + "legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; "
+                + "docs/render-objects.md \"Ground skirts\")"),
         new("linear", "Linear lighting", "the game's", "linear",
             () => Sky.LightModel.Linear, v => Sky.LightModel.Linear = v,
             "the game adds the lamps' light to the sun's and the sky's in the encoded values it shows, so lamps add too little where they overlap or "

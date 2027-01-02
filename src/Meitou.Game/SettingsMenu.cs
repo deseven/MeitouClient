@@ -997,7 +997,8 @@ sealed class SettingsMenu(PlayerInterface player, SettingsPanel values, InputBin
             "Water" or "Water contact foam, wakes and ripples" or "Water surface shadows" or "Physical water shading"
                 or "Clouds in water reflections" or "Optical wave caustics" or "Water algae and scum" or "Underwater view"
                 or "Reflections" => "Water & reflections",
-            "Ground parallax" or "Ground displacement (tessellation)" or "Ground trails" or "Ground normal maps" or "Ground blend" or WorldFrame.RockSmoothingSwitch
+            "Ground parallax" or "Ground displacement (tessellation)" or "Ground trails" or "Ground normal maps" or "Ground blend"
+                or "Foundations to the ground" or WorldFrame.RockSmoothingSwitch
                 or WorldFrame.SimpleTerrainSwitch => "Terrain",
             "Foliage ranges" or "Foliage levels" or "Far impostors" or WorldFrame.GrassCoverSwitch or WorldFrame.NearTreeFadeSwitch
                 or "Interactive grass" or WorldFrame.ImpostorVegetationSwitch or WorldFrame.ImpostorRocksSwitch

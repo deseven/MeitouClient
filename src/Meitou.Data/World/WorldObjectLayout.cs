@@ -135,6 +135,17 @@ public sealed record PlacedMesh(
     public bool FarmPlant { get; init; }
 
     /// <summary>
+    /// Set on a building part's ground skirt (docs/render-objects.md "Ground skirts"): what goes on under the lower edges of the part's mesh, drawn
+    /// in place of the mesh itself; null for every other mesh.
+    /// </summary>
+    public GroundSkirt? Skirt { get; init; }
+
+    /// <summary>
+    /// The name the drawn mesh is loaded and kept under: the mesh file's, or its skirt's.
+    /// </summary>
+    public string MeshKey => Skirt is { } skirt ? skirt.Key(MeshPath) : MeshPath;
+
+    /// <summary>
     /// The collision file the part has in this placement (<see cref="WorldObjectLayout.DestroyedCollision"/>); empty for none.
     /// </summary>
     public string CollisionPath(bool destroyed) => WorldObjectLayout.DestroyedCollision(Source, destroyed, BlankXmlCollision);

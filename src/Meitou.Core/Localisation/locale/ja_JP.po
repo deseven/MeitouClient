@@ -10131,6 +10131,21 @@ msgstr "ゲームは太陽とランプのハイライトを、自身の拡散光
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "レイトレーシングによる草の影では、草のカードはスプライトの縁で日光を完全に遮るか、まったく遮らないかのどちらかです。Meitou は影の光線が覆う範囲のうちカードのスプライトが占める割合を読み取るため、薄い草は日光を少し通し、密な茂みは影を落としたままです（docs/render-shadows.md \"Grass coverage\"）"
 
+msgid "Foundations to the ground"
+msgstr "地面まで届く土台"
+
+msgid "as modelled"
+msgstr "モデルのまま"
+
+msgid "down to the ground"
+msgstr "地面まで"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "ゲームは建物をモデルのとおりに描くため、起伏のある地面では土台が宙で途切れることがあります。Meitouは壁、柱、脚をそれぞれのテクスチャのまま地中まで延ばして描きます（見た目のみ。キャラクター、射撃、配置ルールには影響しません。docs/render-objects.md \"Ground skirts\"）"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "起伏のある地面でも建物の壁や柱を地面まで延ばして描き、下に隙間が見えないようにします。"
+
 msgid "Ground blend"
 msgstr "地面ブレンド"
 
