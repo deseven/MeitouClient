@@ -1409,7 +1409,8 @@ occupiers while the campaign is not hostile, or it is not active (slot 70); a re
 on their way to {2}" (not hostile), "{1} against {2} has been defeated" (its leader fought a player squad) or "{1} to {2} has failed"; a
 `loss trigger` roll when it reached the town or fought the player, else a hostile one is requested again in uniform[40, 96) h. No relation,
 world state, ownership, building or town state changes; looting or occupation are only what the loaded `pt2` packages do. In
-every message {1} is the campaign's name and {2} the target town's (the cancel message has only {1}; **Observed**).
+every message {1} is the campaign's name and {2} the target town's (the cancel message has only {1}; **Observed**). On a server or with several
+human factions, campaign messages whose target is not a played faction are suppressed (`PopulationSystem.PostCampaign`, engine rule).
 
 ### 9. Settings and constants that matter
 

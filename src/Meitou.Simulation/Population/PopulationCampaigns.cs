@@ -2784,7 +2784,8 @@ public sealed partial class PopulationSystem : IStateHashed
     /// <summary>
     /// Posts a campaign notice for <paramref name="inst"/>: for a player outpost, only to its current owner's human faction (never broadcast to
     /// other players even if the outpost is gone or <see cref="CampaignInstance.Enemy"/> is stale); otherwise to the target town's or
-    /// <see cref="CampaignInstance.Enemy"/>'s human faction, falling back to <see cref="World.PostAbout(int, string)"/> for NPC targets.
+    /// <see cref="CampaignInstance.Enemy"/>'s human faction. For NPC targets, falls back to <see cref="World.PostAbout(int, string)"/> in
+    /// single-player only, so multiplayer servers and clans worlds do not broadcast NPC-vs-NPC campaign notices.
     /// </summary>
     void PostCampaign(World world, CampaignInstance inst, string message)
     {
@@ -2812,8 +2813,13 @@ public sealed partial class PopulationSystem : IStateHashed
             return;
         }
 
-        world.PostAbout(inst.Enemy, message);
+        if (!IsMultiplayer(world)) world.PostAbout(inst.Enemy, message);
     }
+
+    /// <summary>
+    /// Whether this world is a multiplayer server or has more than one human faction.
+    /// </summary>
+    static bool IsMultiplayer(World world) => world.Settings.Server is not null || world.Players.Factions.Count > 1;
 
     /// <summary>
     /// The human faction for <paramref name="faction"/>, or the sole player faction in a single-player world whose player index has not been set
