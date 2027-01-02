@@ -70,13 +70,16 @@ sealed class DialogueChoiceLayout
     /// <summary>
     /// The choice buttons in the choice box <paramref name="area"/>.
     /// </summary>
-    internal void AddChoices(List<UiControl> controls, UiControl area, IReadOnlyList<string> choices, Vector4 colour, Vector4 hover)
+    internal void AddChoices(List<UiControl> controls, UiControl area, IReadOnlyList<string> choices, Vector4 colour, Vector4 hover, bool pending)
     {
         for (int i = 0; i < choices.Count && i < _rows.Count; i++)
         {
             var row = _rows[i];
             var bounds = row with { X = area.Bounds.X + row.X, Y = area.Bounds.Y + row.Y };
-            controls.Add(Choice(i, choices[i], bounds) with { TextColour = colour, HoverColour = hover, Clip = area.Clip ?? area.Bounds });
+            var rowControl = Choice(i, choices[i], bounds) with { TextColour = colour, Clip = area.Clip ?? area.Bounds };
+            controls.Add(pending
+                ? rowControl with { Type = "TextBox", Caption = choices[i], Action = "", Pickable = false }
+                : rowControl with { HoverColour = hover });
         }
     }
 

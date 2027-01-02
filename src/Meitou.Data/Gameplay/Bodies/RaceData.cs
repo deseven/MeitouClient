@@ -298,6 +298,11 @@ public sealed record class RaceData
     }
 
     /// <summary>
+    /// The unscaled pathfinding radius, also available to replicas from the appearance's race alone.
+    /// </summary>
+    public static float FootprintOf(GameRecord race) => RecordReading.Float(race, "pathfind footprint radius", 4);
+
+    /// <summary>
     /// Reads a RACE record; the anatomy references resolve through <paramref name="db"/> (a missing LOCATIONAL_DAMAGE record is left out).
     /// </summary>
     public static RaceData From(GameRecord r, GameDatabase db)
@@ -337,7 +342,7 @@ public sealed record class RaceData
             WaterAvoidanceRaw = waterAvoidance,
             VisionRangeMult = RecordReading.Float(r, "vision range mult", 1),
             CombatMoveSpeedMult = RecordReading.Float(r, "combat move speed mult", 1),
-            PathfindFootprintRadius = RecordReading.Float(r, "pathfind footprint radius", 4),
+            PathfindFootprintRadius = FootprintOf(r),
             PathfindAcceleration = RecordReading.Float(r, "pathfind acceleration", 20),
             HullX = RecordReading.Float(r, "hull size X", 5),
             HullY = RecordReading.Float(r, "hull size Y", 20),

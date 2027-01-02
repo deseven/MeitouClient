@@ -226,8 +226,9 @@ internal sealed class MeitouDialogueWindow
             var rowR = new UiRect(areaR.X, y, listW, rowH);
             if (rowR.Y + rowR.Height >= clipR.Y && rowR.Y <= clipR.Y + clipR.Height)
             {
+                bool pending = player.DialogueWindow.ReplyPending;
                 var hitR = rowR.Intersect(clipR);
-                var (clicked, hov, _, drawR, _) = hitR.Width > 0f && hitR.Height > 0f
+                var (clicked, hov, _, drawR, _) = !pending && hitR.Width > 0f && hitR.Height > 0f
                     ? canvas.ForgedButtonFrame(KitMotion.Id(0x7C30u, i), rowR, selected: false)
                     : (false, false, false, rowR, canvas.Tokens.Main);
 
@@ -242,7 +243,7 @@ internal sealed class MeitouDialogueWindow
                 var chipR = new UiRect(drawR.X + 7f * s, drawR.Y + (drawR.Height - chipH) * 0.5f, chipW, chipH);
                 canvas.Renderer.Rect(chipR, UiTokens.Rgba(14, 11, 9, 0.85f), 3f * s,
                     hov ? canvas.Tokens.BrassLight with { W = 0.75f } : canvas.Tokens.PlateRimSoft, 1f);
-                string num = (i + 1).ToString(CultureInfo.InvariantCulture);
+                string num = pending ? "…" : (i + 1).ToString(CultureInfo.InvariantCulture);
                 canvas.DrawCenteredText(num, chipR, 11f * s, hov ? canvas.Tokens.PaperLight : canvas.Tokens.BrassLight);
 
                 float tx = chipR.X + chipW + 9f * s;

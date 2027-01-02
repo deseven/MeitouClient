@@ -705,11 +705,19 @@ public sealed partial class DialogueSystem : ITickSystem, IStateHashed, IDialogu
         var table = world.Characters;
         var (a, b) = (table.Next[talker].Position, table.Next[target].Position);
         bool stopped = (table.Next[talker].Flags & (ushort)MoveFlags.OnItsWay) == 0;
+        return WithinReach(a, b, Combat.CombatSteering.Radius(table.Cold(target)), stopped, !stopped && CounterReach(world, target));
+    }
+
+    /// <summary>
+    /// The distance check shared with replica talk and trade previews. Only the server knows whether a counter grants extra reach.
+    /// </summary>
+    internal static bool WithinReach(Vector3 a, Vector3 b, float radius, bool stopped, bool counter = false)
+    {
         float stride = stopped ? TalkReach * 2
-            : CounterReach(world, target) ? CounterTalkReach
+            : counter ? CounterTalkReach
             : TalkReach;
-        float reach = Combat.CombatSteering.Radius(table.Cold(target)) + stride;
-        return Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z)) < reach && MathF.Abs(a.Y - b.Y) < TalkHeight;
+
+        return Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z)) < radius + stride && MathF.Abs(a.Y - b.Y) < TalkHeight;
     }
 
     /// <summary>

@@ -193,6 +193,11 @@ public sealed class ReplicaSession : ClientSession
     readonly InteractionEcho _interactionEcho = new();
 
     /// <summary>
+    /// Local previews used by both conversation panels.
+    /// </summary>
+    internal DialogueEcho Dialogue => _interactionEcho.Dialogue;
+
+    /// <summary>
     /// The panels the seat's own characters last came with, which the echo shows on one it selects ahead of the server (<see cref="SeatDetailMemory"/>).
     /// </summary>
     readonly SeatDetailMemory _details = new();
@@ -697,6 +702,9 @@ public sealed class ReplicaSession : ClientSession
         if (_productionEcho.Settle(fastTick, _connection.Pings, WaitSeconds)) _shown = null;
         if (_interactionEcho.Settle(fastTick, newest.Current, _connection.Pings, WaitSeconds)) _shown = null;
         if (_inventoryEcho.Settle(fastTick, newest.Current.HeldSerial, _connection.Pings, WaitSeconds)) _shown = null;
+        if (Dialogue.Settle(newest, _connection.Pings, WaitSeconds, out var reply)) _shown = null;
+        if (reply is not null && DialogueMemory.SameTurn(newest.Current.Conversation, CurrentSnapshot.Conversation))
+            Enqueue(reply);
     }
 
     /// <summary>
@@ -818,6 +826,7 @@ public sealed class ReplicaSession : ClientSession
     void FollowNewFaction(WorldSnapshot snapshot)
     {
         int faction = snapshot.Viewer.Faction;
+        Dialogue.Clear();
         if (ReplicaStart.SeatLeader(snapshot) is not { } lead || (faction >= 0 && lead.Faction != faction)) return;
 
         _cameraFaction = faction;
@@ -1009,6 +1018,11 @@ public sealed class ReplicaSession : ClientSession
         }
 
         if (ManagementEcho.ReferencesSyntheticId(command)) return;
+        if (command is DialogueChoice choice && !Dialogue.CanSend(choice, CurrentSnapshot.Conversation, ServerSnapshot.Conversation))
+        {
+            _shown = null;
+            return;
+        }
 
         try
         {
@@ -1022,38 +1036,49 @@ public sealed class ReplicaSession : ClientSession
 
             _echoedLastInventory = false;
             if (!_connection.Send(command)) return;
-            if (command is ShowInventoryCommand show)
-            {
-                _pinnedCharacters = show.Targets;
-                _shown = null;
-            }
-
-            if (SeatEcho.Echoes(command)) Echo(command);
-            if (ManagementEcho.Echoes(command)) EchoManagement(command);
-            if (ProductionEcho.Echoes(command)) EchoProduction(command);
-            if (InteractionEcho.Echoes(command)) EchoInteraction(command);
-            if (InventoryEcho.Echoes(command)) EchoInventory(command);
-            if (command is StopCommand stop)
-            {
-                _prediction = null;
-                if (stop.Characters.Count > 0) foreach (var id in stop.Characters) _walk.Cancel(id);
-                else _walk.CancelAll();
-
-                _shown = null;
-            }
-            else if (command is OrderCommand { Queued: false })
-            {
-                _prediction = prediction is null ? null : (prediction, _connection.SendPing(), Stopwatch.GetTimestamp());
-                // Visual forward walk prediction slid characters in idle pose from standstill (#3741) and onto in-reach pickup targets (#3732);
-                // keep corridor routing and path preview while letting authoritative server interpolation drive character motion smoothly.
-                _walk.CancelAll();
-
-                _shown = null;
-            }
+            EchoSent(command, prediction);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or NotSupportedException or WireException)
         {
             if (_dropped.Add(command.GetType())) Console.WriteLine($"replica   {command.GetType().Name} is not sent: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Apply local feedback only after a successful send. A replacement order supersedes any approach preview.
+    /// </summary>
+    void EchoSent(SimCommand command, MovePrediction? prediction)
+    {
+        if (command is StopCommand or OrderCommand { Queued: false }) Dialogue.CancelWalk();
+
+        if (command is ShowInventoryCommand show)
+        {
+            _pinnedCharacters = show.Targets;
+            _shown = null;
+        }
+
+        if (SeatEcho.Echoes(command)) Echo(command);
+        if (ManagementEcho.Echoes(command)) EchoManagement(command);
+        if (ProductionEcho.Echoes(command)) EchoProduction(command);
+        if (InteractionEcho.Echoes(command)) EchoInteraction(command);
+        if (InventoryEcho.Echoes(command)) EchoInventory(command);
+
+        if (command is StopCommand stop)
+        {
+            _prediction = null;
+            if (stop.Characters.Count > 0) foreach (var id in stop.Characters) _walk.Cancel(id);
+            else _walk.CancelAll();
+
+            _shown = null;
+        }
+        else if (command is OrderCommand { Queued: false })
+        {
+            _prediction = prediction is null ? null : (prediction, _connection.SendPing(), Stopwatch.GetTimestamp());
+            // Visual forward walk prediction slid characters in idle pose from standstill (#3741) and onto in-reach pickup targets (#3732);
+            // keep corridor routing and path preview while letting authoritative server interpolation drive character motion smoothly.
+            _walk.CancelAll();
+
+            _shown = null;
         }
     }
 
@@ -1101,7 +1126,7 @@ public sealed class ReplicaSession : ClientSession
     }
 
     /// <summary>
-    /// Shows the effect of a dialogue or trade open/close <paramref name="command"/> on the next render frame until the server's snapshot catches up.
+    /// Previews a conversation, reply or trade until the server's snapshot catches up.
     /// </summary>
     void EchoInteraction(SimCommand command)
     {

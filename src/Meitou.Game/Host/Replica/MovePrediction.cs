@@ -68,7 +68,6 @@ sealed class MovePrediction
 
             var from = StartOf(c, order.Queued);
             if (order is PickUpItemOrder && Simulation.Items.PickUps.InReach(from, goal)) continue;
-            if (order is TalkOrder or OpenTrade && InteractionEcho.InTalkRange(from, c.Path.Count == 0, goal)) continue;
 
             var route = ClientCorridor.Plan(nav, from, goal, deadline, out var path);
             if (route is null || route.Length > remaining) continue;
@@ -196,20 +195,22 @@ sealed class MovePrediction
             UseTurretOrder o when Site(snapshot, o.Site) is { } p => (o.Characters, p, true),
             OperateOrder o when Site(snapshot, o.Site) is { } p => (o.Characters, p, false),
             DisposeCorpseOrder o when Site(snapshot, o.Site) is { } p => (o.Characters, p, false),
-            TalkOrder o when CharacterPosition(snapshot, o.Target) is { } p => ([o.Talker], p, false),
-            OpenTrade o when CharacterPosition(snapshot, o.Trader) is { } p => ([o.Customer], p, false),
+            TalkOrder o => Approach(snapshot, o.Talker, o.Target, o.Queued),
+            OpenTrade o => Approach(snapshot, o.Customer, o.Trader, o.Queued),
             _ => null,
         };
 
     /// <summary>
-    /// World position of character <paramref name="id"/> in <paramref name="snapshot"/>; null when absent.
+    /// Only preview a walk if the conversation or shop is outside the window prediction's reach.
     /// </summary>
-    static Vector3? CharacterPosition(WorldSnapshot snapshot, CharacterId id)
+    static (IReadOnlyList<CharacterId>, Vector3, bool)? Approach(WorldSnapshot snapshot, CharacterId actor, CharacterId npc, bool queued)
     {
-        for (int i = 0; i < snapshot.Characters.Count; i++)
-            if (snapshot.Characters[i].Id == id) return snapshot.Characters[i].Position;
+        var talker = InventoryGridHelper.CharacterOf(snapshot, actor);
+        var target = InventoryGridHelper.CharacterOf(snapshot, npc);
+        if (talker is null || target is null) return null;
+        if (InteractionEcho.InTalkRange(StartOf(talker, queued), talker.Path.Count == 0, target)) return null;
 
-        return null;
+        return ([actor], target.Position, false);
     }
 
     /// <summary>

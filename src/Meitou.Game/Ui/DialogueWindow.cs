@@ -199,14 +199,26 @@ sealed class DialogueWindow(PlayerInterface player)
         if (player.Session.CurrentSnapshot.Conversation is not { } talk || controls.FirstOrDefault(c => c.Name == "PlayerDialog") is not { } area)
             return;
 
-        _choices.AddChoices(controls, area, Choices(talk), ChoiceColour, ChoiceHover);
+        _choices.AddChoices(controls, area, Choices(talk), ChoiceColour, ChoiceHover, ReplyPending);
     }
 
     /// <summary>
-    /// The choices shown for <paramref name="talk"/>: the game's, then the code mods' replies (<see cref="UiRegistration.AddDialogueReplies"/>).
+    /// Only a network replica shows unconfirmed prompts.
+    /// </summary>
+    Host.Replica.DialogueEcho? Echo => (player.Session as Host.Replica.ReplicaSession)?.Dialogue;
+
+    /// <summary>
+    /// Draw the selected line as plain text until the NPC answers.
+    /// </summary>
+    internal bool ReplyPending => Echo?.Reply is not null;
+
+    /// <summary>
+    /// The player line awaiting an answer, or the selectable choices.
     /// </summary>
     internal IReadOnlyList<string> Choices(ConversationView talk)
     {
+        if (Echo?.Reply is { } reply) return [reply];
+
         var replies = ModReplies(talk);
         return replies.Count == 0 ? talk.Choices : [.. talk.Choices, .. replies.Select(r => r.Text)];
     }
@@ -216,7 +228,8 @@ sealed class DialogueWindow(PlayerInterface player)
     /// </summary>
     IReadOnlyList<UiDialogueReply> ModReplies(ConversationView talk)
     {
-        if (!player.HasModDialogueReplies || (talk.Text.Length == 0 && talk.Choices.Count == 0)) return [];
+        if (!player.HasModDialogueReplies || Echo?.Predicting(talk) == true) return [];
+        if (talk.Text.Length == 0 && talk.Choices.Count == 0) return [];
         if (_modReplies.For is { } asked && SameLine(asked, talk)) return _modReplies.Replies;
 
         _modReplies = (talk, player.ModDialogueReplies(talk));
@@ -234,6 +247,7 @@ sealed class DialogueWindow(PlayerInterface player)
     /// </summary>
     internal void Choose(ConversationView talk, int index)
     {
+        if (ReplyPending || index < 0) return;
         if (index < talk.Choices.Count)
         {
             player.Say(new DialogueChoice(index) { Tick = player.Session.CommandTick });

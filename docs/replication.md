@@ -1503,11 +1503,15 @@ Code: `src/Meitou.Game/Host/Replica/` (`SeatEcho`, `ReplicaTimeline`, `ReplicaSe
   apply as absolute overrides on the next frame, preserving live progress on active research and legacy crafts. Crafting bills keep server
   progress and remaining quantities by GUID across queue edits, even for identical recipes. Fast-tracked UI overrides settle against the newest
   tick. 3D building overrides settle against the interpolated shown tick.
-- **Dialogue and trade interaction echo** (`InteractionEcho`): unqueued `TalkOrder` and `OpenTrade` commands already within conservative talk
-  range (`DialogueSystem.TalkReach`, doubled when stopped, without target radius) open the dialogue or trade window on the next frame (using
-  cached trader grid dimensions from `SeatDetailMemory` when visited before, and leaving stock/lines empty until the server's fast-tracked
-  `ConversationView` or `TradeView` arrives, yielding immediately on arrival or settling after ping tick + 3 / timeout); out-of-range `TalkOrder`
-  and `OpenTrade` preview the approach path via `MovePrediction`. `EndConversation` and `CloseCharacterTrade` close their windows immediately.
+- **Dialogue and trade** (`InteractionEcho`, `DialogueEcho`): unqueued Talk and Trade open immediately within `DialogueSystem.WithinReach`
+  (including the target's scaled race footprint when available, without the server's counter bonus). Further away, `MovePrediction` previews
+  the path. On a confirmed Talk walk the client projects one received step ahead to anticipate arrival. Trade reuses cached grid dimensions
+  with empty stock. Closing either panel is immediate.
+- **Replies**: both panels show a picked line without buttons while waiting. A sole recognised Leave closes immediately. For repeat
+  conversations `DialogueMemory` previews the last greeting for that NPC and player (except interrupts), or a confirmed continuation of the
+  same prompt, log and choice. It keeps 64 turns of up to 32 log lines, cleared on world or faction changes. One input on a preview waits
+  for a matching server prompt, including speaker, transcript and ordered choices. A mismatch, close or timeout drops the input. Mod reply
+  callbacks run only on confirmed turns. A changed server turn wins immediately, even at the same tick.
 - **Orders** keep the immediate sound and marker. On loaded meshes `MovePrediction` shares a four millisecond search budget across an immediate move
   or formation. The client previews the path immediately and interpolates positions between server samples. Server displacement, acknowledgement, timeout,
   a replacement order, stop or world change ends the preview. The server snapshot stays untouched.

@@ -25,7 +25,7 @@ sealed class SeatEcho
     /// The ticks after the one an immediate UI command's ping was read at that a snapshot must be of before it shows what the server made of the
     /// command (commands enqueued before the ping run on tick <c>read + 1</c>, leaving one full tick of margin).
     /// </summary>
-    const int AckMargin = 1;
+    internal const int AckMargin = 1;
 
     /// <summary>
     /// Larger tick margin for asynchronous path-worker move previews (<see cref="MovePrediction"/>).
