@@ -18806,3 +18806,9 @@ msgstr "EP-Gewinne über 20 begrenzen"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Begrenzt einzelne EP-Gewinne über 20 auf 20, damit schwere Treffer und hohe Zähigkeit weiterhin EP geben. Im Original wird jeder Gewinn über 20 verworfen."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Ungebaute Baupläne beanspruchen kein Land"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Gebäude- und Mauerbaupläne gründen erst nach dem Bau einen neuen Außenposten, sodass ungebaute Hütten kein Land beanspruchen. Im Original beansprucht das Platzieren sofort Land."

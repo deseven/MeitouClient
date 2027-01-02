@@ -571,3 +571,11 @@ original's behaviour), or is to get one.
 - **Original** (**Verified**, `FeedSystem`): squad mates only share food from worn backpacks and only below 225 hunger.
 - **Fix** (Advanced setting "Generous food sharing", `World.GenerousFoodSharing`, off by default): squad mates also share non-death food from open main
   inventories and start eating shared food below 250 hunger. Off restores vanilla food sharing.
+
+## Unstarted ghosts claiming outpost land (#4945)
+
+- **Original** (**Verified**, `FUN_1404d6d90`, `FUN_1404db180`): placing an unstarted `creates player town` building or wall ghost immediately founds a
+  player outpost and claims land.
+- **Fix** (Fixes setting "Unstarted ghosts don't claim land", `World.GhostOutpostClaimFix`, on by default): `ConstructionSystem.TownFor` and
+  `TownForWalls` skip founding a new outpost for unstarted ghosts and instead found/join the outpost when the building finishes (`ClaimTownOnComplete`).
+  Off restores vanilla immediate claiming.

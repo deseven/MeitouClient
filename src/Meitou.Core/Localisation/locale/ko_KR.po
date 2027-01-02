@@ -18798,3 +18798,9 @@ msgstr "20 초과 경험치 획득을 20으로 제한"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "한 번에 20을 넘는 경험치 획득을 버리지 않고 20으로 제한해 큰 피해나 높은 강인함에서도 경험치를 얻습니다. 원작에서는 20을 넘으면 버려집니다."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "미착공 설계도는 영토를 점유하지 않음"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "건물과 성벽 설계도는 완공된 뒤에야 새 전초기지를 세워, 짓지 않은 오두막으로 땅을 점유하지 못하게 합니다. 원작에서는 설계도를 놓자마자 영토를 점유합니다."

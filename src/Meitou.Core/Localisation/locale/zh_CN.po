@@ -19380,3 +19380,9 @@ msgstr "将超过 20 的经验获取限制为 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "将单次超过 20 的经验获取限制为 20，使重击和高韧性仍能获得经验。原版会直接丢弃超过 20 的获取。"
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "未动工蓝图不占领土地"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "建筑和城墙蓝图只在建成后才会建立新前哨站，防止用未动工的小屋占领土地。原版放置蓝图就会立刻占领土地。"

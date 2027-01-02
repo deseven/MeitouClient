@@ -1420,6 +1420,13 @@ sealed class UserConfig
     /// </summary>
     [WorldSetting]
     public bool FixXpOverflowClamp { get; set; } = true;
+
+    /// <summary>
+    /// Prevents unstarted building and wall ghosts from claiming outpost land until completed (Fixes setting, a Faithful / Meitou switch; on by
+    /// default; <see cref="World.GhostOutpostClaimFix"/>).
+    /// </summary>
+    [WorldSetting]
+    public bool FixGhostOutpostClaim { get; set; } = true;
     /// <summary>
     /// Workers carry a full load of output to a storage (Advanced settings, a Faithful / Meitou switch; Faithful: 5 per trip, as the game does;
     /// <c>World.FullHaulLoads</c>).

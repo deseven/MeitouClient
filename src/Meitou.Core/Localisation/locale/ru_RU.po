@@ -18814,3 +18814,9 @@ msgstr "Ограничивать прирост опыта выше 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Ограничивает разовый прирост опыта выше 20 значением 20, чтобы сильные удары и высокая крепость всё равно давали опыт. В оригинале прирост выше 20 отбрасывается."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Неначатые чертежи не захватывают землю"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Чертежи зданий и стен основывают аванпост только после постройки, не позволяя неначатым хижинам захватывать землю. В оригинале размещение чертежа сразу захватывает территорию."

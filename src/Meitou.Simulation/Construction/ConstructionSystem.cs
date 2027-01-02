@@ -1560,9 +1560,8 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
         int existing = ExistingTown(reg, site, faction);
         if (existing > 0) return existing;
 
-        // Only complete or already-started buildings create new outposts as player towns.
-        // An unstarted ghost doesn't claim land - it must be built first (#4945).
-        if (data.CreatesPlayerTown && !site.Complete && site.Progress <= 0) return 0;
+        // Only complete or already-started buildings create new outposts when GhostOutpostClaimFix is on (#4945).
+        if (world.GhostOutpostClaimFix && data.CreatesPlayerTown && !site.Complete && site.Progress <= 0) return 0;
 
         if (data.LinksTogether || !data.CreatesPlayerTown) return 0;
         string name = OutpostNaming.DefaultName(world, faction, seat);
@@ -1762,12 +1761,45 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
         {
             var mean = sum / count;
             town = NearestTown(world.Buildings, mean, WallTownRange);
-            if (town == 0) town = world.Buildings.AddTown(mean, faction, OutpostNaming.DefaultName(world, faction, seat)).Number;
+            if (town == 0)
+            {
+                if (world.GhostOutpostClaimFix && !placed.Exists(s => Data(s.Record) is { LinksTogether: true } && (s.Complete || s.Progress > 0)))
+                    return;
+                town = world.Buildings.AddTown(mean, faction, OutpostNaming.DefaultName(world, faction, seat)).Number;
+            }
             else if (town < 0) return;
         }
 
         foreach (var s in placed)
             if (Data(s.Record) is { LinksTogether: true } && s.Town == 0) s.Town = town;
+    }
+
+    /// <summary>
+    /// Creates or joins a player outpost when a ghost whose town creation was deferred by <see cref="World.GhostOutpostClaimFix"/> finishes building.
+    /// </summary>
+    void ClaimTownOnComplete(World world, BuildSite site)
+    {
+        if (Data(site.Record) is not { } data || (!data.CreatesPlayerTown && !data.LinksTogether)) return;
+
+        int town;
+        if (data.LinksTogether)
+        {
+            town = ExistingTown(world.Buildings, site, site.Owner);
+            if (town == 0)
+            {
+                town = NearestTown(world.Buildings, site.Position, WallTownRange);
+                if (town == 0) town = world.Buildings.AddTown(site.Position, site.Owner, OutpostNaming.DefaultName(world, site.Owner)).Number;
+                else if (town < 0) return;
+            }
+        }
+        else
+        {
+            town = TownFor(world, site, data, Vector3.Zero, site.Owner);
+        }
+
+        if (town <= 0) return;
+        JoinTown(site, town);
+        if (TownLookup.PlayerTownOf(world, site) is { } pt) TownRefit.Reassess(world, pt, pt.Owner, this);
     }
 
     /// <summary>
@@ -2608,6 +2640,8 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
         site.Destroyed = false;
         site.Upgrading = false;
         site.Ruined = false;
+        if (site.Town == 0 && !site.TownBuilt && site.LevelPlacement is null && world.GhostOutpostClaimFix)
+            ClaimTownOnComplete(world, site);
         world.Buildings.ChangedSite(site);
         SyncChildren(world, site);
         SetBroken(world, site, false);

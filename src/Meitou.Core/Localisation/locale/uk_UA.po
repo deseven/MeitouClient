@@ -18802,3 +18802,9 @@ msgstr "Обмежувати приріст досвіду понад 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Обмежує разовий приріст досвіду понад 20 значенням 20, щоб сильні удари й висока стійкість усе одно давали досвід. В оригіналі приріст понад 20 відкидається."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Непочаті креслення не захоплюють землю"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Креслення будівель і стін засновують аванпост лише після завершення будівництва, не даючи непочатим хатинам захоплювати землю. В оригіналі розміщення креслення одразу захоплює територію."

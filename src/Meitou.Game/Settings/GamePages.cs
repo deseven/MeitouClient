@@ -1462,6 +1462,11 @@ sealed class GamePages(SettingsMenu menu)
             "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped.",
             Toggle: new("Clamp XP gains over 20", () => menu.WorldConfig.FixXpOverflowClamp,
                 v => menu.SetWorldSwitch(WorldSwitch.XpOverflowClamp, v), Remaster: true, OnOff: true)));
+        result.Add(new("Unstarted ghosts don't claim land",
+            "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, "
+                + "placing a blueprint claims land immediately.",
+            Toggle: new("Unstarted ghosts don't claim land", () => menu.WorldConfig.FixGhostOutpostClaim,
+                v => menu.SetWorldSwitch(WorldSwitch.GhostOutpostClaim, v), Remaster: true, OnOff: true)));
         result.Add(new("Guards spare their own",
             "Slavers and cage guards won't enslave members of their own faction placed in their cages. Normal arrests that lead to slavery still "
                 + "work.",

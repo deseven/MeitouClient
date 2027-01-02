@@ -18806,3 +18806,9 @@ msgstr "Plafonner les gains d'EXP au-delà de 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Plafonne à 20 les gains d'EXP uniques supérieurs à 20 afin que les gros coups et une forte endurance rapportent toujours de l'EXP. Dans le jeu d'origine, ils sont perdus."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Les plans non construits ne revendiquent pas de terrain"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Les plans de bâtiments et de murs ne fondent un avant-poste qu'une fois construits, empêchant des cabanes inachevées de revendiquer un terrain. Dans le jeu d'origine, poser un plan revendique aussitôt la zone."

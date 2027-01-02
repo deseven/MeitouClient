@@ -1136,6 +1136,12 @@ public sealed partial class World : IDisposable
     /// Clamps single XP gains above 20 to 20 instead of dropping them (Fixes setting; Faithful: drops gains above 20, as in vanilla).
     /// </summary>
     public bool XpOverflowClampFix { get; set; } = true;
+
+    /// <summary>
+    /// Defers outpost land claiming until a ghost finishes building instead of claiming on placement (Fixes setting; Faithful: unstarted ghosts
+    /// found outposts immediately, as in vanilla).
+    /// </summary>
+    public bool GhostOutpostClaimFix { get; set; } = true;
     /// <summary>
     /// Wind and other no-fuel generators cover the load first, and fuel generators only burn fuel for what is left (Advanced settings; off: fuel
     /// burns in proportion to each generator's output, even when wind already covers the demand).

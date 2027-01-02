@@ -18806,3 +18806,9 @@ msgstr "Limitar ganancias de EXP superiores a 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Limita a 20 las ganancias individuales de EXP superiores a 20 para que los golpes fuertes y la alta resistencia sigan otorgando EXP. En el original se descartan."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Los planos sin construir no reclaman terreno"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Los planos de edificios y muros solo fundan un puesto avanzado al construirse, evitando que chozas sin empezar reclamen terreno. En el original, colocar un plano reclama terreno de inmediato."

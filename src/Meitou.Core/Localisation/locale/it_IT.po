@@ -18806,3 +18806,9 @@ msgstr "Limita guadagni ESP oltre 20"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "Limita a 20 i singoli guadagni di ESP superiori a 20, così i colpi forti e l'alta resistenza danno comunque ESP. Nell'originale vengono scartati."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "I progetti non avviati non rivendicano terreno"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "I progetti di edifici e mura fondano un avamposto solo a costruzione completata, impedendo a capanne non iniziate di rivendicare terreno. Nell'originale, piazzare un progetto rivendica subito il terreno."

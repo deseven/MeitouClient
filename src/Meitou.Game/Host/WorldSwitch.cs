@@ -292,6 +292,12 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
         w => w.XpOverflowClampFix, (w, on) => w.XpOverflowClampFix = on);
 
     /// <summary>
+    /// "Unstarted ghosts don't claim land" (<see cref="UserConfig.FixGhostOutpostClaim"/>, <see cref="World.GhostOutpostClaimFix"/>).
+    /// </summary>
+    internal static readonly WorldSwitch GhostOutpostClaim = new(c => c.FixGhostOutpostClaim, (c, on) => c.FixGhostOutpostClaim = on,
+        w => w.GhostOutpostClaimFix, (w, on) => w.GhostOutpostClaimFix = on);
+
+    /// <summary>
     /// "Fuel generators only burn what wind can't cover" (<see cref="UserConfig.FuelGeneratorsCoverLoad"/>, <see cref="World.FuelGeneratorsCoverLoad"/>).
     /// </summary>
     internal static readonly WorldSwitch FuelGeneratorsCoverLoad = new(c => c.FuelGeneratorsCoverLoad, (c, on) => c.FuelGeneratorsCoverLoad = on,
@@ -370,7 +376,7 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
         SlaveSale, StealthKoRetaliation, HungryRobotsEat, FullBagStoreEat, LimbUnarmedDamage, ProstheticLegKo, DogPlayLeash, LeftoverSkip, TownProtectsShops,
         RaidGate,
         CounterTalk,
-        AnimalsEatLimbs, GenerousFoodSharing, FriendlyFactionsSpareHires, FuelGeneratorsCoverLoad, XpOverflowClamp, KeepGroupSpeedInCombat,
+        AnimalsEatLimbs, GenerousFoodSharing, FriendlyFactionsSpareHires, FuelGeneratorsCoverLoad, XpOverflowClamp, GhostOutpostClaim, KeepGroupSpeedInCombat,
         TakeIntoBackpack, DropFromLoot, RotateItems, FullHaulLoads,
         CarryUnstoredOutput, CopperDrills, StockBuildings, TraderBackpacksInShops, Luckyren,
     ];

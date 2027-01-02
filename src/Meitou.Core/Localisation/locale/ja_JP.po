@@ -18798,3 +18798,9 @@ msgstr "20超の経験値獲得を上限20に抑える"
 
 msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
 msgstr "1回あたり20を超える経験値獲得を破棄せず20に丸めることで、大きなダメージや高い打たれ強さでも経験値が入るようにします。オリジナルでは20超の獲得は破棄されます。"
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "未着工の設計図で領地を確保しない"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "建物や壁の設計図は完成後にのみ拠点を作成し、未着工の小屋で土地を占有できないようにします。オリジナルでは設置と同時に領地を確保します。"
