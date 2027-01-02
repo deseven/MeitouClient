@@ -1808,7 +1808,7 @@ public sealed partial class ProductionSystem
     (float Generated, float Batteries, float Demand) MeasureGrid(World world, PowerGrid grid)
     {
         float supply = 0, batteries = 0, demandTotal = 0;
-        grid.Grants.Begin(grid.Machines.Capacity, grid.BatteryMode);
+        grid.Grants.Begin(grid.Machines.Capacity, grid.BatteryMode, world.FuelGeneratorsCoverLoad);
         for (int i = 0; i < grid.Machines.Count; i++)
         {
             var m = grid.Machines[i];
@@ -1866,7 +1866,7 @@ public sealed partial class ProductionSystem
         // Meitou: wind and other no-fuel generators cover the load first; fuel generators only burn what is left.
         // Faithful: all generators share the load in proportion to their output.
         bool generousFuel = world.FuelGeneratorsCoverLoad;
-        float noFuelGenerated = 0, fuelGenerated = 0;
+        float noFuelGenerated = grid.Generation, fuelGenerated = 0;
         if (generousFuel)
         {
             for (int i = 0; i < grid.Machines.Count; i++)
@@ -1883,6 +1883,7 @@ public sealed partial class ProductionSystem
         }
 
         float fuelLoad = generousFuel ? MathF.Max(0, load - noFuelGenerated) : load;
+        float noFuelLoad = generousFuel ? MathF.Min(load, noFuelGenerated) : load;
 
         for (int i = 0; i < grid.Machines.Count; i++)
         {
@@ -1900,6 +1901,11 @@ public sealed partial class ProductionSystem
                     // Fuel generator: only burn what no-fuel generators cannot cover.
                     m.Usage = fuelGenerated > 0 && rated > 0
                         ? MathF.Min(1, m.Demand / rated * fuelLoad / fuelGenerated) : 0;
+                }
+                else if (generousFuel)
+                {
+                    m.Usage = noFuelGenerated > 0 && rated > 0
+                        ? MathF.Min(1, m.Demand / rated * noFuelLoad / noFuelGenerated) : 0;
                 }
                 else
                 {

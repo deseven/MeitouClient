@@ -488,13 +488,13 @@ public sealed class FeedSystem(ItemFactory items, FeedSettings? settings = null)
             if (!table.TryResolveNext(m, out int s) || table.Cold(s) is not { } mateCold) continue;
             if (Vector3.DistanceSquared(table.Next[s].Position, here) > ShareReach * ShareReach) continue;
 
-            // Backpack food is always shared; main inventory food only when generous sharing is on.
+            // Backpack food is always shared; main inventory food only when generous sharing is on (skip closed animal grids and death items).
             if (mateCold.Inventory is { Backpack.Contents: { } bag } &&
                 Best(bag.Items, race, animal, ownerDead: mateCold.Medical?.Dead == true) is { } food)
                 return (bag, food);
 
-            if (generous && mateCold.Inventory is { Items: { } items } &&
-                Best(items, race, animal, ownerDead: mateCold.Medical?.Dead == true) is { } mainFood)
+            if (generous && mateCold.Inventory is { Items: { } items } && !InventoryCommands.MainClosed(mateCold) &&
+                Best(items, race, animal, ownerDead: false) is { } mainFood)
                 return (mateCold.Inventory, mainFood);
         }
         return (null, null);

@@ -1458,6 +1458,10 @@ sealed class GamePages(SettingsMenu menu)
                 + "inside sealed bases.",
             Toggle: new("Raids wait outside outer gates", () => menu.WorldConfig.FixRaidGate,
                 v => menu.SetWorldSwitch(WorldSwitch.RaidGate, v), Remaster: true, OnOff: true)));
+        result.Add(new("Clamp XP gains over 20",
+            "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped.",
+            Toggle: new("Clamp XP gains over 20", () => menu.WorldConfig.FixXpOverflowClamp,
+                v => menu.SetWorldSwitch(WorldSwitch.XpOverflowClamp, v), Remaster: true, OnOff: true)));
         result.Add(new("Guards spare their own",
             "Slavers and cage guards won't enslave members of their own faction placed in their cages. Normal arrests that lead to slavery still "
                 + "work.",
@@ -1804,6 +1808,11 @@ sealed class GamePages(SettingsMenu menu)
                 + "wind and other no-fuel generators cover the load first, so fuel generators only burn what is left.",
             Toggle: new("Fuel generators cover load", () => menu.WorldConfig.FuelGeneratorsCoverLoad,
                 v => menu.SetWorldSwitch(WorldSwitch.FuelGeneratorsCoverLoad, v), Remaster: true, OnOff: true)));
+        result.Add(new("Friendly factions spare hires",
+            "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own "
+                + "faction. Meitou makes allied factions spare hired characters.",
+            Toggle: new("Friendly factions spare hires", () => menu.WorldConfig.FriendlyFactionsSpareHires,
+                v => menu.SetWorldSwitch(WorldSwitch.FriendlyFactionsSpareHires, v), Remaster: true, OnOff: true)));
         result.Add(new("Haulers carry full loads",
             "Faithful limits haulers to 5 items per trip from farms, mines and machines like vanilla. Meitou lets them carry as much as fits in "
                 + "their inventory and the target storage.",

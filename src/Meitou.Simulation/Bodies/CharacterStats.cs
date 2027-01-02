@@ -402,20 +402,25 @@ public sealed class CharacterStats
     /// <summary>
     /// A gain of a skill no stat number holds (a code mod's) times <see cref="XpRate"/> (<see cref="RatedBy"/>).
     /// </summary>
-    internal float Rated(float stat, float amount, float cap) => RatedBy(XpRate, stat, amount, cap);
+    internal float Rated(float stat, float amount, float cap) => RatedBy(XpRate, stat, amount, cap, _xpWorld?.XpOverflowClampFix ?? false);
 
     /// <summary>
     /// A gain of <paramref name="which"/> times its rate (<see cref="RateOf"/>, <see cref="RatedBy"/>).
     /// </summary>
-    internal float Rated(StatsEnumerated which, float stat, float amount, float cap) => RatedBy(RateOf(which), stat, amount, cap);
+    internal float Rated(StatsEnumerated which, float stat, float amount, float cap) =>
+        RatedBy(RateOf(which), stat, amount, cap, _xpWorld?.XpOverflowClampFix ?? false);
 
     /// <summary>
-    /// A gain times <paramref name="rate"/>, held to the core's limit of 20 so a multiplied gain is never dropped. An amount the core ignores stays as
-    /// it is, and a stat at or past the gain's cap (a training dummy's level) takes no raise, so a dummy's limit stands.
+    /// A gain times <paramref name="rate"/>, held to the core's limit of 20 so a multiplied gain is never dropped. Without
+    /// <paramref name="clampOverflow"/> (Faithful), an input over 20 stays unmultiplied and is dropped by the core as in vanilla; with it (Meitou
+    /// fix), inputs over 20 are clamped to 20 instead. A stat at or past the gain's cap (a training dummy's level) takes no raise.
     /// </summary>
-    static float RatedBy(float rate, float stat, float amount, float cap)
+    static float RatedBy(float rate, float stat, float amount, float cap, bool clampOverflow)
     {
-        if (rate == 1 || !(amount > 0 && amount <= MaxCoreGain)) return amount;
+        if (!(amount > 0)) return amount;
+        if (clampOverflow) amount = MathF.Min(amount, MaxCoreGain);
+        else if (!(amount <= MaxCoreGain)) return amount;
+        if (rate == 1) return amount;
         if (rate > 1 && stat >= cap) return amount;
 
         return MathF.Min(amount * rate, MaxCoreGain);

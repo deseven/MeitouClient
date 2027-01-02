@@ -7306,6 +7306,12 @@ msgstr "燃料发电机覆盖负载"
 msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
 msgstr "忠实模式在所有运行中的发电机按输出比例燃烧燃料，即使风力已覆盖需求。Meitou 让风力和其他无燃料发电机优先覆盖负载，因此燃料发电机只燃烧剩余部分。"
 
+msgid "Friendly factions spare hires"
+msgstr "友好派系豁免雇佣兵"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "忠实模式允许与玩家结盟的派系攻击玩家雇佣的角色，因为他们被视为自己派系的成员。Meitou 使结盟的派系豁免雇佣兵。"
+
 #. machine-translated
 msgid "Downloaded {1}"
 msgstr "下载于 {1}"
@@ -19368,3 +19374,9 @@ msgstr "将平面的单片与双片草卡升级为错开中心、向外弯曲、
 
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "原版将每簇草绘制为在正中心相交的一片或两片完全垂直且相同的草片；Meitou将每簇草改为错开中心、各面尺寸不一、向外弧形展开、根部柔和淡出、采用径向穹顶着色并混合同类纹理的多面3D草丛 (docs/render-foliage.md \"Grass clumps\")"
+
+msgid "Clamp XP gains over 20"
+msgstr "将超过 20 的经验获取限制为 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "将单次超过 20 的经验获取限制为 20，使重击和高韧性仍能获得经验。原版会直接丢弃超过 20 的获取。"

@@ -1407,6 +1407,20 @@ sealed class UserConfig
     [WorldSetting]
     public bool FuelGeneratorsCoverLoad { get; set; } = true;
     /// <summary>
+    /// Factions allied with the player (relation 50 or more) do not start fights with characters hired by the player
+    /// (Advanced settings, a Faithful / Meitou switch; Faithful: hired characters are judged as members of their own
+    /// faction, so allied factions can attack them; <c>World.FriendlyFactionsSpareHires</c>).
+    /// </summary>
+    [WorldSetting]
+    public bool FriendlyFactionsSpareHires { get; set; } = true;
+
+    /// <summary>
+    /// Clamps single XP gains over 20 to 20 instead of dropping them (Fixes setting, a Faithful / Meitou switch; on by default;
+    /// <see cref="World.XpOverflowClampFix"/>).
+    /// </summary>
+    [WorldSetting]
+    public bool FixXpOverflowClamp { get; set; } = true;
+    /// <summary>
     /// Workers carry a full load of output to a storage (Advanced settings, a Faithful / Meitou switch; Faithful: 5 per trip, as the game does;
     /// <c>World.FullHaulLoads</c>).
     /// </summary>

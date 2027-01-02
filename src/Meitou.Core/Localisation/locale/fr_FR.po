@@ -6479,6 +6479,12 @@ msgstr "Les générateurs à carburant couvrent la charge"
 msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
 msgstr "Le mode Fidèle brûle du carburant dans chaque générateur en fonctionnement proportionnellement à sa production, même lorsque le vent couvre déjà la demande. Meitou laisse le vent et les autres générateurs sans carburant couvrir d'abord la charge, de sorte que les générateurs à carburant ne brûlent que ce qui reste."
 
+msgid "Friendly factions spare hires"
+msgstr "Les factions alliées épargnent les mercenaires"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "Le mode Fidèle permet aux factions alliées au joueur d'attaquer les personnages embauchés par le joueur, car ils sont jugés comme membres de leur propre faction. Meitou fait en sorte que les factions alliées épargnent les mercenaires."
+
 #. machine-translated
 msgid "Downloaded {1}"
 msgstr "Téléchargé le {1}"
@@ -18794,3 +18800,9 @@ msgstr "Transforme les cartes d'herbe plates à un ou deux plans en touffes arqu
 
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "le jeu dessine chaque touffe d'herbe sous forme d'une ou deux cartes strictement verticales et identiques se croisant en plein centre ; Meitou transforme chaque touffe en un volume 3D arqué multiplans aux centres décalés, tailles variées, base fondue en douceur, ombrage en dôme radial et textures voisines mélangées (docs/render-foliage.md \"Grass clumps\")"
+
+msgid "Clamp XP gains over 20"
+msgstr "Plafonner les gains d'EXP au-delà de 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "Plafonne à 20 les gains d'EXP uniques supérieurs à 20 afin que les gros coups et une forte endurance rapportent toujours de l'EXP. Dans le jeu d'origine, ils sont perdus."

@@ -280,6 +280,18 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
         w => w.GenerousFoodSharing, (w, on) => w.GenerousFoodSharing = on);
 
     /// <summary>
+    /// "Friendly factions spare hired characters" (<see cref="UserConfig.FriendlyFactionsSpareHires"/>, <see cref="World.FriendlyFactionsSpareHires"/>).
+    /// </summary>
+    internal static readonly WorldSwitch FriendlyFactionsSpareHires = new(c => c.FriendlyFactionsSpareHires, (c, on) => c.FriendlyFactionsSpareHires = on,
+        w => w.FriendlyFactionsSpareHires, (w, on) => w.FriendlyFactionsSpareHires = on);
+
+    /// <summary>
+    /// "Clamp XP gains over 20" (<see cref="UserConfig.FixXpOverflowClamp"/>, <see cref="World.XpOverflowClampFix"/>).
+    /// </summary>
+    internal static readonly WorldSwitch XpOverflowClamp = new(c => c.FixXpOverflowClamp, (c, on) => c.FixXpOverflowClamp = on,
+        w => w.XpOverflowClampFix, (w, on) => w.XpOverflowClampFix = on);
+
+    /// <summary>
     /// "Fuel generators only burn what wind can't cover" (<see cref="UserConfig.FuelGeneratorsCoverLoad"/>, <see cref="World.FuelGeneratorsCoverLoad"/>).
     /// </summary>
     internal static readonly WorldSwitch FuelGeneratorsCoverLoad = new(c => c.FuelGeneratorsCoverLoad, (c, on) => c.FuelGeneratorsCoverLoad = on,
@@ -358,7 +370,7 @@ sealed class WorldSwitch(Func<UserConfig, bool> setting, Action<UserConfig, bool
         SlaveSale, StealthKoRetaliation, HungryRobotsEat, FullBagStoreEat, LimbUnarmedDamage, ProstheticLegKo, DogPlayLeash, LeftoverSkip, TownProtectsShops,
         RaidGate,
         CounterTalk,
-        AnimalsEatLimbs, GenerousFoodSharing, FuelGeneratorsCoverLoad, KeepGroupSpeedInCombat,
+        AnimalsEatLimbs, GenerousFoodSharing, FriendlyFactionsSpareHires, FuelGeneratorsCoverLoad, XpOverflowClamp, KeepGroupSpeedInCombat,
         TakeIntoBackpack, DropFromLoot, RotateItems, FullHaulLoads,
         CarryUnstoredOutput, CopperDrills, StockBuildings, TraderBackpacksInShops, Luckyren,
     ];

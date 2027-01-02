@@ -6479,6 +6479,12 @@ msgstr "I generatori di carburante coprono il carico"
 msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
 msgstr "La modalità Fedele brucia carburante in ogni generatore in funzione proporzionale alla sua produzione, anche quando il vento copre già la domanda. Meitou lascia al vento e ad altri generatori senza carburante di coprire prima il carico, quindi i generatori di carburante bruciano solo ciò che rimane."
 
+msgid "Friendly factions spare hires"
+msgstr "Le fazioni alleate risparmiano i mercenari"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "La modalità Fedele permette alle fazioni alleate al giocatore di attaccare i personaggi assunti dal giocatore, poiché sono giudicati come membri della propria fazione. Meitou fa sì che le fazioni alleate risparmino i mercenari."
+
 #. machine-translated
 msgid "Downloaded {1}"
 msgstr "Scaricato il {1}"
@@ -18794,3 +18800,9 @@ msgstr "Trasforma le carte d'erba piatte a uno o due piani in ciuffi arcuati mul
 
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "il gioco disegna ogni ciuffo d'erba come una o due carte strettamente verticali e identiche che si incrociano esattamente al centro; Meitou trasforma ogni ciuffo in un volume 3D arcuato multipiano con centri sfalsati, dimensioni variate, base sfumata, ombreggiatura radiale a cupola e texture affini mescolate (docs/render-foliage.md \"Grass clumps\")"
+
+msgid "Clamp XP gains over 20"
+msgstr "Limita guadagni ESP oltre 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "Limita a 20 i singoli guadagni di ESP superiori a 20, così i colpi forti e l'alta resistenza danno comunque ESP. Nell'originale vengono scartati."

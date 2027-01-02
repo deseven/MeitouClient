@@ -32,6 +32,11 @@ sealed class GridGrants
     bool _batteryMode;
 
     /// <summary>
+    /// Whether no-fuel generators covered load first on the previous frame (<see cref="World.FuelGeneratorsCoverLoad"/>).
+    /// </summary>
+    bool _fuelCoverLoad;
+
+    /// <summary>
     /// Whether a new distribution is required on this frame.
     /// </summary>
     internal bool Changed { get; private set; }
@@ -42,14 +47,15 @@ sealed class GridGrants
     internal void Invalidate() => _valid = false;
 
     /// <summary>
-    /// Starts a comparison after the level buildings and starting battery mode have been read.
+    /// Starts a comparison after the level buildings, starting battery mode, and fuel-generator rule have been read.
     /// </summary>
-    internal void Begin(int capacity, bool batteryMode)
+    internal void Begin(int capacity, bool batteryMode, bool fuelCoverLoad = false)
     {
         if (_slots.Length < capacity) _slots = new (Input, Result)[capacity];
 
-        Changed = !_valid || _batteryMode != batteryMode;
+        Changed = !_valid || _batteryMode != batteryMode || _fuelCoverLoad != fuelCoverLoad;
         _batteryMode = batteryMode;
+        _fuelCoverLoad = fuelCoverLoad;
         _valid = true;
     }
 

@@ -6449,16 +6449,22 @@ msgid "Lets all of your hungry animals eat nearby severed limbs when no other fo
 msgstr "Ваші голодні тварини їдять відрубану кінцівку, що лежить поруч, коли довкола немає іншої їжі, як їдять сире м'ясо. У грі кінцівки підбирають лише кістяні пси й кістяні вовки, а інші ваші тварини лишають їх там, де вони лежать."
 
 msgid "Generous food sharing"
-msgstr "Щидірний поділ їжі"
+msgstr "Щедрий поділ їжі"
 
 msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
-msgstr "Товариші поідку сиділять їжу з основного інвентаря, а також з носіемого рюкзака, і починають їсти спільну їжу нижче 250 голоду (як власну) замість 225. Вимкнено: правило гри."
+msgstr "Товариші їжу ділять їжу з основного інвентаря, а також з надягнутого рюкзака, і починають їсти спільну їжу нижче 250 голоду (як власну) замість 225. Вимкнено: правило гри."
 
 msgid "Fuel generators cover load"
 msgstr "Генератори на паливі криють навантаження"
 
 msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
-msgstr "Режим «Вірний» палить паливо в кожному працюючому генераторі пропорційно його витраті, навіть коли вітер вже pokrýває попит. Meitou дозволяє вітру та іншим генераторам без палива покривати навантаження першим, тому генератори на паливі палають лише тим, що залишилося."
+msgstr "Режим «Вірний» палить паливо в кожному працюючому генераторі пропорційно його витраті, навіть коли вітер вже покриває попит. Meitou дозволяє вітру та іншим генераторам без палива покривати навантаження першим, тому генератори на паливі спалюють паливо лише для того, що залишилося."
+
+msgid "Friendly factions spare hires"
+msgstr "Дружні фракції щадять найнятих осіб"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "Режим «Вірний» дозволяє дружні фракції, що залишається з гравцем, атакувати персонажів, найнятих гравцем, оскільки вони сприймаються як особи власної фракції. Meitou робить так, щоб дружні фракції щадили найнятих осіб."
 
 #. machine-translated
 msgid "Downloaded {1}"
@@ -18790,3 +18796,9 @@ msgstr "Перетворює пласкі одно- та двоплощинні 
 
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "гра малює кожен пучок трави як одну або дві строго вертикальні однакові картки, що перетинаються рівно по центру; Meitou перетворює кожен пучок на вигнутий багатоплощинний 3D-кущ зі зміщеними центрами, різним розміром площин, м'яким розчиненням біля основи, радіальним купольним затіненням та змішаними спорідненими текстурами (docs/render-foliage.md \"Grass clumps\")"
+
+msgid "Clamp XP gains over 20"
+msgstr "Обмежувати приріст досвіду понад 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "Обмежує разовий приріст досвіду понад 20 значенням 20, щоб сильні удари й висока стійкість усе одно давали досвід. В оригіналі приріст понад 20 відкидається."

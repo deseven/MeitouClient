@@ -544,3 +544,30 @@ original's behaviour), or is to get one.
   **Observed** (new game, `Rock FSmoothBoulder05` at -8726, 39644, a Storage: Building Materials on its place, two Small Shacks that move the centre
   from 447 to 1367 away): without the fix the boulder covers the storage in the picture and the navmesh; with it the place stays free, across a save
   and a load and on a client whose own setting is off, and the boulder is back once the storage is dismantled.
+
+## XP gains over 20 dropped (#4963)
+
+- **Original** (**Verified**, [character-stats.md](game/character-stats.md)): the core gain curve (`FUN_1408c5df0`) discards any single XP gain above 20
+  instead of clamping it, so large hits (e.g. toughness gain when getting up among many enemies) can award zero XP.
+- **Fix** (Fixes setting "Clamp XP gains over 20", `World.XpOverflowClampFix`, on by default): `CharacterStats.RatedBy` clamps gains above 20 to 20.
+  Off keeps vanilla's discard rule.
+
+## Friendly factions spare hired characters (#4942)
+
+- **Original** (**Observed**): allied factions judge mercenary bodyguards hired by the player by their own faction, so hostile `SeeNeutralSquad` dialogue
+  can trigger against hired allies.
+- **Fix** (Advanced setting "Friendly factions spare hires", `World.FriendlyFactionsSpareHires`, on by default): `SightSystem.SeePeaceful` skips
+  `SeeNeutralSquad` when the target is hired by a player faction allied with the looker. Off preserves vanilla behaviour.
+
+## Fuel generators only burn uncovered load (#4924)
+
+- **Original** (**Verified**, `GeneratorBuilding::vfunc_167`): every running generator shares total grid load in proportion to its output, so fuel
+  generators still burn fuel even when wind covers demand.
+- **Fix** (Advanced setting "Fuel generators cover load", `World.FuelGeneratorsCoverLoad`, on by default): `ProductionSystem.SetGridLoads` lets wind and
+  other no-fuel generation cover demand first; fuel generators only burn fuel for the remaining uncovered load. Off restores vanilla proportional burn.
+
+## Generous food sharing (#4714)
+
+- **Original** (**Verified**, `FeedSystem`): squad mates only share food from worn backpacks and only below 225 hunger.
+- **Fix** (Advanced setting "Generous food sharing", `World.GenerousFoodSharing`, off by default): squad mates also share non-death food from open main
+  inventories and start eating shared food below 250 hunger. Off restores vanilla food sharing.
