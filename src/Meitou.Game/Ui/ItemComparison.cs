@@ -92,17 +92,25 @@ static class ItemComparison
         // Compare melee with melee and crossbow with crossbow when the character has one equipped in
         // either slot, even if the hovered weapon does not fit that slot. When shopping, "is this better
         // than my sword?" is usually the question.
-        foreach (var section in new[] { "back", "hip" })
-        {
-            if (wearer.ClosedSlots.Contains(section)) continue;
-            var item = FirstIn(grid, section);
-            if (item is not null && tips.ItemRecordOf?.Invoke(item.Record) is { Type: var itemType } && itemType == weaponType) return item;
-        }
+        if (SameKindIn(tips, wearer, grid, "back", weaponType) is { } backSame) return backSame;
+        if (SameKindIn(tips, wearer, grid, "hip", weaponType) is { } hipSame) return hipSame;
 
         // Fall back to the current back-then-hip fit choice.
         if (WornIn(tip, wearer, grid, "back") is { } back) return back;
 
         return WornIn(tip, wearer, grid, "hip");
+    }
+
+    /// <summary>
+    /// The first worn weapon of <paramref name="weaponType"/> in <paramref name="section"/> when the slot is open.
+    /// </summary>
+    static InventoryItemView? SameKindIn(
+        TooltipRuntime tips, CharacterSnapshot wearer, InventoryView grid, string section, FcsRecordType weaponType)
+    {
+        if (wearer.ClosedSlots.Contains(section)) return null;
+
+        var item = FirstIn(grid, section);
+        return item is not null && tips.ItemRecordOf?.Invoke(item.Record) is { Type: var itemType } && itemType == weaponType ? item : null;
     }
 
     /// <summary>

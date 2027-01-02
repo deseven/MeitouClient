@@ -1898,7 +1898,7 @@ sealed class Offer(PlayerFaction owner)
         if (_members.ContainsKey(id) || !InTradeRange(world, id, holder)) return false;
 
         var cold = world.Characters.Cold(id.Slot);
-        if (InventoryCommands.MainClosed(cold) || cold?.Inventory is not { } bag) return false;
+        if (!CanTradeInventory(cold, out var bag)) return false;
 
         var before = Snapshot(bag);
 
@@ -2518,6 +2518,21 @@ sealed class Counter(PlayerFaction owner)
         bag.Items.Where(i => i.Section == "main" && InventoryCommands.FitsInBag(i) && i.Quantity > 0);
 
     /// <summary>
+    /// Whether <paramref name="cold"/> has an inventory usable for player-shop trading: an open main grid, or an animal wearing a backpack.
+    /// </summary>
+    static bool CanTradeInventory(CharacterCold? cold, out Inventory bag)
+    {
+        if (cold?.Inventory is { } inv && (!InventoryCommands.MainClosed(cold) || inv.Backpack?.Contents is not null))
+        {
+            bag = inv;
+            return true;
+        }
+
+        bag = null!;
+        return false;
+    }
+
+    /// <summary>
     /// What a character can put on a counter: the <see cref="Goods"/> of its inventory, then those in its worn backpack.
     /// </summary>
     internal static IEnumerable<ItemInstance> CarriedGoods(Inventory bag)
@@ -2904,7 +2919,7 @@ sealed class Counter(PlayerFaction owner)
         foreach (var id in seat.Selection.Where(id => Clans.Movable(world.Characters, seat, id)))
         {
             var cold = world.Characters.Cold(id.Slot);
-            if (InventoryCommands.MainClosed(cold) || cold?.Inventory is not { } bag) continue;
+            if (!CanTradeInventory(cold, out var bag)) continue;
             if (production?.InTradingReach(site, world.Characters.Next[id.Slot].Position) != true) continue;
             if (CarriedGoods(bag).Contains(currentItem)) return true;
 
@@ -2962,7 +2977,7 @@ sealed class Counter(PlayerFaction owner)
         foreach (var id in seat.Selection.Where(id => Clans.Movable(world.Characters, seat, id)))
         {
             var cold = world.Characters.Cold(id.Slot);
-            if (InventoryCommands.MainClosed(cold) || cold?.Inventory is not { } bag) continue;
+            if (!CanTradeInventory(cold, out var bag)) continue;
 
             any = true;
             if (production?.InTradingReach(site, world.Characters.Next[id.Slot].Position) != true) continue;
