@@ -6713,6 +6713,9 @@ msgstr "우선순위 올리기"
 msgid "Remove job"
 msgstr "작업 제거"
 
+msgid "Tier {1} trade"
+msgstr "티어 {1} (거래 중)"
+
 msgid "Tier {1}"
 msgstr "티어 {1}"
 

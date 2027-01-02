@@ -6716,6 +6716,9 @@ msgstr "Alza priorità"
 msgid "Remove job"
 msgstr "Rimuovi incarico"
 
+msgid "Tier {1} trade"
+msgstr "Livello {1} con offerte"
+
 msgid "Tier {1}"
 msgstr "Livello {1}"
 

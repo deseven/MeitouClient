@@ -7543,6 +7543,9 @@ msgstr "提高优先级"
 msgid "Remove job"
 msgstr "移除工作"
 
+msgid "Tier {1} trade"
+msgstr "{1} 级（有交易）"
+
 msgid "Tier {1}"
 msgstr "{1} 级"
 

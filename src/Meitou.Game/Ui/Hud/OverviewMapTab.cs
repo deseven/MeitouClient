@@ -144,13 +144,13 @@ internal sealed class OverviewMapTab
         bool multiplayer = map.IsMultiplayer(snapshot);
         bool clans = map.IsClans(snapshot);
         bool hasPvpZone = clans && !string.IsNullOrWhiteSpace(snapshot.Rules.PvpZone);
-        bool outpostTiers = map.OffersOutpostTiers(snapshot);
+        var outpostFilters = map.OutpostFilters(snapshot);
         map.BuildNativeFrame(viewport, out var imageBounds, _nativeIcons, _nativeLabels);
 
         var pinnedMarkets = map.PinnedMarketEntries(snapshot);
         UiRect? drawerR = _pinsDrawerOpen ? ResolveDrawerRect(viewport, s) : null;
         UiRect? editorR = _draft is not null ? ResolveEditorRect(viewport, multiplayer, s) : null;
-        UiRect? filtersR = _filtersOpen ? ResolveFiltersRect(viewport, clans, hasPvpZone, outpostTiers, s) : null;
+        UiRect? filtersR = _filtersOpen ? ResolveFiltersRect(viewport, clans, hasPvpZone, outpostFilters.Length, s) : null;
         UiRect? marketsR = !_pinsDrawerOpen && pinnedMarkets.Count > 0
             ? ResolvePinnedMarketsRect(viewport, pinnedMarkets.Count, s)
             : null;
@@ -177,7 +177,7 @@ internal sealed class OverviewMapTab
         DrawCursorCoordsBadge(canvas, map, viewport, drawerR, editorR, filtersR, marketsR, s);
         if (_placingPin) DrawPlacingBanner(canvas, viewport, s);
         if (showPlacingCursor) MeitouPanelHelpers.DrawCursorHintPill(canvas, Loc.Tr("+ Pin"), ptr, viewport, s);
-        if (filtersR is { } fr) DrawFiltersCard(canvas, player, map, clans, hasPvpZone, outpostTiers, fr, s);
+        if (filtersR is { } fr) DrawFiltersCard(canvas, player, map, clans, hasPvpZone, outpostFilters, fr, s);
         if (marketsR is { } mr) DrawPinnedMarketsCard(canvas, map, pinnedMarkets, mr, s);
         if (drawerR is { } dr) DrawPinsDrawer(canvas, player, map, snapshot, pinnedMarkets, multiplayer, dr, s);
         if (editorR is { } er && _draft is not null) DrawPinEditorCard(canvas, player, multiplayer, clans, er, s);
@@ -279,7 +279,7 @@ internal sealed class OverviewMapTab
         if (hovered >= 0)
         {
             var hitIcon = _nativeIcons[hovered];
-            if (WorldMap.ResolveMarketListing(hitIcon, snapshot) is { } marketListing)
+            if (map.ResolveMarketListing(hitIcon, snapshot) is { } marketListing)
             {
                 _hoveredMarketListing = marketListing;
                 _hoveredMarketAnchor = hitIcon.Bounds;
@@ -1047,23 +1047,21 @@ internal sealed class OverviewMapTab
     }
 
     /// <summary>
-    /// Computes the top-left Map Pin Filters card bounds inside <paramref name="viewport"/>, with the outposts section when
-    /// <paramref name="outpostTiers"/> is set.
+    /// Sizes the filter card for the visible rows and section headings.
     /// </summary>
-    static UiRect ResolveFiltersRect(UiRect viewport, bool clans, bool hasPvpZone, bool outpostTiers, float s)
+    static UiRect ResolveFiltersRect(UiRect viewport, bool clans, bool hasPvpZone, int outpostRows, float s)
     {
-        int rows = (clans ? 8 : 5) + (hasPvpZone ? 1 : 0) + (outpostTiers ? WorldMap.OutpostTiers.Length : 0);
+        int rows = (clans ? 8 : 5) + (hasPvpZone ? 1 : 0) + outpostRows;
         float w = 186f * s;
-        float h = 34f * s + (outpostTiers ? 24f * s : 0f) + rows * 25f * s + 10f * s;
+        float h = 34f * s + (outpostRows > 0 ? 24f * s : 0f) + rows * 25f * s + 10f * s;
         return new(viewport.X + 10f * s, viewport.Y + 10f * s, w, h);
     }
 
     /// <summary>
-    /// Draws the collapsible Map Pin Filters checkbox card inside the map viewport, with the outposts section when
-    /// <paramref name="outpostTiers"/> is set (<see cref="WorldMap.OffersOutpostTiers"/>).
+    /// Draws the collapsible Map Pin Filters checkbox card inside the map viewport.
     /// </summary>
-    void DrawFiltersCard(KitCanvas canvas, PlayerInterface player, WorldMap map, bool clans, bool hasPvpZone, bool outpostTiers, UiRect r,
-        float s)
+    void DrawFiltersCard(KitCanvas canvas, PlayerInterface player, WorldMap map, bool clans, bool hasPvpZone,
+        ReadOnlySpan<WorldMap.OutpostFilter> outpostFilters, UiRect r, float s)
     {
         canvas.Plate(r, 5f, dropShadow: true);
         float pad = 10f * s;
@@ -1115,18 +1113,17 @@ internal sealed class OverviewMapTab
             }
         }
 
-        if (!outpostTiers) return;
+        if (outpostFilters.IsEmpty) return;
 
         y += 6f * s;
         MeitouPanelHelpers.DrawSectionHeader(canvas, Loc.Tr("Outposts"), new UiRect(x, y, w, 16f * s), s);
         y += 18f * s;
 
-        for (int i = 0; i < WorldMap.OutpostTiers.Length; i++)
+        foreach (var filter in outpostFilters)
         {
-            var (tier, group) = WorldMap.OutpostTiers[i];
-            bool shown = map.ShowsOutpostTier(tier);
-            bool next = DrawFilterRow(canvas, player, ref y, x, w, idx++, WorldMap.PlayerColour, Loc.Tr("Tier {1}", tier), shown, s, group);
-            if (next != shown) map.ToggleOutpostTier(tier);
+            bool shown = map.ShowsOutpostFilter(filter);
+            bool next = DrawFilterRow(canvas, player, ref y, x, w, idx++, WorldMap.PlayerColour, filter.Label, shown, s, filter.Group);
+            if (next != shown) map.ToggleOutpostFilter(filter);
         }
     }
 

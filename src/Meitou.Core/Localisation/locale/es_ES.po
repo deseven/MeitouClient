@@ -6716,6 +6716,9 @@ msgstr "Subir prioridad"
 msgid "Remove job"
 msgstr "Eliminar tarea"
 
+msgid "Tier {1} trade"
+msgstr "Nivel {1} con comercio"
+
 msgid "Tier {1}"
 msgstr "Nivel {1}"
 

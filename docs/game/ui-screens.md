@@ -1372,6 +1372,9 @@ decompile unless marked; Meitou's adapter is `WorldMap`. Zoomed out, the origina
   puts a `Town` (slot `0x268` `isTown`) in the base container, a nest in the nest list via `FUN_14092d4b0`; the base container's own pick is not read,
   **Observed**), made `discovered` and `explored`, so they show from their creation in the Player colour with their name, the marker of their level
   (a new outpost's 0: SmallPlace). Meitou: `WorldSnapshot.Outposts` (`OutpostSnapshot.Level`; a placed town of the player's faction takes its twin's).
+- **Meitou outpost filters** (**Observed** in `WorldMap.AddOutposts` and an offline map render). Both map styles always show the viewer's own outposts.
+  Multiplayer defaults to **Tier 3 trade** for other factions, matching a visible buy order or stocked sale in `WorldSnapshot.MarketListings`.
+  The ordinary tiers add all outposts of that tier. Single-player keeps its separate tier selection.
 - **Camps and nests:** a TOWN of type 0 is a `Nest` object (factory `140581770`), made by the area spawner (`1408f7310`) from the BIOME_GROUP `nests`
   (Meitou: the wild nests, [factions-squads-towns.md](factions-squads-towns.md) 6.3). Group "Nest" when the TOWN's faction is `not real`, else "Camp"
   (`14004bc6d`). Shown only when discovered and a player character is within √10616832 ≈ 3258; always level 2 (recently discovered does not lower it),

@@ -6709,6 +6709,9 @@ msgstr "Priorität erhöhen"
 msgid "Remove job"
 msgstr "Auftrag entfernen"
 
+msgid "Tier {1} trade"
+msgstr "Stufe {1} mit Handel"
+
 msgid "Tier {1}"
 msgstr "Stufe {1}"
 

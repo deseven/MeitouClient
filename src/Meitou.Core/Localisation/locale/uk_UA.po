@@ -6697,6 +6697,9 @@ msgstr "Підвищити пріоритет"
 msgid "Remove job"
 msgstr "Прибрати роботу"
 
+msgid "Tier {1} trade"
+msgstr "Торгівля (рів. {1})"
+
 msgid "Tier {1}"
 msgstr "Рівень {1}"
 

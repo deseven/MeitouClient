@@ -6713,6 +6713,9 @@ msgstr "優先度を上げる"
 msgid "Remove job"
 msgstr "仕事を削除"
 
+msgid "Tier {1} trade"
+msgstr "ティア {1}（取引あり）"
+
 msgid "Tier {1}"
 msgstr "ティア {1}"
 

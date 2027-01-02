@@ -101,9 +101,14 @@ sealed class MapFilterSettings
     public bool ShowRoads { get; set; }
 
     /// <summary>
-    /// Bitmask of visible other factions' player outpost tiers (bits 0..3 for tiers 0..3); defaults to only tier 3.
+    /// Single-player tiers and the shared selection in older configs (bits 0..3).
     /// </summary>
-    public int OutpostTierMask { get; set; } = 1 << WorldMap.MaxOutpostTier;
+    public int OutpostTierMask { get; set; } = WorldMap.DefaultTierMask;
+
+    /// <summary>
+    /// Multiplayer tiers plus the tier 3 trade filter. Absent in older configs.
+    /// </summary>
+    public int? MultiplayerOutpostMask { get; set; }
 
     /// <summary>
     /// Returns a copy of these filter settings.
@@ -471,10 +476,13 @@ sealed class WorldMap(PlayerInterface player)
                 MapScale + (widget == "MapZoomInButton" ? MapMinScale : -MapMinScale));
         }
         else if (widget == "MapFilterOwn") ShowOwnPins = !ShowOwnPins;
-        else if (widget == "MapFilterOutpostTier3") ToggleOutpostTier(3);
-        else if (widget == "MapFilterOutpostTier2") ToggleOutpostTier(2);
-        else if (widget == "MapFilterOutpostTier1") ToggleOutpostTier(1);
-        else if (widget == "MapFilterOutpostTier0") ToggleOutpostTier(0);
+        else if (widget.StartsWith("MapFilterOutpost", StringComparison.Ordinal))
+        {
+            foreach (var filter in OutpostFilters(player.Session.CurrentSnapshot))
+            {
+                if (widget == filter.Widget) ToggleOutpostFilter(filter);
+            }
+        }
         else if (widget == "MapFilterCoalition") ShowCoalitionPins = !ShowCoalitionPins;
         else if (widget == "MapFilterAlly") ShowAllyPins = !ShowAllyPins;
         else if (widget == "MapFilterOther") ShowOtherPlayerPins = !ShowOtherPlayerPins;
@@ -486,12 +494,17 @@ sealed class WorldMap(PlayerInterface player)
     /// <summary>
     /// Highest player outpost tier (<see cref="PlayerTownGroup"/>: 3 = Town).
     /// </summary>
-    internal const int MaxOutpostTier = 3;
+    const int MaxOutpostTier = 3;
 
     /// <summary>
-    /// Bitmask covering every valid player outpost tier (<c>0..MaxOutpostTier</c>).
+    /// The original tier selection, still used in single-player.
     /// </summary>
-    const int AllOutpostTiersMask = (1 << (MaxOutpostTier + 1)) - 1;
+    internal const int DefaultTierMask = 1 << MaxOutpostTier;
+
+    /// <summary>
+    /// The bit above the four ordinary tiers selects tier 3 outposts with visible orders.
+    /// </summary>
+    const int TradeMask = DefaultTierMask << 1;
 
     /// <summary>
     /// Persisted map filter state loaded from and written back to <see cref="Host.UserConfig.MapFilters"/>.
@@ -499,15 +512,35 @@ sealed class WorldMap(PlayerInterface player)
     MapFilterSettings _filters = new();
 
     /// <summary>
-    /// Ordered player outpost tiers for filter UIs (highest to lowest) paired with their <c>Kenshi_MapMarkers</c> group names.
+    /// One checkbox shared by the Faithful and Meitou maps.
     /// </summary>
-    internal static readonly (int Tier, string Group)[] OutpostTiers =
-    [
-        (3, "Town"),
-        (2, "Outpost"),
-        (1, "Village"),
-        (0, "SmallPlace"),
-    ];
+    internal readonly record struct OutpostFilter(int Tier, bool Trade = false)
+    {
+        /// <summary>
+        /// Bit in the current mode's selection.
+        /// </summary>
+        internal int Mask => Trade ? TradeMask : 1 << Tier;
+
+        /// <summary>
+        /// Faithful button name.
+        /// </summary>
+        internal string Widget => Trade ? "MapFilterOutpostTrade" : "MapFilterOutpostTier" + Tier;
+
+        /// <summary>
+        /// Caption in the current language.
+        /// </summary>
+        internal string Label => Trade ? Loc.Tr("Tier {1} trade", Tier) : Loc.Tr("Tier {1}", Tier);
+
+        /// <summary>
+        /// The same marker as the corresponding outpost.
+        /// </summary>
+        internal string Group => PlayerTownGroup(Tier);
+    }
+
+    /// <summary>
+    /// The multiplayer-only trade row precedes the ordinary tiers in both maps.
+    /// </summary>
+    static readonly OutpostFilter[] OutpostRows = [new(MaxOutpostTier, Trade: true), new(MaxOutpostTier), new(2), new(1), new(0)];
 
     /// <summary>
     /// Called whenever a persisted map filter option changes.
@@ -519,14 +552,12 @@ sealed class WorldMap(PlayerInterface player)
     /// </summary>
     internal void ApplyFilters(MapFilterSettings? filters)
     {
-        if (filters is null)
-        {
-            _filters = new();
-            return;
-        }
+        _filters = filters?.Copy() ?? new();
+        _filters.OutpostTierMask &= TradeMask - 1;
 
-        _filters = filters.Copy();
-        _filters.OutpostTierMask &= AllOutpostTiersMask;
+        // Migrate the old tier 3 default while preserving custom selections, including all off.
+        int legacy = _filters.OutpostTierMask;
+        _filters.MultiplayerOutpostMask ??= legacy == DefaultTierMask ? TradeMask : legacy;
     }
 
     /// <summary>
@@ -544,41 +575,33 @@ sealed class WorldMap(PlayerInterface player)
     }
 
     /// <summary>
-    /// Bitmask of visible other factions' player outpost tiers (bits 0..3 for tiers 0..3); defaults to only tier 3 (the highest tier).
-    /// The viewer's own faction's outposts always show.
+    /// Selected rows for other factions' outposts in the current mode.
     /// </summary>
-    internal int OutpostTierMask
-    {
-        get => _filters.OutpostTierMask;
-        set
-        {
-            int masked = value & AllOutpostTiersMask;
-            if (_filters.OutpostTierMask == masked) return;
-            _filters.OutpostTierMask = masked;
-            FiltersChanged?.Invoke(_filters);
-        }
-    }
+    int OutpostMask(WorldSnapshot snapshot) => IsMultiplayer(snapshot)
+        ? _filters.MultiplayerOutpostMask ?? TradeMask
+        : _filters.OutpostTierMask;
 
     /// <summary>
-    /// Whether player outpost tier <paramref name="level"/> is currently enabled by the map filter.
+    /// Whether the current map has this row checked.
     /// </summary>
-    internal bool ShowsOutpostTier(int level) => (OutpostTierMask & (1 << Math.Clamp(level, 0, MaxOutpostTier))) != 0;
+    internal bool ShowsOutpostFilter(OutpostFilter filter) => (OutpostMask(player.Session.CurrentSnapshot) & filter.Mask) != 0;
 
     /// <summary>
-    /// Whether the outpost tier boxes can change anything on this map: always in Clans, else only while an outpost of another faction stands
-    /// (the viewer's own always show, and a placed town's twin is drawn as that town). Both map styles leave the boxes out otherwise.
+    /// Clans always offers the filters. Other modes need another faction's outpost for them to affect the map.
     /// </summary>
-    internal bool OffersOutpostTiers(WorldSnapshot snapshot)
+    internal ReadOnlySpan<OutpostFilter> OutpostFilters(WorldSnapshot snapshot)
     {
-        if (IsClans(snapshot)) return true;
+        if (IsClans(snapshot)) return OutpostRows;
 
         for (int i = 0; i < snapshot.Outposts.Count; i++)
         {
             var outpost = snapshot.Outposts[i];
-            if (!outpost.Twin && !IsViewersOutpost(snapshot, outpost)) return true;
+            if (outpost.Twin || IsViewersOutpost(snapshot, outpost)) continue;
+
+            return IsMultiplayer(snapshot) ? OutpostRows : OutpostRows.AsSpan(1);
         }
 
-        return false;
+        return [];
     }
 
     /// <summary>
@@ -588,9 +611,17 @@ sealed class WorldMap(PlayerInterface player)
         snapshot.Viewer.Faction >= 0 && outpost.Owner == snapshot.Viewer.Faction;
 
     /// <summary>
-    /// Toggles visibility of player outpost tier <paramref name="level"/> on the map.
+    /// Toggles one row without changing the other mode's selection.
     /// </summary>
-    internal void ToggleOutpostTier(int level) => OutpostTierMask ^= 1 << Math.Clamp(level, 0, MaxOutpostTier);
+    internal void ToggleOutpostFilter(OutpostFilter filter)
+    {
+        var snapshot = player.Session.CurrentSnapshot;
+        int next = OutpostMask(snapshot) ^ filter.Mask;
+        if (IsMultiplayer(snapshot)) _filters.MultiplayerOutpostMask = next;
+        else _filters.OutpostTierMask = next;
+
+        FiltersChanged?.Invoke(_filters);
+    }
 
     /// <summary>
     /// Whether live coalition mate player pins show on the map.
@@ -874,6 +905,16 @@ sealed class WorldMap(PlayerInterface player)
     /// The snapshot list <see cref="_twinLevels"/> was built from.
     /// </summary>
     IReadOnlyList<OutpostSnapshot>? _twinLevelsSource;
+
+    /// <summary>
+    /// Visible listings for map filters and tooltips, indexed once per published list.
+    /// </summary>
+    readonly Dictionary<(int Owner, int Number), MarketOutpostListing> _outpostListings = [];
+
+    /// <summary>
+    /// The snapshot list indexed by <see cref="_outpostListings"/>.
+    /// </summary>
+    IReadOnlyList<MarketOutpostListing>? _outpostListingsSource;
 
     /// <summary>
     /// Reusable per-frame list of player characters in the current snapshot.
@@ -1368,8 +1409,7 @@ sealed class WorldMap(PlayerInterface player)
     }
 
     /// <summary>
-    /// The discovered towns, the known camps and nests, the viewer's own faction's outposts (always shown), and other factions' outposts filtered by
-    /// <see cref="OutpostTierMask"/>.
+    /// The discovered towns, the known camps and nests, and the visible player outposts.
     /// </summary>
     void AddPlaces(ref MapFrame frame, WorldSnapshot snapshot)
     {
@@ -1411,22 +1451,36 @@ sealed class WorldMap(PlayerInterface player)
             }
         }
 
-        // The player's outposts: TOWN player_town_template (type 1), in the same town list, made discovered and explored (FUN_140934e10). A placed
-        // town's twin is that town, drawn above with its own marker. The viewer's own faction's outposts always show regardless of tier filters.
+        AddOutposts(ref frame, snapshot);
+    }
+
+    /// <summary>
+    /// Player outposts (TOWN player_town_template, type 1) are discovered and explored (FUN_140934e10). Placed towns already have markers.
+    /// The viewer's own outposts always show. Other factions' outposts need a selected tier or a match on the trade row.
+    /// </summary>
+    void AddOutposts(ref MapFrame frame, WorldSnapshot snapshot)
+    {
+        int mask = OutpostMask(snapshot);
+        bool lazy = frame.Icons is not null;
         for (int i = 0; i < snapshot.Outposts.Count; i++)
         {
             var outpost = snapshot.Outposts[i];
             if (outpost.Twin) continue;
 
-            if (!IsViewersOutpost(snapshot, outpost) && !ShowsOutpostTier(outpost.Level)) continue;
+            int tier = Math.Clamp(outpost.Level, 0, MaxOutpostTier);
+            bool needsTrade = !IsViewersOutpost(snapshot, outpost) && (mask & (1 << tier)) == 0;
+            if (needsTrade && (outpost.Level != MaxOutpostTier || (mask & TradeMask) == 0)) continue;
+
+            var listing = needsTrade || !lazy ? MarketListingForOutpost(snapshot, outpost) : null;
+            if (needsTrade && listing is not { Orders.Count: > 0 }) continue;
 
             MapPlacePopulation? pop = null;
-            if (!lazy) populations.TryGetValue((MapPlaceKind.Outpost, outpost.Number), out pop);
+            if (!lazy) PlacePopulationsOf(snapshot).TryGetValue((MapPlaceKind.Outpost, outpost.Number), out pop);
             AddPlace(ref frame, "map-outpost-" + outpost.Number, TownType.Outpost,
                 player.ShownName("outpost", Simulation.Construction.PlayerTown.Template, outpost.Name), "", MapFactionId?.Invoke(outpost.Owner),
                 outpost.Position, TownKnowledge.Discovered | TownKnowledge.Explored, outpost.Level, pop,
                 new(NativeTooltipKind.Outpost, i), alwaysShow: true, playerOutpost: true,
-                marketListing: !lazy ? MarketListingForOutpost(snapshot, outpost) : null);
+                marketListing: listing);
         }
     }
 
@@ -1861,12 +1915,8 @@ sealed class WorldMap(PlayerInterface player)
         }
 
         items.Add(("MapFilterRoads", Loc.Tr("Roads"), ShowRoads, null));
-        int tiers = OffersOutpostTiers(snapshot) ? OutpostTiers.Length : 0;
-        for (int i = 0; i < tiers; i++)
-        {
-            var (tier, group) = OutpostTiers[i];
-            items.Add(("MapFilterOutpostTier" + tier, Loc.Tr("Tier {1}", tier), ShowsOutpostTier(tier), group));
-        }
+        foreach (var filter in OutpostFilters(snapshot))
+            items.Add((filter.Widget, filter.Label, ShowsOutpostFilter(filter), filter.Group));
 
         float rowH = 22f * ui;
         float pad = 6f * ui;
@@ -2399,7 +2449,7 @@ sealed class WorldMap(PlayerInterface player)
     /// Returns the market listing associated with <paramref name="icon"/> (pinned market marker, player outpost, or player-owned twin town), or
     /// <see langword="null"/> when none applies.
     /// </summary>
-    internal static MarketOutpostListing? ResolveMarketListing(in NativeMapIcon icon, WorldSnapshot snapshot)
+    internal MarketOutpostListing? ResolveMarketListing(in NativeMapIcon icon, WorldSnapshot snapshot)
     {
         var tip = icon.Tooltip;
         return tip.Kind switch
@@ -2418,23 +2468,27 @@ sealed class WorldMap(PlayerInterface player)
     /// <summary>
     /// Returns the visible market listing for player outpost <paramref name="outpost"/>, or <see langword="null"/> if none exists.
     /// </summary>
-    internal static MarketOutpostListing? MarketListingForOutpost(WorldSnapshot snapshot, OutpostSnapshot outpost)
+    MarketOutpostListing? MarketListingForOutpost(WorldSnapshot snapshot, OutpostSnapshot outpost)
     {
         var listings = snapshot.MarketListings;
-        for (int i = 0; i < listings.Count; i++)
+        if (!ReferenceEquals(listings, _outpostListingsSource))
         {
-            var l = listings[i];
-            if (l.OutpostNumber == outpost.Number && l.OwnerFaction == outpost.Owner)
-                return l;
+            _outpostListingsSource = listings;
+            _outpostListings.Clear();
+            for (int i = 0; i < listings.Count; i++)
+            {
+                var listing = listings[i];
+                _outpostListings.TryAdd((listing.OwnerFaction, listing.OutpostNumber), listing);
+            }
         }
 
-        return null;
+        return _outpostListings.GetValueOrDefault((outpost.Owner, outpost.Number));
     }
 
     /// <summary>
     /// Returns the visible market listing for placed town <paramref name="townIndex"/> when it has a player-owned twin outpost with shop orders.
     /// </summary>
-    internal static MarketOutpostListing? MarketListingForTown(WorldSnapshot snapshot, int townIndex)
+    MarketOutpostListing? MarketListingForTown(WorldSnapshot snapshot, int townIndex)
     {
         var outposts = snapshot.Outposts;
         for (int i = 0; i < outposts.Count; i++)
