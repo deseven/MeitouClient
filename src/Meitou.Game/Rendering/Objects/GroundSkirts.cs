@@ -93,6 +93,16 @@ sealed class GroundSkirts(AssetLocator assets)
     const float FoundationDepth = 20;
 
     /// <summary>
+    /// The share of the depth of the building's lowest part a part must go down to be of its foot.
+    /// </summary>
+    const float FootPartShare = 0.25f;
+
+    /// <summary>
+    /// The heightmap's samples are this far apart.
+    /// </summary>
+    const float GroundStep = 18;
+
+    /// <summary>
     /// The depths skirts are made in, so that equal buildings share their meshes.
     /// </summary>
     static readonly float[] Depths = [16, 32, 64, 96, 128, 192, 256, LargestGap + Buried];
@@ -101,6 +111,16 @@ sealed class GroundSkirts(AssetLocator assets)
     /// The lower edges' ends of each mesh up to a height, in its own space, found once.
     /// </summary>
     readonly ConcurrentDictionary<(string Mesh, float Top), (Vector3 A, Vector3 B)[]> _rims = new();
+
+    /// <summary>
+    /// The stored box of each mesh, read once; null when it has none.
+    /// </summary>
+    readonly ConcurrentDictionary<string, OgreBounds?> _stored = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The box round the outer parts of each building record in its own space, scale included; null for one without meshes.
+    /// </summary>
+    readonly ConcurrentDictionary<GameRecord, (Vector3 Min, Vector3 Max)?> _boxes = new();
 
     /// <summary>
     /// A part that may take a skirt: its edges where they stand.
@@ -174,11 +194,6 @@ sealed class GroundSkirts(AssetLocator assets)
     }
 
     /// <summary>
-    /// The share of the depth of the building's lowest part a part must go down to be of its foot.
-    /// </summary>
-    const float FootPartShare = 0.25f;
-
-    /// <summary>
     /// The height of the part's lowest edge.
     /// </summary>
     static float LowestOf(Candidate candidate) => candidate.Edges.Min(e => MathF.Min(e.A.Y, e.B.Y));
@@ -194,11 +209,6 @@ sealed class GroundSkirts(AssetLocator assets)
     /// </summary>
     static float TopOf(PlacedMesh part, Vector3 position) =>
         MathF.Round((position.Y + TopOverOrigin - part.Transform.M42) / UpScale(part.Transform), 1);
-
-    /// <summary>
-    /// The stored box of each mesh, read once; null when it has none.
-    /// </summary>
-    readonly ConcurrentDictionary<string, OgreBounds?> _stored = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// The stored box of a mesh; null when it cannot be read.
@@ -231,11 +241,6 @@ sealed class GroundSkirts(AssetLocator assets)
 
         int Steps(float length) => Math.Clamp((int)MathF.Ceiling(length * scale / GroundStep), 1, 32);
     }
-
-    /// <summary>
-    /// The heightmap's samples are this far apart.
-    /// </summary>
-    const float GroundStep = 18;
 
     /// <summary>
     /// How far a unit up in the mesh reaches up in the world.
@@ -283,11 +288,6 @@ sealed class GroundSkirts(AssetLocator assets)
     static bool HasFoundation(GameRecord building, List<Candidate> candidates, Vector3 position) =>
         building.GetBool("links together") || building.GetReferences("interior").Count > 0
             || candidates.Exists(c => Array.Exists(c.Edges, e => e.A.Y < position.Y - FoundationDepth));
-
-    /// <summary>
-    /// The box round the outer parts of each building record in its own space, scale included; null for one without meshes.
-    /// </summary>
-    readonly ConcurrentDictionary<GameRecord, (Vector3 Min, Vector3 Max)?> _boxes = new();
 
     /// <summary>
     /// The box of <paramref name="building"/> standing at <paramref name="position"/> turned by <paramref name="rotation"/>; null without meshes.

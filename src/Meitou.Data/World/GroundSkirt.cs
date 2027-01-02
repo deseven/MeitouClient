@@ -59,6 +59,11 @@ public static class MeshRim
     const float Joined = 0.02f;
 
     /// <summary>
+    /// The share of the mesh's depth under the top that what an edge belongs to must be high: a rail between two stilts is not, a stilt is.
+    /// </summary>
+    const float BodyShare = 0.25f;
+
+    /// <summary>
     /// The side of the cells in which a lower edge covers a higher one, and how much lower it is then.
     /// </summary>
     public const float Cell = 6, Lower = 2;
@@ -176,11 +181,6 @@ public static class MeshRim
     }
 
     /// <summary>
-    /// The share of the mesh's depth under the top that what an edge belongs to must be high: a rail between two stilts is not, a stilt is.
-    /// </summary>
-    const float BodyShare = 0.25f;
-
-    /// <summary>
     /// <paramref name="edges"/>, each with the height of what it belongs to, without those of something low (<see cref="BodyShare"/>), those over
     /// the foot and those a lower one runs under (<see cref="RimCells"/>).
     /// </summary>
@@ -188,7 +188,7 @@ public static class MeshRim
     {
         if (edges.Count == 0) return [];
 
-        float lowest = edges.Min(e => pieces[e.Edge.Piece].Positions[e.Edge.A].Y);
+        float lowest = edges.Min(e => MathF.Min(pieces[e.Edge.Piece].Positions[e.Edge.A].Y, pieces[e.Edge.Piece].Positions[e.Edge.B].Y));
         float foot = FootOf(lowest, top), least = (top - lowest) * BodyShare;
         var cells = new RimCells();
         foreach (var (edge, _) in edges) cells.Add(CornerA(edge), CornerB(edge));

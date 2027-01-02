@@ -130,7 +130,7 @@ sealed class LoadingBuildings
     /// Whether the instance is a shell: one of a building's own parts, with no draw distance of its own.
     /// </summary>
     static bool IsShell(ObjectStreamer.Instance inst) =>
-        !inst.Stand && inst.Placed is { Kind: PlacedKind.BuildingPart, ParentPlacementId: null } && inst.Limit == float.MaxValue;
+        !inst.Stand && inst.Placed is { Kind: PlacedKind.BuildingPart, ParentPlacementId: null, Skirt: null } && inst.Limit == float.MaxValue;
 
     /// <summary>
     /// The new shells of the buildings that are not loading join those that stand.

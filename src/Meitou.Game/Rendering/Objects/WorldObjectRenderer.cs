@@ -1478,7 +1478,8 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
             : float.MaxValue;
         _streamer.SetLimit(inst);
         var placed = inst.Placed;
-        if (appears && !inst.Stand && placed.Kind == PlacedKind.BuildingPart && placed.ParentPlacementId is null && inst.Limit == float.MaxValue)
+        if (appears && !inst.Stand && placed is { Kind: PlacedKind.BuildingPart, ParentPlacementId: null, Skirt: null }
+            && inst.Limit == float.MaxValue)
             _loadingBuildings.NoteShell(placed.PlacementId, now);
         if (inst.Stand)
         {

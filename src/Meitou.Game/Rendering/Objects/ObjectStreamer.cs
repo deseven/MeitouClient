@@ -233,6 +233,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     /// </summary>
     void Drop(ZoneCoordinate coordinate)
     {
+        _skirtJobs.Remove(coordinate);
         if (!_zones.Remove(coordinate, out var gone)) return;
 
         if (gone.Interiors.Length > 0) InteriorVersion++;
@@ -434,6 +435,11 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     /// </summary>
     readonly List<(ZoneCoordinate Zone, string Id, bool Replace, Task<ZoneObjects> Job)> _runtimeJobs = [];
 
+    /// <summary>
+    /// The zones whose ground skirts are being made again, each with its new ones.
+    /// </summary>
+    readonly Dictionary<ZoneCoordinate, Task<List<PlacedMesh>>> _skirtJobs = [];
+
     // ---- runtime buildings (WorldObjects.AddRuntime / RemoveRuntime; docs/simulation.md "Buildings", host seam) ----
 
     /// <summary>
@@ -507,11 +513,6 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     }
 
     /// <summary>
-    /// The zones whose ground skirts are being made again, each with its new ones.
-    /// </summary>
-    readonly Dictionary<ZoneCoordinate, Task<List<PlacedMesh>>> _skirtJobs = [];
-
-    /// <summary>
     /// Makes the ground skirts (<see cref="GroundSkirts"/>) of <paramref name="zones"/> again, on a worker: the rest of each zone, and the old skirts
     /// until the new ones are there, stays as it is. With the switch off the old ones go and none come.
     /// </summary>
@@ -559,6 +560,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     {
         Drop(zone);
         _jobs.Remove(zone);
+        _skirtJobs.Remove(zone);
         _runtimeJobs.RemoveAll(j => j.Zone == zone);
         EnsurePopulated(zone);
     }
@@ -1299,6 +1301,17 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     public void Dispose()
     {
         foreach (var job in _jobs.Values)
+        {
+            try
+            {
+                job.Wait(5000);
+            }
+            catch (AggregateException)
+            {
+            }
+        }
+
+        foreach (var job in _skirtJobs.Values)
         {
             try
             {

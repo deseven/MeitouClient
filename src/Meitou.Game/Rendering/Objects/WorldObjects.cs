@@ -53,6 +53,11 @@ sealed class ZoneObjects
 sealed class WorldObjects : IDisposable
 {
     /// <summary>
+    /// How far from a building another one that carries it is looked for, between their origins.
+    /// </summary>
+    const float CarrierReach = 800;
+
+    /// <summary>
     /// The game data the placements' records come from.
     /// </summary>
     public required GameDatabase Database { get; init; }
@@ -740,11 +745,6 @@ sealed class WorldObjects : IDisposable
             Interlocked.Increment(ref _stand);
         }
     }
-
-    /// <summary>
-    /// How far from a building another one that carries it is looked for, between their origins.
-    /// </summary>
-    const float CarrierReach = 800;
 
     /// <summary>
     /// The boxes of the buildings placed round <paramref name="b"/> at <paramref name="position"/>, without its own and without plants' and furniture's.
