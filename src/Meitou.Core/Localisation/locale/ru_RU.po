@@ -18748,3 +18748,9 @@ msgstr "Уровни 0–3: {1,num}/{2,num}/{3,num}/{4,num} катов в ден
 
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "Стоимость основания (1-й/2-й/3-й/с 4-го): {1,num}/{2,num}/{3,num}/{4,num} катов."
+
+msgid "IME only in text fields"
+msgstr "IME только в текстовых полях"
+
+msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
+msgstr "Не даёт методу ввода Windows перехватывать клавиши движения и горячие клавиши во время игры."

@@ -18740,3 +18740,9 @@ msgstr "Niveles 0–3: {1,num}/{2,num}/{3,num}/{4,num} cats al día + {5,num} po
 
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "Coste de fundación (1.º/2.º/3.º/4.º y siguientes): {1,num}/{2,num}/{3,num}/{4,num} cats."
+
+msgid "IME only in text fields"
+msgstr "IME solo en campos de texto"
+
+msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
+msgstr "Evita que el método de entrada de Windows intercepte las teclas de movimiento y los atajos de teclado durante la partida."

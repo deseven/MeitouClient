@@ -18732,3 +18732,9 @@ msgstr "0~3단계: 하루 {1,num}/{2,num}/{3,num}/{4,num}캣에 기존 전초기
 
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "건설 비용(첫 번째/두 번째/세 번째/네 번째부터): {1,num}/{2,num}/{3,num}/{4,num}캣."
+
+msgid "IME only in text fields"
+msgstr "텍스트 입력란에서만 IME 사용"
+
+msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
+msgstr "게임 중 Windows 입력기가 이동 키와 단축키 입력을 가로채지 않도록 합니다."

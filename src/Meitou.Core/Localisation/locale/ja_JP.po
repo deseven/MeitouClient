@@ -18732,3 +18732,9 @@ msgstr "レベル0～3：1日{1,num}/{2,num}/{3,num}/{4,num}キャット＋先�
 
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "設立費（1か所目/2か所目/3か所目/4か所目以降）：{1,num}/{2,num}/{3,num}/{4,num}キャット。"
+
+msgid "IME only in text fields"
+msgstr "入力欄でのみ IME を有効にする"
+
+msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
+msgstr "ゲーム中に移動キーやショートカットキーを押したときに、Windows の IME が反応しないようにします。"

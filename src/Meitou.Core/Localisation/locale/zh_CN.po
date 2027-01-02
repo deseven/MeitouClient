@@ -19314,3 +19314,9 @@ msgstr "0–3 级每天分别收取 {1,num}/{2,num}/{3,num}/{4,num} 开币，每
 
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "建站费（第 1/2/3/4 座及以后）：{1,num}/{2,num}/{3,num}/{4,num} 开币。"
+
+msgid "IME only in text fields"
+msgstr "仅在文本框中启用输入法"
+
+msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
+msgstr "防止 Windows 输入法在游戏中拦截移动键和快捷键。"
