@@ -306,6 +306,43 @@ public class TownOverrideSaveTests
         Assert.Equal(2, b.Fixtures.Ruins.Count(r => r.Destroyed));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_captive_split_off_his_squad_outlasts_his_replaced_town(bool splitOff)
+    {
+        // Folk chief leads the folk and sits in someone's cage as the original saves him: no basetown, his old squad's hand in "separated" (#4978).
+        var chief = SyntheticTown.Rec("7-t", FcsRecordType.Character, "Folk chief");
+        chief.Bools["unique"] = true;
+        var captives = SyntheticTown.Rec("13-t", FcsRecordType.SquadTemplate, "Chief's squad");
+        captives.References["leader"] = [SyntheticTown.Ref("7-t", 1)];
+        var db = PopulationTests.OverrideDb(extra: [chief, captives]);
+        var data = PopulationTests.WithStates(PopulationData.Create(db, Placements), new PopulationTests.FixedStates());
+        using var world = World(data);
+        Assert.True(world.Systems.OfType<PopulationSystem>().Single().ApplyTownVersion(world, 0, "51-t"));
+        world.Uniques.Load("7-t", UniqueState.Imprisoned, true, Hand.Null);
+
+        var record = new FcsRecord { Type = (int)FcsRecordType.Platoon, Id = 500, Name = "captive_0", StringId = "captive-0" };
+        record.Strings["faction stringID"] = "20-t";
+        (splitOff ? new Hand(34, 1, 2, 0, 0) : Hand.Null).Write(record, "separated");
+        var at = new Vector2(SyntheticTown.Centre.X, SyntheticTown.Centre.Z);
+        var source = new SavePlatoon(record, null);
+        var saved = new SavedPlatoon { Source = source, Pinned = false, Anchor = at };
+        var body = new FcsInstance { Id = "0", Target = "7-t", Position = SyntheticTown.Centre };
+        saved.Members.Add(new SavedMember { Source = new SaveCharacter(source, body) });
+        var platoon = new Platoon
+        {
+            Id = world.Platoons.NextId(), Origin = 0, TemplateId = "13-t", Faction = data.FactionIndex("20-t"), Key = 0, Size = 1,
+            Position = at, State = PlatoonState.Unloaded, Persistent = true, Saved = saved,
+        };
+        world.Platoons.Add(platoon);
+        Focus(world, SyntheticTown.Centre, 170);   // past the unloaded platoons' 5 s activation dwell
+
+        // Only the squad that was not split off is refused, and frees its leader to be made again.
+        Assert.Equal(!splitOff, platoon.ReplacedHome);
+        Assert.Equal(splitOff ? UniqueState.Imprisoned : UniqueState.Alive, world.Uniques.StateOf("7-t"));
+    }
+
     /// <summary>
     /// The one container of the house.
     /// </summary>

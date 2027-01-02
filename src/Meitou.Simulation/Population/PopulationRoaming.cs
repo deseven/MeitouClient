@@ -1497,12 +1497,13 @@ public sealed partial class PopulationSystem
 
     /// <summary>
     /// Whether spawn mode 3 refuses a platoon (<see cref="RefuseReplacedHome"/>): a saved one whose <c>basetown</c> no longer fits its home town's
-    /// replacement (<see cref="HomeFits(Platoon)"/>), or one stored this session from an older version of its town (<see cref="Outdated"/>). A
-    /// mod's guest (<see cref="Platoon.Guest"/>) never.
+    /// replacement (<see cref="HomeFits(Platoon)"/>), or one stored this session from an older version of its town (<see cref="Outdated"/>). Never
+    /// a mod's guest (<see cref="Platoon.Guest"/>), nor a captive's squad split off its own (<see cref="SplitOff(Platoon)"/>): the original makes
+    /// the home test only with a null <c>separated</c> hand (<c>FUN_1404ffad0</c>, <b>Verified</b>), so a jailed leader outlasts his town (#4978).
     /// </summary>
     bool HomeRefused(Platoon p)
     {
-        if (p.Guest || (uint)p.Origin >= (uint)_data.Sites.Count) return false;
+        if (p.Guest || SplitOff(p) || (uint)p.Origin >= (uint)_data.Sites.Count) return false;
         if (p.Saved is not null && !p.Superseded) return !HomeFits(p);
 
         return Outdated(p, _data.Sites[p.Origin]);
