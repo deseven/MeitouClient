@@ -73,6 +73,21 @@ sealed class PointerView(PlayerInterface player)
     bool _pointerRegardsFriendly;
 
     /// <summary>
+    /// Whether the cached pick is unobstructed ground.
+    /// </summary>
+    bool _groundPointer;
+
+    /// <summary>
+    /// Whether the cached pick hit valid attack-move ground while Attack Move was held.
+    /// </summary>
+    bool _attackGround;
+
+    /// <summary>
+    /// Whether Attack Move was held when <see cref="_pointer"/> was last picked.
+    /// </summary>
+    bool _pointerAttackMove;
+
+    /// <summary>
     /// The real seconds a pointer pick holds while only the world moves (3 ticks at 1x): game ticks would run out every frame at 5x.
     /// </summary>
     const double RepickSeconds = 0.1;
@@ -123,7 +138,18 @@ sealed class PointerView(PlayerInterface player)
     /// order's pointer (<see cref="PlayerInterface.QuickOrder"/>: talk, attk, med, lift, search), with Ctrl lift and with Alt search over a downed
     /// character; over the interface, while dragging or with no selection, the arrow.
     /// </summary>
-    public string PointerName => Point().Name;
+    public string PointerName
+    {
+        get
+        {
+            var point = Point();
+            if (point.Tick < 0 || point.Name != "arrow" || point.Target is not null || !_attackGround
+                || player.FaithfulScreens.Preferences?.AttackCursor != true || !player.AttackMoveHeld || player.OrderTakers().Count == 0)
+                return point.Name;
+
+            return "attk";
+        }
+    }
 
     /// <summary>
     /// The character under the cursor (within <see cref="OutlineReach"/> of the eye) for the hover outline and its colour: the one a right click
@@ -226,6 +252,9 @@ sealed class PointerView(PlayerInterface player)
         (BuildingSelection.SelectedBuilding Building, float T)? Building) Repick(WorldSnapshot snapshot)
     {
         _pointedItem = null;
+        _groundPointer = false;
+        _attackGround = false;
+        _pointerAttackMove = player.AttackMoveHeld;
         (string Name, CharacterId? Target) chosen = ChoosePointer();
         // The nearer of an item and a character ends the original's walk (FUN_140800250): a character behind the item gets no hover.
         if (chosen.Target is null && player.Picking.PickWhereAt(player.Mouse, _ => true) is { } body
@@ -245,6 +274,12 @@ sealed class PointerView(PlayerInterface player)
         _pointerStamp = Stopwatch.GetTimestamp();
         // An item takes the hover from the building it lies on or in, as it takes the click (FUN_140800250).
         var hovered = chosen.Target is null && _pointedItem is null ? player.BuildingSelection.PickBuildingAt(player.Mouse) : null;
+        if (_groundPointer && chosen.Name == "arrow" && chosen.Target is null && _pointerAttackMove
+            && player.FaithfulScreens.Preferences?.AttackCursor == true && player.Ray(player.Mouse) is { } ray)
+        {
+            _attackGround = player.Picking.MoveHit(ray.Origin, ray.Direction) is not null;
+        }
+
         return (snapshot.Tick, player.Mouse, player.CtrlHeld, player.AltHeld, chosen.Name, chosen.Target, hovered);
     }
 
@@ -256,7 +291,8 @@ sealed class PointerView(PlayerInterface player)
     {
         long tick = snapshot.Tick;
         if (_pointer.Tick < 0 || tick < _pointer.Tick) return false;
-        if (_pointer.Mouse != player.Mouse || _pointer.Ctrl != player.CtrlHeld || _pointer.Alt != player.AltHeld) return false;
+        if (_pointer.Mouse != player.Mouse || _pointer.Ctrl != player.CtrlHeld || _pointer.Alt != player.AltHeld
+            || _pointerAttackMove != player.AttackMoveHeld) return false;
 
         if (_pointer.Target is { } id && !ReferenceEquals(snapshot, _pointerSnapshot))
         {
@@ -282,6 +318,7 @@ sealed class PointerView(PlayerInterface player)
         // nothing selected: the pointer only, as the original sets it before it looks for orders to give
         if (player.QuickOrder(player.Mouse) is { } over0) return (over0.Pointer, over0.Target);
         var kind = player.Picking.PickAt(player.Mouse).Kind;
+        if (kind == WorldPicking.Picked.None) _groundPointer = true;
         if (kind == WorldPicking.Picked.GroundItem) _pointedItem = player.GroundItemPicks.PickGroundItem(player.Mouse);
         if (kind == WorldPicking.Picked.Site && player.Build.SitePointer(player.Mouse) is { } siteMode) return (siteMode, null);
 
@@ -299,6 +336,9 @@ sealed class PointerView(PlayerInterface player)
         // The nearest target, as the right click takes it (PickAt).
         switch (player.Picking.PickAt(player.Mouse).Kind)
         {
+            case WorldPicking.Picked.None:
+                _groundPointer = true;
+                break;
             case WorldPicking.Picked.Character when player.QuickOrder(player.Mouse) is { } order:
                 return (order.Pointer, order.Target);
             case WorldPicking.Picked.Character when OwnOccupiedCage() is { } held:

@@ -18826,3 +18826,84 @@ msgstr "Неначатые чертежи не захватывают землю
 
 msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
 msgstr "Чертежи зданий и стен основывают аванпост только после постройки, не позволяя неначатым хижинам захватывать землю. В оригинале размещение чертежа сразу захватывает территорию."
+
+msgstr "Максимальный таймер потери сознания в минутах на скорости 1x (0: без ограничения). Восстановительная кома и потеря крови по-прежнему действуют."
+
+msgid "Remember window positions"
+msgstr "Запоминать положение окон"
+
+msgid "Restore inventory and trade windows where you moved them."
+msgstr "Открывать окна инвентаря и торговли там, куда вы их переместили."
+
+msgid "Remember across sessions"
+msgstr "Сохранять между сеансами"
+
+msgid "Keep window positions after restarting the game."
+msgstr "Сохранять положение окон при перезапуске игры."
+
+msgid "Reset window positions"
+msgstr "Сбросить положение окон"
+
+msgid "Clear all remembered window positions."
+msgstr "Забыть все сохранённые положения окон."
+
+msgid "Attack move red cursor"
+msgstr "Красный курсор атаки"
+
+msgid "Show the attack cursor while aiming an attack move."
+msgstr "Показывать курсор атаки при выборе цели для движения с атакой."
+
+msgid "Show all owned interiors in build mode"
+msgstr "Все свои интерьеры при строительстве"
+
+msgid "Open your buildings on the ground floor while building."
+msgstr "Показывать первый этаж своих зданий в режиме строительства."
+
+msgid "Show interiors under cursor"
+msgstr "Интерьеры при наведении"
+
+msgid "Reveal the ground floor under the cursor."
+msgstr "Показывать первый этаж здания под курсором."
+
+msgid "Inventory slot darkness"
+msgstr "Затемнение ячеек"
+
+msgid "Adjust the darkness of inventory and container slots."
+msgstr "Настроить затемнение ячеек инвентаря и контейнеров."
+
+msgid "Body Morph Cap"
+msgstr "Ограничение телосложения"
+
+msgid "Limit physique changes without affecting actual stats."
+msgstr "Ограничить изменения телосложения, не меняя характеристик."
+
+msgid "Apply to player characters"
+msgstr "Применять к персонажам игрока"
+
+msgid "Include player characters as well as NPCs."
+msgstr "Применять ограничение и к персонажам игрока, и к НИП."
+
+msgid "Body morph limit"
+msgstr "Предел изменения телосложения"
+
+msgid "Maximum level for strength, smithing and muscle definition."
+msgstr "Максимальный уровень силы, кузнечного дела и рельефа мышц."
+
+msgid "Show building interiors"
+msgstr "Показывать интерьеры зданий"
+
+msgid "Enable the selected ground-floor views without changing occupied buildings."
+msgstr "Включить выбранные виды первого этажа, не меняя вид занятых зданий."
+
+msgid "Show interiors at camera focus"
+msgstr "Интерьеры в фокусе камеры"
+
+msgid "Reveal the ground floor at the point the camera rotates around."
+msgstr "Показывать первый этаж в точке вращения камеры."
+
+msgid "Build mode only"
+msgstr "Только при строительстве"
+
+msgid "Use the selected interior views only while building."
+msgstr "Использовать выбранные виды только в режиме строительства."
+

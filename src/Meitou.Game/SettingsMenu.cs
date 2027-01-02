@@ -2490,6 +2490,14 @@ sealed class SettingsMenu(PlayerInterface player, SettingsPanel values, InputBin
         Player.InventoryWindows.AutoOpenBags = Config.AutoOpenBags = true;
         Player.PickedContainers.Enabled = Config.OpenPickedContainers = false;
         Player.InventoryWindows.SplitStacks = Config.SplitStacks = true;
+        Config.SlotDarkness = null;
+        Player.FaithfulScreens.Remember(Config, enabled: false, persist: false);
+        Config.AttackCursor = true;
+        Config.ShowBuildingInteriors = null;
+        Config.CameraInteriors = Config.InteriorsBuildOnly = Config.BuildInteriors = Config.HoverInteriors = false;
+        Config.BodyMorphCap = false;
+        Config.CapPlayerBody = true;
+        Config.BodyMorphLimit = 100;
         Config.FixDoorBreak = Config.FixAmbienceSuffix = Config.FixWindStop = true;
         Player.Frontend.FixLoadButton = Config.FixLoadButton = true;
         Config.FixHeadTurnBack = true;

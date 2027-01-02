@@ -67,6 +67,25 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
     (string Screen, Vector2 At, Vector2 Offset)? _drag;
 
     /// <summary>
+    /// A click without movement must not replace automatic placement.
+    /// </summary>
+    bool _moved;
+
+    /// <summary>
+    /// Remembered manual window positions and persistence state.
+    /// </summary>
+    readonly ScreenWindowPositions _windowPositions = new();
+
+    /// <summary>
+    /// Local preferences shared by the two HUDs.
+    /// </summary>
+    internal UserConfig? Preferences
+    {
+        get => _windowPositions.Preferences;
+        set => _windowPositions.Preferences = value;
+    }
+
+    /// <summary>
     /// A press in the focused edit box is selecting by drag.
     /// </summary>
     bool _selecting;
@@ -322,7 +341,8 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
         }
 
         if (_keyButton?.Screen == id) _keyButton = null;
-        if (_drag?.Screen == id) _drag = null;
+        if (_drag?.Screen == id) (_drag, _moved) = (null, false);
+        _screens[id].RestorePosition = true;
         ForgetWidgets(id);
         _frame = _frame.Where(f => f.Id != id).ToArray();
     }
@@ -367,6 +387,7 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
     {
         _screens[id].Offset = offset;
         _screens[id].Dragged = false;
+        _screens[id].RestorePosition = true;
     }
 
     /// <summary>
@@ -430,7 +451,7 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
             foreach (var t in s.Scroll) b.ScrollOffsets[t.Key] = t.Value;
             PushWidgetState(id, s, b);
             ApplyCaret(id, s, b);
-            PlaceRoots(s, b, width, height);
+            PlaceRoots(id, s, b, width, height);
             var controls = MyGuiPresentation.Arrange(s.Layout, width, height, b, resources.Layers).ToList();
             KeepCaretScroll(id, s, controls);
             PinChecked(s, controls);
@@ -768,10 +789,59 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
     }
 
     /// <summary>
+    /// Switches window-position memory without losing positions for the current session.
+    /// </summary>
+    internal void Remember(UserConfig config, bool enabled, bool persist)
+    {
+        _windowPositions.Remember(config, enabled, persist);
+        foreach (var screen in _screens.Values) screen.RestorePosition = true;
+    }
+
+    /// <summary>
+    /// Forgets placements, including those for closed screens, without unpinning anything.
+    /// </summary>
+    internal void ResetPositions()
+    {
+        _windowPositions.Clear();
+        foreach (string id in _screens.Keys)
+            if (InventoryWindows.ItemScreens.Contains(InventoryWindows.ScreenKind(id)))
+                SetOffset(id, Vector2.Zero);
+    }
+
+    /// <summary>
+    /// Remembers a manual drag position for <paramref name="id"/>.
+    /// </summary>
+    void SavePosition(string id)
+    {
+        var s = _screens[id];
+        _windowPositions.Save(id, Origin(s, s.Viewport, s.PlacedSize), s.Offset, s.Viewport, s.PlacedSize);
+    }
+
+    /// <summary>
+    /// Restores a remembered position relative to the current geometry after a window or viewport changes size.
+    /// </summary>
+    void RestorePosition(string id, Screen screen, Vector2 origin, Vector2 travel)
+    {
+        if (_windowPositions.Restore(id, origin, travel, _open.Any(InventoryWindows.IsPinnedInventory)) is not { } offset) return;
+
+        screen.Offset = offset;
+        screen.Dragged = true;
+    }
+
+    /// <summary>
     /// The pointer is released without a position: the drag, the selecting and the captured widget end, and a pressed button does not act.
     /// </summary>
     public void PointerUp()
     {
+        if (_drag is { } drag && _moved)
+        {
+            SavePosition(drag.Screen);
+            foreach (var (id, leader) in _leaders)
+                if (leader == drag.Screen && _open.Contains(id)) SavePosition(id);
+            if (Preferences is { RememberWindows: true, PersistWindows: true } config
+                && InventoryWindows.ItemScreens.Contains(drag.Screen)) config.Save();
+        }
+        _moved = false;
         _drag = null;
         _selecting = false;
         _selectingBounds = null;
