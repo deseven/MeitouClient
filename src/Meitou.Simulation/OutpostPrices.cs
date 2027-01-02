@@ -12,7 +12,7 @@ public sealed record OutpostPrices(int Tier0, int Tier1, int Tier2, int Tier3)
     /// <summary>
     /// Defaults for a Clans server without an explicit schedule.
     /// </summary>
-    internal static readonly OutpostPrices Clans = new(1000, 2000, 4000, 8000);
+    internal static readonly OutpostPrices Clans = new(1000, 2000, 3000, 5000);
 
     /// <summary>
     /// Each additional active outpost costs this much more than the previous one, before tier prices.

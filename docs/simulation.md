@@ -4089,7 +4089,7 @@ Dedicated servers charge `townPropertyUpkeep` (default 2%, 0 disables) on the re
 once per game day. This includes registered purchases, takeovers and admin-placed town houses. A leased house bills its landlord.
 
 **Observed** in `OutpostPrices` and `PropertyUpkeep`. Each active player-built outpost pays its tier price per day. Clans defaults to
-1000, 2000, 4000 and 8000 cats for tiers 0 through 3. Add 1000 cats for each preceding active outpost of that clan in town number order.
+1000, 2000, 3000 and 5000 cats for tiers 0 through 3. Add 1000 cats for each preceding active outpost of that clan in town number order.
 Three tier-0 outposts cost 1000 + 2000 + 3000 = 6000 per day. Hibernated outposts and placed towns do not count.
 Other modes default to zero. An explicit `outpostUpkeep` replaces the tier prices. Zero disables all outpost charges.
 
