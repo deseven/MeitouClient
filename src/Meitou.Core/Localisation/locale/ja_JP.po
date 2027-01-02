@@ -13570,8 +13570,11 @@ msgstr "拠点維持費"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "拠点・維持費・期限切れ"
+msgid "Outposts & Upkeep"
+msgstr "拠点と維持費"
+
+msgid "Expiry & Ruins"
+msgstr "期限切れと廃墟"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "稼働中のプレイヤー拠点はオンライン中の毎日0時にティア別の維持費が差し引かれます（負債なし。区画 -> 料金台帳で確認可能）。建物や拠点外の単独キャンプ用品・単独家具・未着工の建築予定は未使用のままゲーム内72時間で消滅します（収納箱は中身ごと消滅）。解散したクランの廃墟は未確保のまま現実時間72時間で消滅し、空の拠点は撤去されます。サーバー設定により非アクティブな単独派閥の建物が自動解体され、受取用保管庫に資材が返還される場合もあります。"
@@ -16977,8 +16980,14 @@ msgstr "スタック解除と派閥リスタート"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "チャットに /unstuck と入力すると、選択中のキャラクターを地形のスタックや他プレイヤーの拠点から最寄りの安全な場所へ移動させます。全滅したときややり直したいときは、ポーズメニューの「リスタート」から新しい派閥を立ち上げられます。"
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "活動中のプレイヤー拠点はオンライン時、毎日深夜にティア別の維持費を支払います（負債なし。土地 -> 収支台帳で確認）。単独のキャンプ設備、建物や拠点外の家具、空の建設予定は無人になってからゲーム内72時間で中身ごと消滅します。消滅した派閥の廃墟は未確保のまま現実時間72時間で消え、空の拠点は撤去されます。サーバー設定により非アクティブなソロ派閥の建物は確保可能な保管物へ自動解体されます。"
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "標準設定ではゲーム内で毎日午前0時に維持費が徴収されます。クラン全員がオフラインなら、その日の請求はなく、後から徴収されることもありません。"
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "ティア0の拠点4か所とティア3の拠点1か所で、衛兵の賃金を除き1日{1,num}キャットです。土地 → 収支台帳で確認できます。"
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "単独のキャンプ設備、建物や拠点外の家具、空の建設予定は無人になってからゲーム内72時間で中身ごと消滅します。消滅した派閥の廃墟は未確保のまま現実時間72時間で消え、空の拠点は撤去されます。サーバー設定により非アクティブなソロ派閥の建物は確保可能な保管物へ自動解体されます。"
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "クランモードへようこそ。共有ワールドで各プレイヤーが自分の派閥を率い、共有派閥、恒久同盟、一時的な連合、プレイヤーショップ、グローバル市場、物件賃貸を利用できます。"

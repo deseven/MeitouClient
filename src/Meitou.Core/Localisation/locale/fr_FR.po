@@ -13578,8 +13578,11 @@ msgstr "Entretien d'avant-poste"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "Avant-postes, entretien et expiration"
+msgid "Outposts & Upkeep"
+msgstr "Avant-postes et entretien"
+
+msgid "Expiry & Ruins"
+msgstr "Expiration et ruines"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "Les avant-postes actifs paient un entretien quotidien selon leur niveau à minuit lorsque vous êtes en ligne (sans dette ; voir Parcelles -> Registre des frais). Les objets de campement, les meubles isolés hors bâtiment ou avant-poste et les plans vides expirent après 72 heures de jeu sans occupation, conteneurs et contenu inclus. Les ruines de clans dissous expirent après 72 heures réelles si non réclamées, les avant-postes vides sont supprimés et les serveurs peuvent démonter les bâtiments de factions solo inactives dans une réserve récupérable."
@@ -16979,8 +16982,14 @@ msgstr "Déblocage et redémarrage de faction"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "Tapez /unstuck dans le chat pour dégager les personnages sélectionnés du terrain ou de l'avant-poste d'un autre joueur vers le point sûr le plus proche. En cas d'anéantissement ou pour repartir à zéro, utilisez Redémarrer dans le menu pause pour fonder une nouvelle faction."
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "Les avant-postes actifs des joueurs paient un entretien quotidien selon leur niveau à minuit tant qu'un joueur est en ligne (sans dette ; voir Terrains -> Livre de comptes). Les objets de campement isolés, meubles hors bâtiments ou avant-postes et chantiers vides expirent après 72 heures de jeu sans utilisation, conteneurs et contenu inclus. Les ruines de factions dissoutes expirent après 72 heures réelles si elles ne sont pas revendiquées, les avant-postes vides sont supprimés et les serveurs peuvent démonter automatiquement les bâtiments de factions solo inactives en une réserve à réclamer."
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "Par défaut, l'entretien est prélevé à minuit chaque jour en jeu. Si tout le clan est hors ligne, vous ne payez rien et aucune dette ne s'accumule."
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "Quatre avant-postes de palier 0 et un de palier 3 coûtent {1,num} cats par jour hors solde des gardes. Voir Terrains → Livre de comptes."
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "Les objets de campement isolés, meubles hors bâtiments ou avant-postes et chantiers vides expirent après 72 heures de jeu sans utilisation, conteneurs et contenu inclus. Les ruines de factions dissoutes expirent après 72 heures réelles si elles ne sont pas revendiquées, les avant-postes vides sont supprimés et les serveurs peuvent démonter automatiquement les bâtiments de factions solo inactives en une réserve à réclamer."
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "Bienvenue en mode Clans. Chaque joueur dirige sa propre faction dans un monde partagé, avec factions partagées, alliés permanents, coalitions temporaires, boutiques de joueurs, marché mondial et location de biens."

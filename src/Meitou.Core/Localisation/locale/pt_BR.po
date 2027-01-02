@@ -13994,8 +13994,11 @@ msgstr "Manutenção de postos"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "Postos, manutenção e expiração"
+msgid "Outposts & Upkeep"
+msgstr "Postos avançados e manutenção"
+
+msgid "Expiry & Ruins"
+msgstr "Expiração e ruínas"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "Postos ativos pagam manutenção diária por nível à meia-noite enquanto estiver online (sem dívidas; veja Terrenos -> Livro de taxas). Itens de acampamento, móveis soltos fora de edifícios ou postos e projetos vazios expiram após 72 horas de jogo desocupados, incluindo baús e seu conteúdo. Ruínas de clãs dissolvidos expiram após 72 horas reais sem reivindicação, postos vazios são removidos e servidores podem desmontar edifícios de facções solo inativas para um estoque resgatável."
@@ -17386,8 +17389,14 @@ msgstr "Destravar e reinício de facção"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "Digite /unstuck no chat para mover os personagens selecionados presos no terreno ou no posto avançado de outro jogador para o ponto seguro mais próximo. Se for dizimado ou quiser recomeçar, use Reiniciar no menu de pausa para fundar uma nova facção."
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "Postos avançados ativos de jogadores pagam manutenção diária por nível à meia-noite enquanto online (sem dívida; veja Terrenos -> Livro-caixa). Itens de acampamento isolados, móveis fora de construções ou postos e projetos vazios expiram após 72 horas de jogo sem uso, incluindo recipientes e seu conteúdo. Ruínas de facções dissolvidas expiram após 72 horas reais se não forem reivindicadas, postos vazios são removidos e servidores podem desmontar automaticamente construções de facções solo inativas em um depósito reivindicável."
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "Por padrão, a manutenção é cobrada à meia-noite de cada dia do jogo. Se todo o clã estiver offline, não há cobrança nem dívida para depois."
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "Quatro postos de nível 0 e um de nível 3 custam {1,num} cats por dia, sem contar o salário dos guardas. Veja Terrenos → Livro-caixa."
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "Itens de acampamento isolados, móveis fora de construções ou postos e projetos vazios expiram após 72 horas de jogo sem uso, incluindo recipientes e seu conteúdo. Ruínas de facções dissolvidas expiram após 72 horas reais se não forem reivindicadas, postos vazios são removidos e servidores podem desmontar automaticamente construções de facções solo inativas em um depósito reivindicável."
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "Bem-vindo ao modo Clãs. Cada jogador lidera sua própria facção em um mundo compartilhado, com facções compartilhadas, aliados permanentes, coalizões temporárias, lojas de jogadores, mercado global e aluguel de propriedades."

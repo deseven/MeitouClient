@@ -13586,8 +13586,11 @@ msgstr "Содержание форпостов"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "Форпосты, содержание и срок жизни"
+msgid "Outposts & Upkeep"
+msgstr "Аванпосты и содержание"
+
+msgid "Expiry & Ruins"
+msgstr "Сроки и руины"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "Активные форпосты игроков в полночь платят ежедневное содержание по уровню, пока кто-то из фракции в сети (без долга; смотрите «Участки -> Книга сборов»). Отдельные походные объекты, мебель вне зданий и форпостов и пустые планы построек исчезают через 72 игровых часа простоя, включая контейнеры с содержимым. Руины распущенных кланов исчезают через 72 реальных часа без захвата, пустые форпосты удаляются, а сервер может автоматически разбирать постройки неактивных одиночных фракций в забираемый тайник."
@@ -16993,8 +16996,14 @@ msgstr "Выход из застревания и перезапуск фрак�
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "Введите /unstuck в чате, чтобы переместить выбранных персонажей из рельефа или чужого аванпоста в ближайшую безопасную точку. Если вас уничтожили или вы хотите начать заново, выберите «Перезапуск» в меню паузы, чтобы основать новую фракцию."
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "Активные аванпосты игроков платят ежедневное содержание по уровню в полночь, пока кто-то в сети (без долгов; см. «Участки» -> «Журнал платежей»). Отдельные лагерные объекты, мебель вне зданий и аванпостов и пустые стройплощадки исчезают через 72 игровых часа простоя вместе с контейнерами и содержимым. Руины распущенных фракций исчезают через 72 реальных часа, если их не забрать, пустые аванпосты удаляются, а сервер может автоматически разбирать постройки неактивных одиночных фракций в доступный тайник."
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "По умолчанию плата за содержание списывается в полночь каждого игрового дня. Если весь клан вне сети, плата за этот день не взимается и долг не копится."
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "Четыре аванпоста уровня 0 и один уровня 3 стоят {1,num} катов в день без учёта жалованья охраны. См. «Участки» → «Журнал платежей»."
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "Отдельные лагерные объекты, мебель вне зданий и аванпостов и пустые стройплощадки исчезают через 72 игровых часа простоя вместе с контейнерами и содержимым. Руины распущенных фракций исчезают через 72 реальных часа, если их не забрать, пустые аванпосты удаляются, а сервер может автоматически разбирать постройки неактивных одиночных фракций в доступный тайник."
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "Добро пожаловать в режим «Кланы». Каждый игрок ведёт свою фракцию в общем мире с общими фракциями, постоянными союзниками, временными коалициями, магазинами игроков, общим рынком и арендой недвижимости."

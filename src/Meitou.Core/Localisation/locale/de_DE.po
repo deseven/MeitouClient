@@ -13578,8 +13578,11 @@ msgstr "Außenposten-Unterhalt"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "Außenposten, Unterhalt & Ablauf"
+msgid "Outposts & Upkeep"
+msgstr "Außenposten & Unterhalt"
+
+msgid "Expiry & Ruins"
+msgstr "Verfall & Ruinen"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "Aktive Spieler-Außenposten zahlen um Mitternacht täglichen Unterhalt je Stufe, solange jemand online ist (keine Schulden; siehe Grundstücke -> Gebührenbuch). Freistehende Lagerobjekte, Möbel außerhalb von Gebäuden oder Außenposten sowie leere Baupläne verfallen nach 72 Spielstunden ohne Nutzung, einschließlich Behältern samt Inhalt. Ruinen aufgelöster Clans verfallen unbeansprucht nach 72 Echtzeitstunden, leere Außenposten werden entfernt, und Server können Gebäude inaktiver Solo-Fraktionen in ein abholbares Lager zerlegen."
@@ -16979,8 +16982,14 @@ msgstr "Befreiung & Fraktions-Neustart"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "Gib /unstuck im Chat ein, um ausgewählte Charaktere aus feststeckendem Gelände oder dem Außenposten eines anderen Spielers an den nächsten sicheren Ort zu bewegen. Wenn du ausgelöscht wurdest oder neu beginnen möchtest, nutze „Neustart“ im Pausenmenü, um eine neue Fraktion zu gründen."
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "Aktive Spieler-Außenposten zahlen um Mitternacht täglich Unterhalt nach Stufe, solange jemand online ist (keine Schulden; siehe Grundstücke -> Gebührenbuch). Freistehende Lagerobjekte, freistehende Möbel außerhalb von Gebäuden oder Außenposten sowie leere Baupläne verfallen nach 72 Spielstunden ohne Nutzung, einschließlich Behältern und deren Inhalt. Ruinen aufgelöster Fraktionen verfallen nach 72 Echtzeitstunden, wenn sie nicht beansprucht werden, leere Außenposten werden entfernt, und Server können Gebäude inaktiver Solo-Fraktionen automatisch in ein beanspruchbares Lager zerlegen."
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "Standardmäßig wird der Unterhalt jeden Spieltag um Mitternacht fällig. Ist euer ganzer Clan offline, zahlt ihr nichts und müsst auch nichts nachzahlen."
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "Vier Außenposten der Stufe 0 und einer der Stufe 3 kosten ohne Wachlöhne {1,num} Cats pro Tag. Siehe Grundstücke → Gebührenbuch."
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "Freistehende Lagerobjekte, freistehende Möbel außerhalb von Gebäuden oder Außenposten sowie leere Baupläne verfallen nach 72 Spielstunden ohne Nutzung, einschließlich Behältern und deren Inhalt. Ruinen aufgelöster Fraktionen verfallen nach 72 Echtzeitstunden, wenn sie nicht beansprucht werden, leere Außenposten werden entfernt, und Server können Gebäude inaktiver Solo-Fraktionen automatisch in ein beanspruchbares Lager zerlegen."
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "Willkommen im Clans-Modus. Jeder Spieler führt seine eigene Fraktion in einer gemeinsamen Welt, mit gemeinsamen Fraktionen, dauerhaften Verbündeten, vorübergehenden Koalitionen, Spielerläden, einem globalen Markt und Immobilienvermietung."

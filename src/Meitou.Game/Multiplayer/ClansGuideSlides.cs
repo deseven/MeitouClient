@@ -2,6 +2,7 @@ using Meitou.Game.Rendering.Gpu;
 using Meitou.Game.Rendering.Ui;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using Meitou.Simulation.Player;
 using Meitou.Simulation.Session;
 
 namespace Meitou.Game.Multiplayer;
@@ -41,7 +42,9 @@ static class ClansGuideSlides
             BrowserLink.KenshiWikiMultiplayerPath + "#barter-trade-player-shops-and-the-market-tab"),
         ("property", "clans-slide-property.jpg", TexturePrefix + "property",
             BrowserLink.KenshiWikiMultiplayerPath + "#property-transfers-renting-eminent-domain-and-inns"),
-        ("outposts", "clans-slide-renting.jpg", TexturePrefix + "outposts",
+        ("outposts", "clans-slide-outposts.jpg", TexturePrefix + "outposts",
+            BrowserLink.KenshiWikiMultiplayerPath + "#outpost-founding-and-upkeep"),
+        ("expiry", "clans-slide-renting.jpg", TexturePrefix + "expiry",
             BrowserLink.KenshiWikiMultiplayerPath + "#dissolved-clans-and-claiming-ruins"),
         ("pvp", "clans-slide-pvp.jpg", TexturePrefix + "pvp",
             BrowserLink.KenshiWikiMultiplayerPath + "#coalitions-diplomacy-pvp-and-boss-loot"),
@@ -64,43 +67,37 @@ static class ClansGuideSlides
 
         return
         [
-            new(SlideAssets[0].Id, SlideAssets[0].ResourceName, SlideAssets[0].TextureKey,
-                Loc.Tr("Factions & Squads"),
-                Loc.Tr("Each player leads their own faction ({1} characters per player on this server). Use the Members tab under Faction to invite players into your faction (sharing Cats, bases, research, and squads with per-squad control), promote leaders, or split off into a new faction.", cap),
-                SlideAssets[0].WikiPath),
-            new(SlideAssets[1].Id, SlideAssets[1].ResourceName, SlideAssets[1].TextureKey,
-                Loc.Tr("Trade, Shops & Market"),
-                Loc.Tr("Right-click another player to barter Cats and items directly. Build a Shop Counter with linked Shop Stock and a Shop Sign to sell or post Buy Orders, and browse worldwide shops, orders, and listings in the Market tab. Servers may expire idle orders, hide unfunded ones, or cap NPC prices."),
-                SlideAssets[1].WikiPath),
-            new(SlideAssets[2].Id, SlideAssets[2].ResourceName, SlideAssets[2].TextureKey,
-                Loc.Tr("Renting & Property"),
-                PropertyGuide(rules),
-                SlideAssets[2].WikiPath),
-            new(SlideAssets[3].Id, SlideAssets[3].ResourceName, SlideAssets[3].TextureKey,
-                Loc.Tr("Outposts, Upkeep & Expiry"),
-                OutpostsGuide(rules),
-                SlideAssets[3].WikiPath),
-            new(SlideAssets[4].Id, SlideAssets[4].ResourceName, SlideAssets[4].TextureKey,
-                Loc.Tr("Allies, Coalitions & PvP"),
-                Loc.Tr("Separate factions keep their own Cats, bases, and research. Offer a permanent Alliance in Relations for lasting cooperation, Ally-tier access, and allied map pins; or form a temporary Coalition for multi-faction groups with Coalition chat (/c), live map pips, Alt+drag world pings, Coalition-tier access, and shared boss loot claims. Both pull into wars together (Mutual War needs both sides; PvP zones allow open combat). Right-click a friendly player to spar or offer a consensual pick-up."),
-                SlideAssets[4].WikiPath),
-            new(SlideAssets[5].Id, SlideAssets[5].ResourceName, SlideAssets[5].TextureKey,
-                Loc.Tr("Bosses"),
-                Loc.Tr("By default, one fighter at a time attacks a boss in melee and bosses leash at 500 m from home. Deal over half the damage as a faction or Coalition for temporary exclusive loot and carry rights. Servers can adjust slots, leash, guards, respawns, re-gearing, and stealth-KO protection."),
-                SlideAssets[5].WikiPath),
-            new(SlideAssets[6].Id, SlideAssets[6].ResourceName, SlideAssets[6].TextureKey,
-                Loc.Tr("Chat, Channels & Proximity Voice"),
-                Loc.Tr("Switch between Global, Faction, Coalition, Local, and custom channels, mention players with @name, or share map pins; servers can allow Global opt-out and highlight Meitou-weapon carriers. Proximity voice carries nearby speech with distance falloff; use /players to mute anyone."),
-                SlideAssets[6].WikiPath),
-            new(SlideAssets[7].Id, SlideAssets[7].ResourceName, SlideAssets[7].TextureKey,
-                Loc.Tr("Offline & World Rules"),
-                Loc.Tr("On logout, characters leave at once in towns or your base, or after a combat timer elsewhere; servers can freeze offline factions, block offline raids and wars, and open offline cages. Game speed is voted, cameras default to faction leash, and servers can enable town recovery, daily restock, per-player vendor Cats, learn-in-place blueprints, and loot or nest respawns."),
-                SlideAssets[7].WikiPath),
-            new(SlideAssets[8].Id, SlideAssets[8].ResourceName, SlideAssets[8].TextureKey,
-                Loc.Tr("Unstuck & Faction Restart"),
-                Loc.Tr("Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."),
-                SlideAssets[8].WikiPath),
+            MakeSlide(0, Loc.Tr("Factions & Squads"),
+                Loc.Tr("Each player leads their own faction ({1} characters per player on this server). Use the Members tab under Faction to invite players into your faction (sharing Cats, bases, research, and squads with per-squad control), promote leaders, or split off into a new faction.", cap)),
+            MakeSlide(1, Loc.Tr("Trade, Shops & Market"),
+                Loc.Tr("Right-click another player to barter Cats and items directly. Build a Shop Counter with linked Shop Stock and a Shop Sign to sell or post Buy Orders, and browse worldwide shops, orders, and listings in the Market tab. Servers may expire idle orders, hide unfunded ones, or cap NPC prices.")),
+            MakeSlide(2, Loc.Tr("Renting & Property"),
+                PropertyGuide(rules)),
+            MakeSlide(3, Loc.Tr("Outposts & Upkeep"),
+                OutpostsGuide(rules)),
+            MakeSlide(4, Loc.Tr("Expiry & Ruins"),
+                Loc.Tr("Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash.")),
+            MakeSlide(5, Loc.Tr("Allies, Coalitions & PvP"),
+                Loc.Tr("Separate factions keep their own Cats, bases, and research. Offer a permanent Alliance in Relations for lasting cooperation, Ally-tier access, and allied map pins; or form a temporary Coalition for multi-faction groups with Coalition chat (/c), live map pips, Alt+drag world pings, Coalition-tier access, and shared boss loot claims. Both pull into wars together (Mutual War needs both sides; PvP zones allow open combat). Right-click a friendly player to spar or offer a consensual pick-up.")),
+            MakeSlide(6, Loc.Tr("Bosses"),
+                Loc.Tr("By default, one fighter at a time attacks a boss in melee and bosses leash at 500 m from home. Deal over half the damage as a faction or Coalition for temporary exclusive loot and carry rights. Servers can adjust slots, leash, guards, respawns, re-gearing, and stealth-KO protection.")),
+            MakeSlide(7, Loc.Tr("Chat, Channels & Proximity Voice"),
+                Loc.Tr("Switch between Global, Faction, Coalition, Local, and custom channels, mention players with @name, or share map pins; servers can allow Global opt-out and highlight Meitou-weapon carriers. Proximity voice carries nearby speech with distance falloff; use /players to mute anyone.")),
+            MakeSlide(8, Loc.Tr("Offline & World Rules"),
+                Loc.Tr("On logout, characters leave at once in towns or your base, or after a combat timer elsewhere; servers can freeze offline factions, block offline raids and wars, and open offline cages. Game speed is voted, cameras default to faction leash, and servers can enable town recovery, daily restock, per-player vendor Cats, learn-in-place blueprints, and loot or nest respawns.")),
+            MakeSlide(9, Loc.Tr("Unstuck & Faction Restart"),
+                Loc.Tr("Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction.")),
         ];
+    }
+
+    /// <summary>
+    /// Pair localised copy with the corresponding catalogue entry.
+    /// </summary>
+    static Slide MakeSlide(int index, string title, string description)
+    {
+        var asset = SlideAssets[index];
+
+        return new Slide(asset.Id, asset.ResourceName, asset.TextureKey, title, description, asset.WikiPath);
     }
 
     /// <summary>
@@ -121,21 +118,21 @@ static class ClansGuideSlides
     }
 
     /// <summary>
-    /// Show active outpost upkeep prices first, followed by standalone expiry and dismantling rules.
+    /// Quote the server's schedule and use the settlement calculation for a mixed-tier clan.
     /// </summary>
     static string OutpostsGuide(WorldRules rules)
     {
-        var lines = new List<string>(3);
-        if (rules.OutpostUpkeep is { } prices)
-        {
-            lines.Add(Ui.UpkeepEstimate.Schedule(prices));
-            lines.Add(Loc.Tr("Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats.",
-                OutpostPrices.Founding(0), OutpostPrices.Founding(1), OutpostPrices.Founding(2), OutpostPrices.Founding(3)));
-        }
+        if (rules.OutpostUpkeep is not { } prices) return Loc.Tr("Only hired guards cost upkeep at outposts.");
 
-        lines.Add(Loc.Tr("Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."));
+        long daily = prices.Daily(3, 4, PlayerMode.FreeClans);
+        for (int i = 0; i < 4; i++) daily += prices.Daily(0, i, PlayerMode.FreeClans);
 
-        return string.Join("\n\n", lines);
+        string founding = Loc.Tr("Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats.",
+            OutpostPrices.Founding(0), OutpostPrices.Founding(1), OutpostPrices.Founding(2), OutpostPrices.Founding(3));
+
+        return string.Join("\n", founding, Ui.UpkeepEstimate.Schedule(prices),
+            Loc.Tr("By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."),
+            Loc.Tr("Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger.", daily));
     }
 
     #endregion

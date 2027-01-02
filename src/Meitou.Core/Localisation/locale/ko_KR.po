@@ -13570,8 +13570,11 @@ msgstr "전초기지 유지비"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "전초기지, 유지비 및 만료"
+msgid "Outposts & Upkeep"
+msgstr "전초기지와 유지비"
+
+msgid "Expiry & Ruins"
+msgstr "만료와 폐허"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "활성 플레이어 전초기지는 접속 중인 자정마다 등급별 일일 유지비를 냅니다(부채 없음, 부지 -> 비용 장부에서 확인). 건물이나 전초기지 밖의 단독 야영 시설, 단독 가구, 빈 건축 계획은 비어 있는 상태로 게임 내 72시간이 지나면 보관함과 내용물까지 함께 만료됩니다. 해산된 클랜의 폐허는 미점유 상태로 실제 72시간이 지나면 사라지고, 빈 전초기지는 제거되며, 서버에 따라 장기 미접속 1인 세력의 건물이 자동 해체되어 수령 가능한 보관함에 재료가 반환될 수 있습니다."
@@ -16977,8 +16980,14 @@ msgstr "끼임 탈출 및 세력 재시작"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "채팅에 /unstuck 을 입력하면 지형이나 다른 플레이어의 전초기지에 갇힌 선택 캐릭터를 가장 가까운 안전 지점으로 이동시킵니다. 전멸했거나 처음부터 다시 시작하려면 일시정지 메뉴의 재시작으로 새 세력을 창설하세요."
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "활성 플레이어 전초기지는 접속 중 자정마다 등급별 일일 유지비를 지불합니다(부채 없음, 부지 -> 수입·지출 장부 확인). 단독 야영 물품, 건물이나 전초기지 밖의 가구, 빈 건축 계획은 비워진 뒤 게임 시간 72시간이 지나면 보관함과 내용물까지 함께 만료됩니다. 해체된 세력의 폐허는 점유되지 않으면 실제 시간 72시간 뒤 만료되며 빈 전초기지는 제거되고, 서버는 비활성 1인 세력의 건물을 회수 가능한 보관함으로 자동 해체할 수 있습니다."
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "기본 설정에서는 게임 내 매일 자정에 유지비를 냅니다. 클랜원 모두가 오프라인이면 그날 유지비는 면제되며 나중에도 청구되지 않습니다."
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "0등급 전초기지 4곳과 3등급 1곳의 하루 유지비는 경비병 급여를 제외하고 {1,num}캣입니다. 부지 → 수입·지출 장부에서 확인하세요."
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "단독 야영 물품, 건물이나 전초기지 밖의 가구, 빈 건축 계획은 비워진 뒤 게임 시간 72시간이 지나면 보관함과 내용물까지 함께 만료됩니다. 해체된 세력의 폐허는 점유되지 않으면 실제 시간 72시간 뒤 만료되며 빈 전초기지는 제거되고, 서버는 비활성 1인 세력의 건물을 회수 가능한 보관함으로 자동 해체할 수 있습니다."
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "클랜 모드에 오신 것을 환영합니다. 공유 월드에서 각 플레이어가 자신의 세력을 이끌며 공동 세력, 영구 동맹, 임시 연합, 플레이어 상점, 전역 시장, 부동산 임대를 이용할 수 있습니다."

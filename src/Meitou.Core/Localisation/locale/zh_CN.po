@@ -14377,8 +14377,11 @@ msgstr "前哨维护费"
 msgid "{1,num}/{2,num}/{3,num}/{4,num}"
 msgstr "{1,num}/{2,num}/{3,num}/{4,num}"
 
-msgid "Outposts, Upkeep & Expiry"
-msgstr "前哨、维护费与过期"
+msgid "Outposts & Upkeep"
+msgstr "据点与维护费"
+
+msgid "Expiry & Ruins"
+msgstr "到期与废墟"
 
 msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved clan ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
 msgstr "活跃的玩家前哨会在在线期间的每日午夜按等级缴纳维护费（不会产生负债，可在地块 -> 费用账本查看）。位于建筑或前哨外的独立营地设施、独立家具和空置蓝图在无人使用 72 游戏小时后会过期消失，容器及其内物品也会一并移除。解散氏族的废墟无人认领 72 现实小时后会清除，空置前哨会被移除，服务器也可自动拆解长期不活跃单人阵营的建筑并将返还材料存入可领取的暂存库。"
@@ -17775,8 +17778,14 @@ msgstr "脱离卡死与重置派系"
 msgid "Type /unstuck in chat to move selected characters out of terrain or another player's outpost to the nearest safe spot. If wiped out or starting over, use Restart in the pause menu to found a fresh faction."
 msgstr "在聊天中输入 /unstuck 可将选中角色从地形卡死处或其他玩家的据点移至最近的安全点。若全灭或想重新开始，可在暂停菜单中使用“重新开始”来建立新派系。"
 
-msgid "Active player outposts pay daily upkeep by tier at midnight while online (no debt; check Plots -> Fee ledger). Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
-msgstr "活跃的玩家据点在在线时于每日午夜按等级缴纳维护费（不欠债，可在地块 -> 收支明细中查看）。独立营地物品、建筑或据点外的独立家具以及空建造蓝图在无人使用 72 游戏小时后会连同容器及其中物品一并过期。解散派系的废墟若无人认领会在 72 现实小时后过期，空据点会被移除，服务器也可自动将不活跃单人派系的建筑拆解为可认领的物资堆。"
+msgid "By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."
+msgstr "默认在游戏内每天午夜收取维护费。若氏族全员离线，当天免收，之后也不会补扣。"
+
+msgid "Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger."
+msgstr "4 个 0 级据点和 1 个 3 级据点每天共需 {1,num} 猫币，不含守卫工资。详见地块 → 收支明细。"
+
+msgid "Standalone camp items, standalone furniture outside buildings or outposts, and empty build plans expire after 72 in-game hours once vacant, including containers and their contents. Dissolved faction ruins expire after 72 real hours if unclaimed, empty outposts are removed, and servers can auto-dismantle inactive solo factions' buildings into a claimable stash."
+msgstr "独立营地物品、建筑或据点外的独立家具以及空建造蓝图在无人使用 72 游戏小时后会连同容器及其中物品一并过期。解散派系的废墟若无人认领会在 72 现实小时后过期，空据点会被移除，服务器也可自动将不活跃单人派系的建筑拆解为可认领的物资堆。"
 
 msgid "Welcome to Clans mode. Each player leads their own faction in a shared world, with shared factions, permanent allies, temporary coalitions, player shops, a global market, and property renting."
 msgstr "欢迎来到氏族模式。每位玩家在共享世界中领导自己的派系，支持共享派系、永久同盟、临时联军、玩家商店、全服市场和房产租赁。"
