@@ -62,9 +62,9 @@ internal sealed class ShopVendorRespawn(PopulationSystem population, PopulationD
     }
 
     /// <summary>
-    /// Checks one loaded, living, started town per sweep for standing NPC shop buildings that have no shop squad (<see cref="MissingShop"/>) and for
-    /// squads without a stock that lost their vendor (<see cref="Vacant"/>), restoring them once <see cref="GoneHours"/> have elapsed since the
-    /// shortage was first seen.
+    /// Checks one loaded, started town per sweep (including one marked <c>ded</c>, so a wiped single-shop town like Rebel Base can recover) for
+    /// standing NPC shop buildings that have no shop squad (<see cref="MissingShop"/>) and for squads without a stock that lost their vendor
+    /// (<see cref="Vacant"/>), restoring them once <see cref="GoneHours"/> have elapsed since the shortage was first seen.
     /// </summary>
     void StepMissingShops(World world, Dialogue.DialogueSystem talk)
     {
@@ -73,7 +73,7 @@ internal sealed class ShopVendorRespawn(PopulationSystem population, PopulationD
             if (_nextSite >= data.Sites.Count) _nextSite = 0;
             var site = data.Sites[_nextSite++];
             if (!population.TownLoaded(site.Index) || population.OverridePending(site.Index)) continue;
-            if (population.PoolsOf(site.Index) is not { Started: true, Ded: false } pools) continue;
+            if (population.PoolsOf(site.Index) is not { Started: true } pools) continue;
             if (world.Saved?.UnplacedResidents.Contains(site.Index) == true) continue;
 
             ReconcileMissingShops(world, talk, site, pools);
@@ -460,6 +460,18 @@ internal sealed class ShopVendorRespawn(PopulationSystem population, PopulationD
         p.Regenerate && world.VendorRespawn && population.KeptShop(world, p) is { VendorAway: true } shop
         && world.GameHours - shop.VendorGoneHours < world.VendorRespawnHours;
 
+    /// <summary>
+    /// Whether a pinned shop platoon marked to be made afresh for its new vendor keeps its town from being marked <c>ded</c> while it waits or
+    /// before its town's next load remakes it.
+    /// </summary>
+    internal bool KeepsTown(World world, Platoon p)
+    {
+        if (!world.VendorRespawn || p is not { Regenerate: true, Pinned: true }) return false;
+
+        var shop = p.State == PlatoonState.Loaded ? world.Squads.Find(p.SquadId)?.Shop : population.KeptShop(world, p);
+        return shop is { VendorAway: true };
+    }
+
     #endregion
 
     #region Operator
@@ -576,6 +588,7 @@ internal sealed class ShopVendorRespawn(PopulationSystem population, PopulationD
     {
         if (world.SystemOf<Dialogue.DialogueSystem>() is not { } talk) return null;
         if (population.SpawnTownSquad(world, site, template, home, CharacterSpawnKind.VendorRespawn, isRespawn: true) is not { } squad) return null;
+        if (population.PoolsOf(site.Index) is { Ded: true } pools) pools.Ded = false;
 
         var posts = WatchedPosts(talk, template.Id);
         foreach (var p in world.Platoons.All)
@@ -613,7 +626,7 @@ internal sealed class ShopVendorRespawn(PopulationSystem population, PopulationD
     {
         if (id.Length == 0 || !home.CanHouse || world.SystemOf<Dialogue.DialogueSystem>() is not { } talk) return null;
         if (WatchedPosts(talk, id) is not { Count: > 0 } posts) return null;
-        if (population.PoolsOf(site.Index) is { Ded: true } || world.Fixtures.IsDestroyed(home)) return null;
+        if (world.Fixtures.IsDestroyed(home)) return null;
         if (TradeSystem.TemplateRecord(data, id) is not { } template || !population.TemplateUsable(id)) return null;
         if (template.HasShop && !home.Fixtures.Any(f => f.HoldsShopStock)) return null;
         if (data.KeepsResidentsOut(world, site.Index, home.Key)) return null;

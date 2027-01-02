@@ -396,7 +396,7 @@ public sealed partial class PopulationSystem
             if (p.Pinned)
             {
                 if (RoamsAtHome(world, p)) roamers[p.Origin] += LivingOf(world, p);
-                else if (ResidentIntact(world, p)) resident[p.Origin] = true;
+                else if (ResidentIntact(world, p) || _vendors.KeepsTown(world, p)) resident[p.Origin] = true;
             }
             else if (PoolOf(p) == 2)
             {

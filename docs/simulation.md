@@ -4025,9 +4025,11 @@ lost 60 % at the town's load is made afresh ([pools](#population)). Engine rules
   with only its dead it comes in held as a boss-respawn squad is
   (`HoldsAwaited`, `KeptForVendor`), saved with no characters it loads as a stand-in marked to be made afresh (`SaveLoader.AwaitsVendor`; else
   such a town platoon stays in the save unmade); either is made afresh once the day is up (the wait read from the save, `KeptShop`).
-- Each roam check also checks one loaded, living, started town for standing NPC shop buildings whose shop squad is missing (ignoring surviving
-  housemate squads in the same building), starting the town's `SitePools.MissingShopSince` clock (`meitou shop shortage`) and spawning the missing
-  shop squads after `VendorRespawnHours` game hours, with their template's slaves. Slaves still in the building's cages go to the new squad instead, also those
+- Each roam check also checks one loaded, started town (including one marked `ded`, clearing `ded` when a missing shop squad is restored) for
+  standing NPC shop buildings whose shop squad is missing (ignoring surviving housemate squads in the same building), starting the town's
+  `SitePools.MissingShopSince` clock (`meitou shop shortage`) and spawning the missing shop squads after `VendorRespawnHours` game hours, with their
+  template's slaves. A pinned shop squad awaiting vendor respawn keeps its town from being marked `ded` (`ShopVendorRespawn.KeepsTown`). Slaves still
+  in the building's cages go to the new squad instead, also those
   `freeOrphanedSlaves` freed there (`TakeOverSlaves`). A building needs stock containers only for a template that keeps a shop. A squad with nobody
   alive that nothing makes afresh does not hold its building (`GoneForGood`): in a town that never unloads it stays in the world. Nor does anybody
   split off the squad (a caged vendor, a replaced one): the lost squad's captives become the new squad's and its vendors are retired (`Restore`).
