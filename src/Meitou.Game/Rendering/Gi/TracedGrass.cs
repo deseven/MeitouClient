@@ -199,14 +199,14 @@ sealed unsafe class TracedGrass : IDisposable
     long _lastShownCommitFrame;
 
     /// <summary>
-    /// The patches in this frame's scene, with their sprites, rise state, relief root sink, and coverage.
+    /// The patches in this frame's scene, with their sprites, rise state and relief root sink.
     /// </summary>
-    readonly List<(Entry Entry, uint Sprite, float Sunk, uint Coverage, long Born, float Tallest, float BaseSink)> _shown = [];
+    readonly List<(Entry Entry, RayGrassSprite Sprite, float Sunk, long Born, float Tallest, float BaseSink)> _shown = [];
 
     /// <summary>
     /// Sorts <see cref="_shown"/> (<see cref="ShownKey"/>).
     /// </summary>
-    readonly KeySort<ulong, (Entry Entry, uint Sprite, float Sunk, uint Coverage, long Born, float Tallest, float BaseSink)> _shownSort = new();
+    readonly KeySort<ulong, (Entry Entry, RayGrassSprite Sprite, float Sunk, long Born, float Tallest, float BaseSink)> _shownSort = new();
 
     /// <summary>
     /// The keys of the entries unused for too long or orphaned by the grass store.
@@ -379,6 +379,11 @@ sealed unsafe class TracedGrass : IDisposable
     /// See <see cref="_cachedEmitCount"/>.
     /// </summary>
     Vector3 _cachedEmitOrigin;
+
+    /// <summary>
+    /// The <see cref="FoliageRenderer.RayGrassSpriteVersion"/> <see cref="_cachedRecords"/> holds the indices of.
+    /// </summary>
+    int _spriteVersion;
 
     /// <summary>
     /// Whether <see cref="_cachedInstances"/> and <see cref="_cachedRecords"/> match the current sorted <see cref="_shown"/> list.
@@ -1076,6 +1081,12 @@ sealed unsafe class TracedGrass : IDisposable
 
         string? gathered = GatherPatches(foliage, eye, frame);
         GiDiagnostics.Note(GiDiagText.GrassGather, gathered);
+        if (_spriteVersion != foliage.RayGrassSpriteVersion)
+        {
+            _spriteVersion = foliage.RayGrassSpriteVersion;
+            _cachedEmitValid = false;
+        }
+
         PrepareCuts(cuts);
         if (gathered is not null || _cutsHash != _steadyCutsHash || _budget > _steadyBudget)
         {
@@ -1189,9 +1200,8 @@ sealed unsafe class TracedGrass : IDisposable
                 {
                     _cachedInstances[entry.ShownIndex].Reference = blas.Address;
                     var rec = entry.Record;
-                    var shownItem = _shown[entry.ShownIndex];
-                    rec.AlphaTexture = shownItem.Sprite;
-                    rec.Texture = shownItem.Coverage;
+                    var sprite = _shown[entry.ShownIndex].Sprite;
+                    (rec.AlphaTexture, rec.Texture) = (sprite.Index, sprite.Coverage);
                     _cachedRecords[entry.ShownIndex] = rec;
                 }
             }
@@ -1337,7 +1347,7 @@ sealed unsafe class TracedGrass : IDisposable
             if (shownIdx >= 0 && shownIdx < _shown.Count)
             {
                 var prev = _shown[shownIdx];
-                _shown[shownIdx] = (rebuilt, prev.Sprite, prev.Sunk, prev.Coverage, prev.Born, prev.Tallest, prev.BaseSink);
+                _shown[shownIdx] = (rebuilt, prev.Sprite, prev.Sunk, prev.Born, prev.Tallest, prev.BaseSink);
             }
         }
 
@@ -1420,6 +1430,8 @@ sealed unsafe class TracedGrass : IDisposable
     /// </summary>
     string? GatherPatches(FoliageRenderer foliage, Vector3 eye, long frame)
     {
+        foliage.RefreshRayGrassSprites(_gatherSnapshot);
+
         if (_gatherJob is { IsCompleted: true })
         {
             var done = _gatherJob.Result;
@@ -1488,7 +1500,7 @@ sealed unsafe class TracedGrass : IDisposable
     /// Deterministic world-space order for <see cref="_shown"/> (<see cref="Entry.Corner"/> XZ, then <see cref="Entry.FirstBlade"/>), invariant
     /// across camera turns and single-patch BLAS rebuilds.
     /// </summary>
-    static ulong ShownKey((Entry Entry, uint Sprite, float Sunk, uint Coverage, long Born, float Tallest, float BaseSink) shown)
+    static ulong ShownKey((Entry Entry, RayGrassSprite Sprite, float Sunk, long Born, float Tallest, float BaseSink) shown)
     {
         ulong column = (ulong)MathF.Round((shown.Entry.Corner.X + WorldLayout.HalfWorldSize) / FoliageRenderer.RayGrassPageSize);
         ulong row = (ulong)MathF.Round((shown.Entry.Corner.Z + WorldLayout.HalfWorldSize) / FoliageRenderer.RayGrassPageSize);
@@ -1541,7 +1553,7 @@ sealed unsafe class TracedGrass : IDisposable
             var shown = CollectionsMarshal.AsSpan(_shown);
             for (int i = 0; i < n; i++)
             {
-                var (entry, sprite, sunk, coverage, born, tallest, baseSink) = shown[i];
+                var (entry, sprite, sunk, born, tallest, baseSink) = shown[i];
                 if (_appearFade > 0f && born > 0)
                 {
                     float rise = SunkAt(born, tallest, now);
@@ -1549,10 +1561,9 @@ sealed unsafe class TracedGrass : IDisposable
                     if (rise > 0f) _risingIndices.Add((i, born, tallest, baseSink));
                 }
                 var world = Matrix4x4.CreateTranslation(entry.Corner - origin - new Vector3(0, sunk, 0));
-                _cachedInstances[i] = InstanceRecord.Of(world, (uint)i, TracedSunShaders.Grass, entry.Blas.Address);
+                _cachedInstances[i] = InstanceRecord.Of(world, (uint)i, sprite.Index != 0 ? TracedSunShaders.Grass : (byte)0, entry.Blas.Address);
                 var record = entry.Record;
-                record.AlphaTexture = sprite;
-                record.Texture = coverage;
+                (record.AlphaTexture, record.Texture) = (sprite.Index, sprite.Coverage);
                 _cachedRecords[i] = record;
             }
             _cachedEmitCount = n;
@@ -1693,7 +1704,7 @@ sealed unsafe class TracedGrass : IDisposable
     /// </summary>
     void ShowPatch(Entry entry, int index, in FoliageRenderer.RayGrassPatch patch)
     {
-        _shown.Add((entry, patch.Sprite, patch.Sunk, patch.Coverage, patch.Born, patch.Size.W, patch.BaseSink));
+        _shown.Add((entry, patch.Sprite, patch.Sunk, patch.Born, patch.Size.W, patch.BaseSink));
         if (patch.Sway != 0f && patch.Distance <= SwayReach + GridPad) _swayCandidates.Add((index, entry));
 
         var corner = new Vector2(patch.Corner.X, patch.Corner.Z);

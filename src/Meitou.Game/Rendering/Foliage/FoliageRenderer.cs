@@ -5863,8 +5863,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     /// <summary>
     /// Resolved grass-type parameters per patch slot in a snapshotted zone for <see cref="RunRayGrass"/>.
     /// </summary>
-    internal readonly record struct RayGrassTypeInfo(uint Sprite, uint Coverage, float Range, Vector4 Size, float Sway, bool Cross,
-        float QuadMaxHeight);
+    internal readonly record struct RayGrassTypeInfo(RayGrassSprite? Sprite, float Range, Vector4 Size, float Sway, bool Cross, float QuadMaxHeight);
 
     /// <summary>
     /// Reusable render-thread snapshot of ready grass pages and resolved zone patch types for lock-free background gathering in
@@ -5886,6 +5885,11 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
         /// Ready grass pages across snapshotted zones.
         /// </summary>
         public readonly List<(int Key, FoliageGrassBuffer[] Buffers, float MinY, float MaxY, long Born)> Pages = [];
+
+        /// <summary>
+        /// The sprites of <see cref="Types"/>, each once (<see cref="RefreshRayGrassSprites"/>). Render thread.
+        /// </summary>
+        public readonly HashSet<RayGrassSprite> Sprites = [];
 
         /// <summary>
         /// Snapshotted eye, range, density, and fade parameters.
@@ -5910,6 +5914,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             Zones.Clear();
             Types.Clear();
             Pages.Clear();
+            Sprites.Clear();
         }
     }
 
@@ -6020,11 +6025,11 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     /// <summary>
     /// A grass page's patch for the traced sun (<see cref="Gi.TracedGrass"/>): its identity (a dropped page's buffer is never seen again), where its
     /// blades are in the arena, those the density shows, the page's corner (<c>x0, yMin, z0</c>) and height span (<c>yMax - yMin</c>), the patch's
-    /// card sizes (min width, max width, min height, max height), this frame's sprite, how far its blades still stand below the ground while
-    /// they rise in (<see cref="GrassSunk"/>), and the sprite the sun reads its coverage from (<see cref="GrassCoverage"/>; 0: none).
+    /// card sizes (min width, max width, min height, max height), its sprite, and how far its blades still stand below the ground while they rise
+    /// in (<see cref="GrassSunk"/>).
     /// </summary>
     internal readonly record struct RayGrassPatch(object Key, uint FirstBlade, int Blades, Vector3 Corner, float YSpan, Vector4 Size, bool Cross,
-        uint Sprite, float Distance, float Sway, float Sunk = 0, uint Coverage = 0, long Born = 0, float BaseSink = 0);
+        RayGrassSprite Sprite, float Distance, float Sway, float Sunk = 0, long Born = 0, float BaseSink = 0);
 
     /// <summary>
     /// The arena holding the blades (read by <see cref="Gi.TracedGrass"/>'s kernel).
@@ -6052,7 +6057,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     internal const float RayGrassPageSize = PageSize;
 
     /// <summary>
-    /// A stamp that changes whenever the drawn grass pages, density/range settings or sprite bindless indices within <paramref name="range"/> of
+    /// A stamp that changes whenever the drawn grass pages, density/range settings or the sprites that are resident within <paramref name="range"/> of
     /// <paramref name="eye"/> change (<see cref="Gi.TracedGrass"/> caches <see cref="RayGrass"/> across frames while this stamp holds).
     /// </summary>
     internal int RayGrassStamp(Vector3 eye, float range)
@@ -6072,14 +6077,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
 
             hash.Add(state.Zone);
             hash.Add(state.GrassVersion);
-            for (int i = 0; i < state.Patches.Count; i++)
-            {
-                var sprite = GrassSprite(state.Patches[i].Grass.Sprite);
-                uint spriteIndex = sprite is { Key: not 0 } ? _rays.Texture(sprite) : 0;
-                uint coverage = spriteIndex != 0 ? GrassCoverage(state.Patches[i].Grass.Sprite) : 0;
-                hash.Add(spriteIndex);
-                hash.Add(coverage);
-            }
+            for (int i = 0; i < state.Patches.Count; i++) hash.Add(ResidentRayGrassSprite(state.Patches[i].Grass.Sprite) is not null);
         }
         return hash.ToHashCode();
     }
@@ -6109,13 +6107,12 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             for (int i = 0; i < state.Patches.Count; i++)
             {
                 var patch = state.Patches[i];
-                var sprite = GrassSprite(patch.Grass.Sprite);
-                uint spriteIndex = sprite is { Key: not 0 } ? _rays.Texture(sprite) : 0;
-                uint coverage = spriteIndex != 0 ? GrassCoverage(patch.Grass.Sprite) : 0;
                 var g = patch.Grass;
+                var sprite = ResidentRayGrassSprite(g.Sprite);
+                if (sprite is not null) snapshot.Sprites.Add(sprite);
                 var size = new Vector4(g.QuadMinWidth, g.QuadMaxWidth, g.QuadMinHeight, g.QuadMaxHeight);
                 float sway = patch.Layer.Wind ? g.SwayLength : 0f;
-                snapshot.Types.Add(new RayGrassTypeInfo(spriteIndex, coverage, GrassRange(patch), size, sway, g.CrossQuads, g.QuadMaxHeight));
+                snapshot.Types.Add(new RayGrassTypeInfo(sprite, GrassRange(patch), size, sway, g.CrossQuads, g.QuadMaxHeight));
             }
             int typeCount = snapshot.Types.Count - typeStart;
 
@@ -6128,6 +6125,50 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
             if (pageCount > 0) snapshot.Zones.Add((state.X0, state.Z0, typeStart, typeCount, pageStart, pageCount));
             else snapshot.Types.RemoveRange(typeStart, typeCount);
         }
+    }
+
+    /// <summary>
+    /// The traced grass' sprites met so far, by name.
+    /// </summary>
+    readonly Dictionary<string, RayGrassSprite> _rayGrassSprites = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Incremented whenever an index of a <see cref="RayGrassSprite"/> changes, for records packed with the old one.
+    /// </summary>
+    internal int RayGrassSpriteVersion { get; private set; }
+
+    /// <summary>
+    /// Brings the indices of the sprites <paramref name="snapshot"/>'s patches hold up to date and counts their textures as used: no draw reads the
+    /// coverage's plain file, so the cache would unload it under the traced patches. Once a frame, render thread.
+    /// </summary>
+    internal void RefreshRayGrassSprites(RayGrassSnapshot snapshot)
+    {
+        foreach (var sprite in snapshot.Sprites) ResolveRayGrassSprite(sprite);
+    }
+
+    /// <summary>
+    /// The traced grass' sprite <paramref name="name"/> with this frame's indices, null while its texture is not resident.
+    /// </summary>
+    RayGrassSprite? ResidentRayGrassSprite(string? name)
+    {
+        if (name is null) return null;
+        if (!_rayGrassSprites.TryGetValue(name, out var sprite)) _rayGrassSprites[name] = sprite = new RayGrassSprite(name);
+
+        ResolveRayGrassSprite(sprite);
+        return sprite.Index != 0 ? sprite : null;
+    }
+
+    /// <summary>
+    /// Looks up <paramref name="sprite"/>'s textures in the bindless table.
+    /// </summary>
+    void ResolveRayGrassSprite(RayGrassSprite sprite)
+    {
+        uint index = _rays.Texture(GrassSprite(sprite.Name));
+        uint coverage = index != 0 ? GrassCoverage(sprite.Name) : 0;
+        if (index == sprite.Index && coverage == sprite.Coverage) return;
+
+        (sprite.Index, sprite.Coverage) = (index, coverage);
+        RayGrassSpriteVersion++;
     }
 
     /// <summary>
@@ -6158,7 +6199,7 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
                 for (int i = 0; i < count; i++)
                 {
                     ref readonly var t = ref types[z.TypeStart + i];
-                    if (t.Sprite == 0 || d >= t.Range + snapshot.RangePad) continue;
+                    if (t.Sprite is not { } sprite || d >= t.Range + snapshot.RangePad) continue;
 
                     var b = buffers[i];
                     int shown = b.ShownAt(snapshot.Density);
@@ -6166,8 +6207,8 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
 
                     float baseSink = ReliefRootSink(snapshot.ReliefSink, t.Size.Z, t.Size.W);
                     float sunk = AppearSunkAt(page.Born, snapshot.Now, snapshot.AppearFade, t.QuadMaxHeight) + baseSink;
-                    into.Add(new RayGrassPatch(b, b.FirstBlade, shown, corner, ySpan, t.Size, t.Cross, t.Sprite, d, t.Sway, sunk,
-                        t.Coverage, page.Born, baseSink));
+                    into.Add(new RayGrassPatch(b, b.FirstBlade, shown, corner, ySpan, t.Size, t.Cross, sprite, d, t.Sway, sunk,
+                        page.Born, baseSink));
                 }
             }
         }
