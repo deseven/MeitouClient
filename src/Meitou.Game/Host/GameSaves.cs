@@ -993,7 +993,7 @@ sealed class GameSaves(GameHost host)
     /// <summary>
     /// Pre-extracted save navmesh seed data (including rocks under buildings) computed off the main thread before <see cref="PrepareSaveNavmesh"/>.
     /// </summary>
-    sealed record PreparedNavSeed(SaveNavState Seed, IReadOnlyList<FoliageTown> Rocks, TerrainPatches Terrain, GroundMaps Maps);
+    internal sealed record PreparedNavSeed(SaveNavState Seed, IReadOnlyList<FoliageTown> Rocks, TerrainPatches Terrain, GroundMaps Maps);
 
     /// <summary>
     /// Extracts the save's terrain patches, map patches, navmesh seed and initial built-over rocks off the main thread so macOS stays responsive.
