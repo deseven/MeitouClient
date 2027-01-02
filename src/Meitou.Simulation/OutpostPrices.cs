@@ -12,12 +12,12 @@ public sealed record OutpostPrices(int Tier0, int Tier1, int Tier2, int Tier3)
     /// <summary>
     /// Defaults for a Clans server without an explicit schedule.
     /// </summary>
-    internal static readonly OutpostPrices Clans = new(2500, 5000, 10000, 20000);
+    internal static readonly OutpostPrices Clans = new(1000, 2000, 4000, 8000);
 
     /// <summary>
     /// Each additional active outpost costs this much more than the previous one, before tier prices.
     /// </summary>
-    internal const int ExpansionStep = 2500;
+    internal const int ExpansionStep = 1000;
 
     /// <summary>
     /// Price of founding another outpost given the number the clan already has.
