@@ -152,8 +152,7 @@ public sealed unsafe partial class FoliageRenderer
     /// </summary>
     void PumpLods()
     {
-        // The upload path needs a frame the host owns; Metal's generated levels are not wired yet.
-        _lodJobs.Pump(Lod && GpuCull && Gpu is GpuContext, _assetsByMesh.Values);
+        _lodJobs.Pump(LodWanted, _assetsByMesh.Values);
         foreach (var (a, main, set) in _lodJobs.Finished)
         {
             if (LevelsFit(set)) QueueLodUpload(a, main, set);
@@ -318,7 +317,7 @@ public sealed unsafe partial class FoliageRenderer
     /// <summary>
     /// The work lists of this frame have generated levels (the switch and the GPU cull).
     /// </summary>
-    bool LodWanted => Lod && GpuCull && Gpu is GpuContext;
+    bool LodWanted => Lod && GpuCull;
 
     /// <summary>
     /// Whether this view picks generated levels, and how it measures them.
