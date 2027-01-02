@@ -406,7 +406,7 @@ public static class OrderSave
         if (o.Site is { } id) return RowStates.SiteGone(world, id) ? null : id;
 
         var key = o.InstanceKey!;
-        if (o.Row == TaskType.UseBedOrder) return world.Fixtures.BedNamed(key)?.Id;
+        if (o.Row is TaskType.UseBedOrder or TaskType.UseBed or TaskType.PutSomeoneInBed) return world.Fixtures.BedNamed(key)?.Id;
 
         int colon = key.IndexOf(':');
         if (colon >= 0 && world.Buildings.Find(key[(colon + 1)..]) is not null) return key[(colon + 1)..];
