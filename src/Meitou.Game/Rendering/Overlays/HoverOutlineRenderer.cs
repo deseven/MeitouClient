@@ -71,6 +71,8 @@ public sealed class HoverOutlineRenderer : IDisposable
     /// and at the render size, hence the tolerance). Outside it: the outline, strongest next to the silhouette, fading over <c>uRadius</c> pixels.
     /// Most of the scissor is far from the silhouette: there one bilinear tap at the corner of each 2 x 2 texels of the outline's square reads the
     /// mask's alpha (never negative), and all of them 0 means no texel in the square is covered (the full search would find none either).
+    /// It never discards: a discard in the covered part took the outline of whole 8 x 8 pixel blocks with it on AMD
+    /// (docs/renderer-native.md "Discard beside drawn pixels", #4856).
     /// </summary>
     const string Fragment = """
         #version 330 core
@@ -113,14 +115,15 @@ public sealed class HoverOutlineRenderer : IDisposable
         }
         void main()
         {
+            fragColour = vec4(0.0);   // where nothing is drawn: the blend keeps the picture (no discard, see the summary)
             ivec2 p = ivec2(gl_FragCoord.xy);
             if (coverage(p) > 0.5)
             {
-                if (uThrough == 3) discard;
+                if (uThrough == 3) return;
                 bool hidden = covered(p);
                 if (uThrough == 1)
                 {
-                    if (!hidden) discard;
+                    if (!hidden) return;
                     vec3 seen = mix(texelFetch(uMask, p, 0).rgb, uColour.rgb, 0.5);
                     fragColour = vec4(seen * uColour.a, uColour.a);
                     return;
@@ -140,12 +143,12 @@ public sealed class HoverOutlineRenderer : IDisposable
                     fragColour = vec4(seen * a, a);
                     return;
                 }
-                if (hidden) discard;
+                if (hidden) return;
                 float a = uColour.a * 0.11;
                 fragColour = vec4(uColour.rgb * a, a);
                 return;
             }
-            if (uThrough == 1 || emptyAround(p)) discard;
+            if (uThrough == 1 || emptyAround(p)) return;
             float nearest = 1e9;
             ivec2 edge = p;
             for (int y = -uRadius; y <= uRadius; y++)
@@ -159,8 +162,8 @@ public sealed class HoverOutlineRenderer : IDisposable
                     }
                 }
             float d = sqrt(nearest);
-            if (d > float(uRadius) + 0.5) discard;
-            if (uThrough == 2 && covered(clamp(edge, ivec2(0), textureSize(uMask, 0) - 1))) discard;
+            if (d > float(uRadius) + 0.5) return;
+            if (uThrough == 2 && covered(clamp(edge, ivec2(0), textureSize(uMask, 0) - 1))) return;
             float strength = uThrough == 2 ? 0.85 : 0.6;
             float a = uColour.a * strength * clamp(1.0 - (d - 1.0) / (float(uRadius) + 0.5), 0.0, 1.0);
             fragColour = vec4(uColour.rgb * a, a);

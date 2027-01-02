@@ -156,6 +156,14 @@ Metal keeps `discard`.
   empty-id guards with no rasteriser derivatives).
 - **Unknown**: whether that driver renders the demote build correctly (no AMD hardware to test on), and why FSR did not accumulate there.
 
+### Discard beside drawn pixels
+
+A full-screen overlay that draws some pixels of a shape and leaves out its neighbours writes a transparent colour where it draws nothing
+(`HoverOutlineRenderer`), not `discard`. **Observed** (#4856, RX 9070 XT, AMD driver 26.12.1, Windows): with a `discard` in the covered part of the
+hover outline's mask, the outline was missing in the whole 8 x 8 pixel blocks that part reached into; behind walls only short right-angled
+strokes were left. Demote, a plain `discard` and `{ discard; return; }` all did it, with FSR 4, TAA and no upscaler alike; the same branch writing
+`vec4(0)` draws the whole outline.
+
 ### Unculled draws
 
 `CommandList.SetRaster` sets back-face culling just before it sets "no culling". **Observed** (#2094, Radeon RX 7600, AMD driver 26.8.1,
