@@ -567,7 +567,7 @@ impostor bakes and far billboards are disabled until their atlas is fixed); the 
 auto exposure and a seam-only TAA; the faithful water;
 skinned characters (the `--crowd` harness, the `--new-game` player squad and the population draw list; the town
 population and navmesh now run in the live loop); the world's lamps and room lights; the weather's and map placers'
-particles (the low-resolution targets are shared; the near-plane close pass is still Vulkan-only); the HUD and the faithful panels
+particles (the low-resolution targets and the near-plane close pass are shared); the HUD and the faithful panels
 (inventory, stats, overview/map, menu), with portraits, item icons and the panels' own pointer/keyboard controls;
 the hover outline, move marker and navmesh debug overlay (Shift+F11).
 `MetalGameLoop` (`Host/MetalGameLoop.cs`) is now a playable loop: WASD/arrows, Q/E, wheel and middle-drag
@@ -812,9 +812,8 @@ moves the keys of two former Metal-only rows, `Meitou: Skin scattering` and `Mei
 ### 6. The remaining effects
 
 `VolumetricCloudRenderer` is seam-neutral and runs through `SkyRenderer` on both backends. `ParticleRenderer`
-(weather and map placers) is wired, and the half/quarter-size particle targets are shared by both backends. Metal
-still skips the near-plane close pass because a large dust sprite crossing it produced a black frame and a GPU
-reset. `WorldLamps`,
+(weather and map placers) is wired, and the half/quarter-size particle targets and the near-plane close pass are
+shared by both backends. `WorldLamps`,
 `HoverOutlineRenderer`, `MarkerRenderer` (the movement marker and stealth arrows) and `NavmeshOverlayRenderer` are wired; `InteriorMaskRenderer` is
 wired (section 4b). The faithful sky path the parity shots use already works. Decide the default between the
 faithful and Meitou look.

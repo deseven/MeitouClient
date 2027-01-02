@@ -300,7 +300,7 @@ Done: Metal has the settings Vulkan has, and no row for one that does nothing th
 
 ### Known gaps
 
-- Low-resolution particle targets are shared; the Metal near-plane close pass is still skipped.
+- Low-resolution particle targets and the near-plane close pass are shared.
 - No fog-rate (fog shading-rate) target.
 - No HDR/EDR output.
 - Metal GI remains experimental and opt-in; do not make it part of content testability.

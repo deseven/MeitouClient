@@ -1213,10 +1213,6 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
                     EffectOpacity(u.Effect.Name) * shown, offset, Math.Min(u.Pending, MaxDrawAhead));
                 if (written == 0) continue;
                 int close = PartitionByDepth(_scratch.AsSpan(0, written), forward, nearPlane);
-
-                // Metal's near-plane particle path is not safe yet: a large dust sprite crossing the close projection
-                // produced a black frame and a GPU reset. Draw only the normal-depth set until that path is ported.
-                if (_gpu is not GpuContext) close = 0;
                 var instances = frame.AllocateConstants((ulong)(written * InstanceBytes), 16);
                 _scratch.AsSpan(0, written).CopyTo(new Span<ParticleInstance>(instances.Pointer, written));
                 long collected = Stopwatch.GetTimestamp() - collectStart;
@@ -1351,7 +1347,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
                 Height = length, Colour = t.Colour };
         }
         if (n == 0) return;
-        int close = _gpu is not GpuContext ? 0 : PartitionByDepth(_scratch.AsSpan(0, n), forward, nearPlane);
+        int close = PartitionByDepth(_scratch.AsSpan(0, n), forward, nearPlane);
         var instances = frame.AllocateConstants((ulong)(n * InstanceBytes), 16);
         _scratch.AsSpan(0, n).CopyTo(new Span<ParticleInstance>(instances.Pointer, n));
         _draws.Add(new DrawItem { Instances = instances, Count = n, Close = close, Technique = TracerTechnique, Material = TracerMaterial,
@@ -1445,7 +1441,7 @@ public sealed unsafe class ParticleRenderer : IEffectGroups, IDisposable
         }
         if (n == 0) return;
 
-        int close = _gpu is not GpuContext ? 0 : PartitionByDepth(_scratch.AsSpan(0, n), forward, nearPlane);
+        int close = PartitionByDepth(_scratch.AsSpan(0, n), forward, nearPlane);
         var instances = frame.AllocateConstants((ulong)(n * InstanceBytes), 16);
         _scratch.AsSpan(0, n).CopyTo(new Span<ParticleInstance>(instances.Pointer, n));
         _draws.Add(new DrawItem { Instances = instances, Count = n, Close = close, Technique = RibbonTechnique, Material = material,

@@ -70,7 +70,8 @@ old particles can remain while new content loads. Missing textures fall back to 
 of original appearance. Reduced-resolution particles use depth-aware composition and spare detailed textures; density
 changes emission/population. [Post](../render-post.md), [weather](weather.md).
 The draws are recorded far to near in their order (blending needs it); a draw records only the state, uniforms and textures that differ from
-the previous one's, and reaches its instance rows by first instance from one vertex-buffer binding of the frame's constants.
+the previous one's, and reaches its instance rows by first instance from one vertex-buffer binding of the frame's constants. Particles nearer
+than the camera's near plane (`ParticleRenderer.PartitionByDepth`) draw in the depth-unchecked close projection on both backends.
 
 ### Grammar (Verified)
 
