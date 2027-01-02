@@ -286,7 +286,10 @@ public sealed partial class CombatSystem
                 || attacker >= 0 && world.Characters.Cold(attacker) is { IsPlayer: false } && world.Offline.BreakInBlocked(line.Owner))
             return line.Destroyed;
 
-        line.Progress -= Math.Clamp(f * 0.5f, 10, 60) * 0.003f;
+        float damage = Math.Clamp(f * 0.5f, 10, 60);
+        if (attacker >= 0) damage = Population.CityAssault.BashDamage(world, world.Characters.Cold(attacker), line, damage);
+
+        line.Progress -= damage * 0.003f;
         if (line.Progress <= 0)
         {
             line.Progress = 0;

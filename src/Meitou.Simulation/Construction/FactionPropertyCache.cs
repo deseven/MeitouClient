@@ -30,6 +30,7 @@ internal sealed class FactionPropertyCache
         long DissolvedRevision,
         float NoticeHours,
         float BuybackPercent,
+        int MercenaryUpkeep,
         bool RealDayBilling,
         bool IsServer);
 
@@ -48,7 +49,7 @@ internal sealed class FactionPropertyCache
         IReadOnlyList<FactionPropertyEntry> Entries);
 
     /// <summary>
-    /// Dedicated-server minimum tick interval between refreshes of live lease/reclaim countdown hours when no structural change occurred (~1 s).
+    /// Dedicated-server interval between refreshes of live lease/reclaim timers and defence contracts without a structural change (~1 s).
     /// </summary>
     const int ServerTimerRefreshTicks = 15;
 
@@ -66,6 +67,16 @@ internal sealed class FactionPropertyCache
     /// Shared <see cref="ProductionSystem.OutpostView"/> reference captured for the open batch (null when no production system exists).
     /// </summary>
     IReadOnlyList<OutpostSnapshot>? _batchOutposts;
+
+    /// <summary>
+    /// Last defence contract census across all outposts, shared read-only by the faction workers.
+    /// </summary>
+    IReadOnlyDictionary<int, (int Bands, int Due)> _guards = new Dictionary<int, (int Bands, int Due)>();
+
+    /// <summary>
+    /// Population clock and outpost revision at the last census. Changing a renewal choice refreshes the counts immediately.
+    /// </summary>
+    (long Tick, long Towns, int Rate) _guardStamp = (-1, -1, 0);
 
     /// <summary>
     /// Outpost snapshots grouped by owner faction for the open batch so each faction checks only its own outposts.
@@ -87,6 +98,7 @@ internal sealed class FactionPropertyCache
         if (world.Buildings.PublishedVersion != world.Buildings.Version) _ = world.Buildings.Published(world);
         _batchStamp = StampOf(world);
         _batchOutposts = world.SystemOf<ProductionSystem>()?.OutpostView(world);
+        RefreshGuards(world, _batchStamp);
         IndexOutposts(_batchOutposts);
         _batch = world.ViewBatch.Current;
     }
@@ -103,6 +115,7 @@ internal sealed class FactionPropertyCache
 
         var stamp = inBatch ? _batchStamp : StampOf(world);
         var outposts = inBatch ? _batchOutposts : world.SystemOf<ProductionSystem>()?.OutpostView(world);
+        if (!inBatch) RefreshGuards(world, stamp);
         IReadOnlyList<OutpostSnapshot>? ownOutposts = inBatch
             ? (_batchOutpostsByOwner.TryGetValue(faction, out var grouped) ? grouped : null)
             : null;
@@ -111,10 +124,11 @@ internal sealed class FactionPropertyCache
         // Registering a saved town house can change the faction's keys without transferring ownership.
         var ownedKeys = world.Fixtures.OwnedPropertyKeys(faction);
         if (_entries.TryGetValue(faction, out var cached) && ReferenceEquals(cached.OwnedKeys, ownedKeys)
-            && IsValid(world, cached, stamp, ownerRev, inBatch, ownOutposts, outposts, faction))
+            && IsValid(world, cached, stamp, ownerRev, inBatch, ownOutposts, outposts, faction)
+            && SameGuards(cached, _guards))
             return cached.Entries;
 
-        var fresh = FactionProperties.BuildForFaction(world, data, faction, outposts);
+        var fresh = FactionProperties.BuildForFaction(world, data, faction, outposts, _guards);
         var kept = cached is not null && SameEntries(cached.Entries, fresh) ? cached.Entries : fresh;
         bool hasOutpost = false;
         bool hasTimers = false;
@@ -129,6 +143,36 @@ internal sealed class FactionPropertyCache
         _entries[faction] = new Cached(stamp, ownerRev, ownedKeys, ownCopy, world.GameHours, world.Tick, hasOutpost, hasTimers, kept);
 
         return kept;
+    }
+
+    /// <summary>
+    /// Scan squads and stored platoons on the tick thread only. Billing takes its own census at the actual day boundary.
+    /// </summary>
+    void RefreshGuards(World world, PropertyStamp stamp)
+    {
+        if (stamp.MercenaryUpkeep <= 0 && _guardStamp.Rate <= 0) return;
+        if (stamp.MercenaryUpkeep == _guardStamp.Rate && stamp.TownsRevision == _guardStamp.Towns
+            && world.Tick >= _guardStamp.Tick && world.Tick < _guardStamp.Tick + ServerTimerRefreshTicks) return;
+
+        _guards = MercenaryGuard.Counts(world);
+        _guardStamp = (world.Tick, stamp.TownsRevision, stamp.MercenaryUpkeep);
+    }
+
+    /// <summary>
+    /// Guard contracts can start, expire or lose their squad without changes to the buildings or their power readings.
+    /// </summary>
+    static bool SameGuards(Cached cached, IReadOnlyDictionary<int, (int Bands, int Due)> guards)
+    {
+        if (!cached.HasOutpost || cached.Stamp.MercenaryUpkeep <= 0) return true;
+
+        for (int i = 0; i < cached.Entries.Count; i++)
+        {
+            var entry = cached.Entries[i];
+            if (entry.Kind != FactionPropertyKind.Outpost) continue;
+            if (guards.GetValueOrDefault(entry.TownNumber) != (entry.MercenaryBands, entry.MercenaryBandsDue)) return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -230,6 +274,7 @@ internal sealed class FactionPropertyCache
         world.Players.DissolvedRevision,
         world.ReclaimNoticeHours,
         world.Settings.Server?.TownHouseBuybackPercent ?? 0f,
+        MercenaryGuard.Rate(world),
         world.Settings.Server?.RealDayBilling == true,
         world.Settings.Server is not null);
 

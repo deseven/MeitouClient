@@ -59,7 +59,11 @@ Parsed in `src/Meitou.Game/Host/GameOptions.cs` and `Program.cs`. Any flags not 
 | `--hub-restoration <on/off>` | switch value | `on` | Allow Hub projects when progression is enabled. |
 | `--chat-titles <on/off>` | switch value | `on` | Allow faction badge rentals when progression is enabled. |
 | `--hub-costs <json>` | object | [tier bills](dedicated-server.md#clans-progression) | Replace selected bills. The flag replaces the file's entire `hubCosts` object. |
-| `--raid-scaling <mode>` | `outposts`, `tier`, `off` | `outposts` | Clans only. [Scale raid size by the clan's outpost count or the target's tier](replication.md#server-rules). |
+| `--raid-scaling <mode>` | `combined`, `outposts`, `tier`, `off` | `combined` | Clans only. [Scale raid size by outpost count, target tier or both](replication.md#server-rules). |
+| `--city-raids` | `on`, `off` | on | Clans only. [Tier 3 outposts face elite attackers, heavier assaults and a second wave](replication.md#server-rules). |
+| `--mercenary-spawns` | 1 to 5 | 2 in Clans, 1 in Co-op | Rolls per eligible mercenary band in each bar. |
+| `--mercenary-size` | 1 to 5 | 2 in Clans, 1 in Co-op | Multiply the escorts in each new mercenary band. |
+| `--mercenary-upkeep` | daily cats | 1000 | Clans only. Charge per permanent outpost guard squad. Zero disables permanent contracts. |
 | `--adaptive-patrol-spawns` | `on`, `off` | on | Allow closer [wild patrol spawns](dedicated-server.md#server-config) away from cameras on crowded servers. |
 | `--local-patrols` | `on`, `off` | on | [Wild patrols](dedicated-server.md#server-config) favour destinations within two sectors of their spawn. |
 | `--raid-budget` | `<n>` | 20 | Server-wide limit on marching and assaulting player raids. Zero holds new starts. |

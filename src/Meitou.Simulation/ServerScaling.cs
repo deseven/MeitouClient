@@ -22,6 +22,11 @@ public enum RaidScaling
     /// Use the targeted settlement's town tier.
     /// </summary>
     Tier,
+
+    /// <summary>
+    /// Add the target tier and the defending clan's extra outposts together.
+    /// </summary>
+    Combined,
 }
 
 /// <summary>
@@ -1029,12 +1034,73 @@ public sealed record ServerScaling
     /// <summary>
     /// What increases the number of raiders sent against a player outpost in Clans.
     /// </summary>
-    public RaidScaling RaidScaling { get; init; } = RaidScaling.Outposts;
+    public RaidScaling RaidScaling { get; init; } = RaidScaling.Combined;
+
+    /// <summary>
+    /// Strengthen raids on tier 3 player outposts in Clans with elite troops, heavier assaults and a second wave.
+    /// </summary>
+    public bool CityRaids { get; init; } = true;
 
     /// <summary>
     /// Spawn hostile raids outside the target player outpost after the countdown. A saved world can select Clans without a launch flag.
     /// </summary>
     public bool LocalRaidSpawnsFor(Player.PlayerMode mode) => LocalRaidSpawnsOverride ?? mode == Player.PlayerMode.FreeClans;
+
+    #endregion
+
+    #region Mercenaries
+
+    /// <summary>
+    /// Default multiplier for hireable mercenary bands and their members on Clans servers.
+    /// </summary>
+    public const int DefaultMercenaryMultiplier = 2;
+
+    /// <summary>
+    /// Largest supported mercenary spawn or squad size multiplier.
+    /// </summary>
+    public const int MaxMercenaryMultiplier = 5;
+
+    /// <summary>
+    /// Daily cost in cats per permanent outpost guard squad on Clans servers.
+    /// </summary>
+    public const int DefaultMercenaryUpkeep = 1000;
+
+    /// <summary>
+    /// Override the mode's multiplier for the number of hireable mercenary bands.
+    /// </summary>
+    public int? MercenarySpawns { get; init; }
+
+    /// <summary>
+    /// Override the mode's multiplier for the number of fighters in each hireable mercenary band.
+    /// </summary>
+    public int? MercenarySize { get; init; }
+
+    /// <summary>
+    /// Override the daily cost of each permanent outpost guard squad in Clans. Zero disables permanent contracts.
+    /// </summary>
+    public int? MercenaryUpkeep { get; init; }
+
+    /// <summary>
+    /// Multiplier for mercenary bands available for hire in the current world.
+    /// </summary>
+    public int MercenarySpawnsFor(Player.PlayerMode mode) => MercenaryMultiplier(mode, MercenarySpawns);
+
+    /// <summary>
+    /// Multiplier for fighters per new mercenary band in the current world.
+    /// </summary>
+    public int MercenarySizeFor(Player.PlayerMode mode) => MercenaryMultiplier(mode, MercenarySize);
+
+    /// <summary>
+    /// Daily cost of a permanent contract. Outside Clans the option is unavailable.
+    /// </summary>
+    public int MercenaryUpkeepFor(Player.PlayerMode mode) =>
+        mode == Player.PlayerMode.FreeClans ? MercenaryUpkeep ?? DefaultMercenaryUpkeep : 0;
+
+    /// <summary>
+    /// Resolve mercenary multipliers after a saved world has selected its player mode.
+    /// </summary>
+    static int MercenaryMultiplier(Player.PlayerMode mode, int? value) =>
+        value ?? (mode == Player.PlayerMode.FreeClans ? DefaultMercenaryMultiplier : 1);
 
     #endregion
 

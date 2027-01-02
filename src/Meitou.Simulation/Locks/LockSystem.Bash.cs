@@ -328,7 +328,12 @@ public sealed partial class LockSystem
     /// One swing at a door (<c>FUN_14029d690</c>): true when it broke the door.
     /// </summary>
     bool Hit(World world, Fixture door, CharacterCold c)
-            => Damage(world, door, Packet(world, c) is var (cut, blunt, animal) ? BlowDamage(cut, blunt, animal) : 20);
+    {
+        float damage = Packet(world, c) is var (cut, blunt, animal) ? BlowDamage(cut, blunt, animal) : 20;
+        if (door.IsGate) damage = Population.CityAssault.BashDamage(world, c, world.Buildings.Find(door.Building), damage);
+
+        return Damage(world, door, damage);
+    }
 
     /// <summary>
     /// The cut and blunt damage of a basher's blow (its weapon's or fists' packet) and whether it is an animal's; null without the combat constants

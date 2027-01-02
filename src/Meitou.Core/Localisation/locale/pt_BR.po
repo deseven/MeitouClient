@@ -11865,8 +11865,29 @@ msgstr "Gerar invasores perto dos postos avançados"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Ao fim da contagem regressiva, os invasores aparecem nos arredores do posto avançado alvo e se aproximam a pé."
 
+msgid "Keep mercenaries"
+msgstr "Manter mercenários"
+
+msgid "Mercenary squads"
+msgstr "Esquadrões mercenários"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/dia"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Os guardas contratados ficam aqui após o fim do contrato. Cada esquadrão custa c.{1,num} por dia. Se você parar de pagar, os guardas vão embora."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "Nos postos avançados, só há custos de manutenção com guardas contratados."
+
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Reforços de elite estão atacando {1}!"
+
 msgid "Raid strength"
 msgstr "Força da invasão"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "A força das invasões aumenta em {1}% por nível e por posto avançado extra, até {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Cada posto avançado extra aumenta a força das invasões em {1}%, até {2}."
@@ -17464,8 +17485,35 @@ msgstr "Invasões hostis não miram em uma facção sem jogadores online."
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPCs não arrombam portas, portões ou muros, nem abrem fechaduras, para invadir a base de uma facção offline."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Invasões buscam 50% mais combatentes por posto avançado extra da facção ou por nível do alvo, até o triplo da força."
+msgid "Combined"
+msgstr "Combinado"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "No modo combinado, o número de invasores aumenta em 50% por posto avançado extra e por nível do alvo, até cinco vezes o normal."
+
+msgid "City raids"
+msgstr "Invasões a cidades"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Postos avançados de nível 3 enfrentam tropas de elite, ataques mais intensos e uma segunda onda de invasores."
+
+msgid "Mercenary spawns"
+msgstr "Surgimento de mercenários"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Multiplicador do número de grupos de mercenários disponíveis para contratação."
+
+msgid "Mercenary squad size"
+msgstr "Tamanho dos esquadrões mercenários"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Multiplicador do número de combatentes de cada novo grupo de mercenários."
+
+msgid "Mercenary upkeep"
+msgstr "Pagamento dos mercenários"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Cats por dia para cada esquadrão que guarda um posto avançado em caráter permanente. Defina como 0 para desativar contratos permanentes."
 
 msgid "No war on offline factions"
 msgstr "Sem guerra contra facções offline"

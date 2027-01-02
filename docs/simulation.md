@@ -4100,14 +4100,20 @@ once per game day. This includes registered purchases, takeovers and admin-place
 **Observed** in `OutpostPrices` and `PropertyUpkeep`. Each active player-built outpost pays its tier price per day. Clans defaults to
 1000, 2000, 3000 and 5000 cats for tiers 0 through 3. Add 1000 cats for each preceding active outpost of that clan in town number order.
 Three tier-0 outposts cost 1000 + 2000 + 3000 = 6000 per day. Hibernated outposts and placed towns do not count.
-Other modes default to zero. An explicit `outpostUpkeep` replaces the tier prices. Zero disables all outpost charges.
+Other modes default to zero. An explicit `outpostUpkeep` replaces the tier prices. Zero disables founding and tier charges.
+
+**Observed** in `MercenaryGuard` and `PropertyUpkeep`. In Clans, hire base defenders in dialogue and select **Keep mercenaries** in Plots
+for their outpost. This retains current and future base defence squads after their paid term, including off screen. Bodyguards and campaign
+allies are excluded. Each surviving band then costs `mercenaryUpkeep` (default 1000 cats, 0 disables renewal) per upkeep day. At billing,
+ordinary property charges come first, then guards in town number order. A town that cannot cover its guards loses renewal without paying
+partial wages. Opting out or transferring ownership also stops renewal. Paid time is preserved.
 
 **Observed** in `OutpostFounding` and `BuildMode`. With upkeep enabled, Clans charges 25000 cats to found the first outpost,
 100000 for the second, 250000 for the third and 500000 for each subsequent one. Only the net increase after placement and merging counts.
 Build mode quotes the whole queue and resulting daily outpost total before payment. Repricing or insufficient funds leaves the batch unplaced.
 The ledger and `outpost_founding` outflow record the one-time charge. Existing outposts owe only the daily fee.
 
-Both daily fees apply only to factions with at least one online member at midnight, unless `offlineUpkeep` is enabled.
+Daily fees including guard wages apply only to factions with at least one online member at midnight, unless `offlineUpkeep` is enabled.
 With `realDayBilling` (`--real-day-billing`), property upkeep, outpost upkeep, house leases and inn rentals bill per real UTC day (24 real hours) instead of per in-game day.
 Sellers receive the full price for counter sales and filled purchase orders, including in player towns.
 
@@ -4378,6 +4384,14 @@ a multi-clan server bars empty out permanently. Engine rules (`Population/BarRec
   non-unique pick as its leader (`AddRecruit`). `Recruits list Empire` needs it: one recruit and 1 to 3 `UC Bar patron`, who stay
   when the recruit is hired and open no hire dialogue (**Verified**: the templates in the base data; **Observed**: every Talk with a drifter in a
   live server's dialogue log opened a hire dialogue or the surgeon's, none with a patron).
+- **Hireable mercenaries** (**Observed** in `MercenaryBands` and `BarRecruitRespawn`). `mercenarySpawns` rolls each eligible bar entry that many
+  times at town creation and uses the same seeded rolls for refills. `mercenarySize` multiplies its rolled human escorts, keeping one captain.
+  Both default to 2 in Clans and 1 elsewhere. The captain must offer bodyguard or base defence work and have an escort list. Unique templates,
+  bands with unique members or choices, and slave owners are excluded. Existing bands keep their members. Retained guards free their slots.
+  Older towns gain missing bands on the normal bar refill timer. **Observed** with base content, the lone Hound Pacifier also matches the
+  dialogue check. **Verified** by counting NPCs at The Hub in new Clans worlds with seed 44. One roll at normal size yielded one captain
+  and four escorts, Clans defaults yielded one captain and eight escorts, and five rolls at normal size yielded three captains and
+  fourteen escorts. All three worlds had one Hound Pacifier.
 - **Bar recruit despawn** (`--bar-recruit-despawn <hours>`, `barRecruitDespawn`, default 48 game hours, 0 to disable; `ServerScaling.BarRecruitDespawnHours`):
   unhired non-unique bar recruits (characters in a town's generic bar squads whose dialogue can join the player's squad, excluding patrons, surgeons,
   mercenaries and uniques) stamp `meitou bar recruit since` on first sight and despawn once that many game hours elapse while conscious, free, out of

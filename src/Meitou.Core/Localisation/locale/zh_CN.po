@@ -12255,8 +12255,29 @@ msgstr "让袭击者在哨站附近出现"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "倒计时结束后，袭击者会出现在目标哨站外围，步行靠近哨站。"
 
+msgid "Keep mercenaries"
+msgstr "续雇雇佣兵"
+
+msgid "Mercenary squads"
+msgstr "雇佣兵小队"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/天"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "合同到期后，让雇来的守卫继续驻守此地。每支小队每天收费 c.{1,num}。停止付款后，守卫就会离开。"
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "哨站仅需为雇来的守卫支付维持费。"
+
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "精锐援军正在进攻{1}！"
+
 msgid "Raid strength"
 msgstr "袭击强度"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "哨站每升一级或每多一个哨站，袭击强度就增加 {1}%，最高为 {2}。"
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "每多一个哨站，袭击强度就增加 {1}%，最高为 {2}。"
@@ -17853,8 +17874,35 @@ msgstr "敌对袭击不会以没有玩家在线的派系为目标。"
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPC 不会破坏门、城门或城墙，也不会撬锁进入离线派系的基地。"
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "派系每多拥有一个据点或目标每提升一级，袭击就会多召集 50% 战力，最高可达三倍。"
+msgid "Combined"
+msgstr "综合"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "综合模式下，每多一个哨站或目标哨站每升一级，袭击规模就增加 50%，最高为平时的五倍。"
+
+msgid "City raids"
+msgstr "城市袭击"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "3 级哨站会遭遇精锐部队、更猛烈的进攻和第二波袭击。"
+
+msgid "Mercenary spawns"
+msgstr "雇佣兵生成数量"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "可雇用的雇佣兵队伍数量的倍率。"
+
+msgid "Mercenary squad size"
+msgstr "雇佣兵小队规模"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "每支新生成的雇佣兵队伍中战士人数的倍率。"
+
+msgid "Mercenary upkeep"
+msgstr "雇佣兵维持费"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "每支长期驻守哨站的小队每天收取的开币数。设为 0 可禁用长期合同。"
 
 msgid "No war on offline factions"
 msgstr "禁止对离线派系宣战"

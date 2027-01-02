@@ -428,19 +428,19 @@ public sealed partial class PopulationSystem
     /// contract (bought from slavery, bailed, freed or hired: <see cref="PlatoonContracts.Runs"/>), or laid in a bed (<see cref="LaidInBed"/>).
     /// </summary>
     static bool BoundToPlayer(World world, Platoon p) =>
-        PlatoonContracts.AiOf(world, p) is { } ai && PlatoonContracts.Runs(ai, world.GameHours) || LaidInBed(world, p);
+        PlatoonContracts.AiOf(world, p) is { } ai && PlatoonContracts.Runs(world, ai) || LaidInBed(world, p);
 
     /// <summary>
     /// The same for a homeless squad without a platoon.
     /// </summary>
     static bool BoundToPlayer(World world, Squad squad) =>
-        Saving.AiSave.OfSquad(squad) is { } ai && (PlatoonContracts.Runs(ai, world.GameHours) || AllInBed(world, squad));
+        Saving.AiSave.OfSquad(squad) is { } ai && (PlatoonContracts.Runs(world, ai) || AllInBed(world, squad));
 
     /// <summary>
     /// The same for a homeless squad kept as its characters.
     /// </summary>
     static bool BoundToPlayer(World world, StoredSquad stored) =>
-        stored.Ai is { } ai && (PlatoonContracts.Runs(ai, world.GameHours) || AllInBed(stored));
+        stored.Ai is { } ai && (PlatoonContracts.Runs(world, ai) || AllInBed(stored));
 
     /// <summary>
     /// Whether <paramref name="p"/>, a homeless platoon (<see cref="SectorCounts"/>) leaving the world with <paramref name="squad"/>, finds its

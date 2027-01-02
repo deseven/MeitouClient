@@ -45,7 +45,8 @@ static class ServerConfigFile
         ("--adaptive-patrol-spawns", true), ("--local-patrols", true),
         ("--raid-budget", true), ("--no-offline-break-ins", true), ("--local-raid-spawns", true),
         ("--clan-progression", true), ("--hub-restoration", true), ("--admin-hub-tier", true), ("--chat-titles", true), ("--hub-costs", true),
-        ("--raid-scaling", true), ("--no-offline-war", false), ("--offline-cages-open", false),
+        ("--raid-scaling", true), ("--city-raids", true), ("--no-offline-war", false), ("--offline-cages-open", false),
+        ("--mercenary-spawns", true), ("--mercenary-size", true), ("--mercenary-upkeep", true),
         ("--force-camera-leash", false), ("--no-camera-leash", false), ("--free-building-moves", false),
         ("--local-hidden-slots", false), ("--shared-hidden-slots", false), ("--dye-all-gear", true),
         ("--allow-non-latin-names", false),
@@ -304,7 +305,7 @@ static class ServerConfigFile
 
         bool onOff = option is "--clan-progression" or "--hub-restoration" or "--admin-hub-tier" or "--chat-titles"
             or "--free-orphaned-slaves" or "--slowshift" or "--adaptive-send-rate" or "--admin-pause-key"
-            or "--npc-door-repair" or "--remove-empty-outposts" or "--local-raid-spawns"
+            or "--npc-door-repair" or "--remove-empty-outposts" or "--local-raid-spawns" or "--city-raids"
             or "--adaptive-patrol-spawns" or "--local-patrols" or "--no-offline-raids" or "--no-offline-break-ins"
             or "--nav-background-rebuild";
         if (onOff && value is JsonValue toggle && toggle.TryGetValue(out bool enabled))

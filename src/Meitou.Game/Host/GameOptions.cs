@@ -58,6 +58,26 @@ sealed class GameOptions
     public Simulation.RaidScaling RaidScaling { get; set; } = Simulation.ServerScaling.Default.RaidScaling;
 
     /// <summary>
+    /// Send stronger raids with a second wave against tier 3 player outposts in Clans.
+    /// </summary>
+    public bool CityRaids { get; set; } = Simulation.ServerScaling.Default.CityRaids;
+
+    /// <summary>
+    /// Multiplier for hireable mercenary bands, or null for the current player mode's default.
+    /// </summary>
+    public int? MercenarySpawns { get; set; }
+
+    /// <summary>
+    /// Multiplier for fighters per mercenary band, or null for the current player mode's default.
+    /// </summary>
+    public int? MercenarySize { get; set; }
+
+    /// <summary>
+    /// Daily cost per permanent mercenary guard squad in Clans. Zero disables permanent contracts.
+    /// </summary>
+    public int? MercenaryUpkeep { get; set; }
+
+    /// <summary>
     /// Optional shared construction and chat rentals.
     /// </summary>
     public Simulation.Progression.ProgressionRules Progression { get; set; } = new();
@@ -1269,7 +1289,11 @@ sealed class GameOptions
           --admin-hub-tier <on|off>  Allow admins to change the Hub tier in F10 (default off).
           --chat-titles <on|off>  Enable rented chat badges under Clans progression (default on).
           --hub-costs <json>  Replacement tier bills keyed by tier number then item ID or cats.
-          --raid-scaling <outposts|tier|off>  Clans: scale raid size by outpost count (default), by target tier or leave it unchanged.
+          --raid-scaling <combined|outposts|tier|off>  Clans: scale by both outpost count and tier (default), either alone or neither.
+          --city-raids <on|off>     Clans: elite attackers, heavier assaults and a second wave at tier 3 outposts (default on).
+          --mercenary-spawns <n>    Rolls per eligible mercenary band in bars (1 to 5, default 2 in Clans and 1 in Co-op).
+          --mercenary-size <n>      Mercenary escort multiplier (1 to 5, default 2 in Clans and 1 in Co-op).
+          --mercenary-upkeep <n>    Clans: daily cats per permanent guard squad (default 1000, 0 disables permanent contracts).
           --adaptive-patrol-spawns <on|off>  Allow closer wild patrol spawns away from cameras when crowded (default on).
           --local-patrols <on|off>  Encourage wild patrols to stay within two sectors of their spawn (default on).
           --raid-budget <n>          Maximum concurrent raids across the server (default 20, 0 queues all).
@@ -1735,10 +1759,6 @@ sealed class GameOptions
             case "--freeze-offline":
                 g.FreezeOffline = true;
                 break;
-            case "--local-raid-spawns":
-                // The original bare flag also overrides an explicit off in the server file.
-                g.LocalRaidSpawns = !HasOptionalValue(args, i) || ParseOnOff(Next(), a);
-                break;
             case "--clan-progression":
                 g.Progression = g.Progression with { Enabled = ParseOnOff(Next(), a) };
                 break;
@@ -1754,23 +1774,11 @@ sealed class GameOptions
             case "--hub-costs":
                 g.Progression = g.Progression with { Costs = Simulation.Progression.ProgressionRules.Parse(Next()) };
                 break;
-            case "--raid-scaling":
-                g.RaidScaling = ParseRaidScaling(Next());
-                break;
             case "--adaptive-patrol-spawns":
                 g.AdaptivePatrolSpawns = ParseOnOff(Next(), a);
                 break;
             case "--local-patrols":
                 g.LocalPatrols = ParseOnOff(Next(), a);
-                break;
-            case "--raid-budget":
-                if (!int.TryParse(Next(), out int budget) || budget < 0)
-                    throw new ArgumentException("--raid-budget must be a nonnegative integer");
-
-                g.RaidBudget = budget;
-                break;
-            case "--no-offline-raids":
-                g.NoOfflineRaids = !HasOptionalValue(args, i) || ParseOnOff(Next(), a);
                 break;
             case "--no-offline-break-ins":
                 g.NoOfflineBreakIns = !HasOptionalValue(args, i) || ParseOnOff(Next(), a);
@@ -1837,10 +1845,8 @@ sealed class GameOptions
                 g.DailyNpcWages = true;
                 break;
             case "--npc-shopping-allowance":
-                g.NpcShoppingAllowance = int.Parse(Next(), CultureInfo.InvariantCulture);
-                if (g.NpcShoppingAllowance >= 0) break;
-
-                throw new ArgumentException("--npc-shopping-allowance must be nonnegative");
+                g.NpcShoppingAllowance = ParseNonnegative(Next(), a);
+                break;
             case "--npc-consume-purchases":
                 g.NpcConsumePurchases = true;
                 break;
@@ -2095,6 +2101,49 @@ sealed class GameOptions
                 break;
             case "--kofi-url":
                 g.KofiUrl = Simulation.Replication.Protocol.MotdLinks.ParseKofi(Next());
+                break;
+            default:
+                return ParseRaidOption(g, a, args, ref index);
+        }
+
+        index = i;
+        return true;
+    }
+
+    /// <summary>
+    /// Raid strength, delivery and protection settings and the mercenaries available for outpost defense.
+    /// </summary>
+    static bool ParseRaidOption(GameOptions g, string a, string[] args, ref int index)
+    {
+        int i = index;
+        string Next() => NextValue(args, ref i, a);
+
+        switch (a)
+        {
+            case "--local-raid-spawns":
+                // The original bare flag also overrides an explicit off in the server file.
+                g.LocalRaidSpawns = !HasOptionalValue(args, i) || ParseOnOff(Next(), a);
+                break;
+            case "--no-offline-raids":
+                g.NoOfflineRaids = !HasOptionalValue(args, i) || ParseOnOff(Next(), a);
+                break;
+            case "--raid-budget":
+                g.RaidBudget = ParseNonnegative(Next(), a);
+                break;
+            case "--raid-scaling":
+                g.RaidScaling = ParseRaidScaling(Next());
+                break;
+            case "--city-raids":
+                g.CityRaids = ParseOnOff(Next(), a);
+                break;
+            case "--mercenary-spawns":
+                g.MercenarySpawns = ParseMercenaryMultiplier(Next(), a);
+                break;
+            case "--mercenary-size":
+                g.MercenarySize = ParseMercenaryMultiplier(Next(), a);
+                break;
+            case "--mercenary-upkeep":
+                g.MercenaryUpkeep = ParseNonnegative(Next(), a);
                 break;
             default:
                 return ParseConnectionOption(g, a, args, ref index);
@@ -2546,6 +2595,10 @@ sealed class GameOptions
             LocalRaidSpawnsOverride = LocalRaidSpawns,
             Progression = Progression,
             RaidScaling = RaidScaling,
+            CityRaids = CityRaids,
+            MercenarySpawns = MercenarySpawns,
+            MercenarySize = MercenarySize,
+            MercenaryUpkeep = MercenaryUpkeep,
             NoOfflineWar = NoOfflineWar,
             OfflineCagesOpen = OfflineCagesOpen,
             ForceCameraLeashOverride = ForceCameraLeash,
@@ -2650,11 +2703,35 @@ sealed class GameOptions
     /// </summary>
     static Simulation.RaidScaling ParseRaidScaling(string value) => value switch
     {
+        "combined" => Simulation.RaidScaling.Combined,
         "outposts" => Simulation.RaidScaling.Outposts,
         "tier" => Simulation.RaidScaling.Tier,
         "off" => Simulation.RaidScaling.Off,
-        _ => throw new ArgumentException("--raid-scaling must be outposts, tier or off"),
+        _ => throw new ArgumentException("--raid-scaling must be combined, outposts, tier or off"),
     };
+
+    /// <summary>
+    /// A count or price with zero allowed.
+    /// </summary>
+    static int ParseNonnegative(string value, string option)
+    {
+        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && number >= 0)
+            return number;
+
+        throw new ArgumentException($"{option} must be a nonnegative integer");
+    }
+
+    /// <summary>
+    /// A whole multiplier for the number or size of mercenary bands.
+    /// </summary>
+    static int ParseMercenaryMultiplier(string value, string option)
+    {
+        const int max = Simulation.ServerScaling.MaxMercenaryMultiplier;
+        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int factor) && factor is >= 1 and <= max)
+            return factor;
+
+        throw new ArgumentException($"{option} must be an integer from 1 to {max}");
+    }
 
     /// <summary>
     /// The switch of <paramref name="option"/> <paramref name="value"/>: <c>on</c> or <c>off</c>.

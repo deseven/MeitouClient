@@ -11449,8 +11449,29 @@ msgstr "Genera incursori vicino agli avamposti"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Al termine del conto alla rovescia, gli incursori appaiono fuori dall’avamposto preso di mira e si avvicinano a piedi."
 
+msgid "Keep mercenaries"
+msgstr "Tieni i mercenari"
+
+msgid "Mercenary squads"
+msgstr "Squadre di mercenari"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/giorno"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Le guardie assoldate restano qui alla scadenza del contratto. Ogni squadra costa c.{1,num} al giorno. Se smetti di pagare, le guardie se ne vanno."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "Negli avamposti solo le guardie assoldate comportano costi di mantenimento."
+
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Rinforzi d’élite stanno attaccando {1}!"
+
 msgid "Raid strength"
 msgstr "Forza delle incursioni"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "La forza delle incursioni aumenta del {1}% per livello e per ogni avamposto in più, fino a {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Ogni avamposto in più rafforza le incursioni del {1}%, fino a {2}."
@@ -17057,8 +17078,35 @@ msgstr "Gli assalti ostili non colpiscono una fazione senza giocatori online."
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "I PNG non sfondano porte, cancelli o mura né scassinano serrature per entrare nella base di una fazione offline."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Gli assalti schierano il 50% di combattenti in più per ogni avamposto extra della fazione o per livello del bersaglio, fino al triplo della forza."
+msgid "Combined"
+msgstr "Combinato"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "In modalità combinata, il numero di assalitori aumenta del 50% per ogni avamposto in più e per ogni livello del bersaglio, fino a cinque volte il normale."
+
+msgid "City raids"
+msgstr "Incursioni sulle città"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Gli avamposti di livello 3 affrontano truppe d’élite, assalti più pesanti e una seconda ondata."
+
+msgid "Mercenary spawns"
+msgstr "Comparsa dei mercenari"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Moltiplicatore del numero di bande di mercenari disponibili per l’ingaggio."
+
+msgid "Mercenary squad size"
+msgstr "Dimensioni delle squadre di mercenari"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Moltiplicatore del numero di combattenti in ogni nuova banda di mercenari."
+
+msgid "Mercenary upkeep"
+msgstr "Paga dei mercenari"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Cat al giorno per ogni squadra di guardia permanente a un avamposto. Imposta 0 per disattivare i contratti permanenti."
 
 msgid "No war on offline factions"
 msgstr "Nessuna guerra a fazioni offline"

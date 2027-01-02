@@ -658,6 +658,8 @@ internal sealed class OverviewPlotsTab
         float y = innerR.Y - scroll;
 
         y = DrawDetailsSection(canvas, entry, raids, snapshot, innerR.X, y, innerR.Width, s);
+        if (PlotsTab.ShowMercenaries(entry))
+            y = DrawGuardTerms(canvas, player, entry, new UiRect(innerR.X, y, innerR.Width, 21f * s), s);
 
         if (entry.Role is FactionPropertyRole.Rented or FactionPropertyRole.RentedOut)
             y = DrawLeaseSection(canvas, player, entry, innerR.X, y + 8f * s, innerR.Width, s);
@@ -765,7 +767,7 @@ internal sealed class OverviewPlotsTab
             row = row with { Y = row.Y + row.Height };
         }
 
-        if (snapshot.Rules.OutpostUpkeep is not null)
+        if (UpkeepEstimate.HasOutpostFee(snapshot, entry))
         {
             canvas.KeyValueRow(row, Loc.Tr("Est. daily upkeep"), Loc.Tr("c.{1,num}", UpkeepEstimate.OutpostDaily(snapshot, entry)), fontSize: 12f);
             row = row with { Y = row.Y + row.Height };
@@ -776,6 +778,23 @@ internal sealed class OverviewPlotsTab
         canvas.KeyValueRow(row, Loc.Tr("Power"), power, powCol, fontSize: 12f);
 
         return row.Y + row.Height;
+    }
+
+    /// <summary>
+    /// Keep the cost and opt-in switch together at the end of outpost details.
+    /// </summary>
+    static float DrawGuardTerms(KitCanvas canvas, PlayerInterface player, FactionPropertyEntry entry, UiRect row, float s)
+    {
+        string hint = PlotsTab.GuardHint(entry);
+        canvas.KeyValueRow(row, Loc.Tr("Mercenary squads"), PlotsTab.GuardRate(entry), tooltip: hint);
+
+        float width = 22f * s;
+        var tick = new UiRect(row.X + row.Width - width, row.Y + row.Height, width, row.Height);
+        canvas.KeyValueRow(row with { Y = tick.Y, Width = row.Width - width }, Loc.Tr("Keep mercenaries"), "", tooltip: hint);
+        if (canvas.TickBox(KitMotion.Id(BaseId + 0x304u), tick, entry.KeepMercenaries, hint))
+            PlotsTab.ToggleMercenaries(player, entry);
+
+        return tick.Y + tick.Height;
     }
 
     /// <summary>
@@ -1287,7 +1306,8 @@ internal sealed class OverviewPlotsTab
     {
         float h = 210f * s;
         if (entry.Kind == FactionPropertyKind.Outpost && snapshot.Rules.RaidScaling.HasValue) h += 21f * s;
-        if (entry.Kind == FactionPropertyKind.Outpost && snapshot.Rules.OutpostUpkeep is not null) h += 21f * s;
+        if (UpkeepEstimate.HasOutpostFee(snapshot, entry)) h += 21f * s;
+        if (PlotsTab.ShowMercenaries(entry)) h += 42f * s;
         if (entry.Finances is not null) h += PlotsTab.FinanceRows(entry).Count() * 21f * s;
         if (entry.Role is FactionPropertyRole.Rented or FactionPropertyRole.RentedOut) h += 115f * s;
         if (entry.CanManageAccess) h += 36f * s;

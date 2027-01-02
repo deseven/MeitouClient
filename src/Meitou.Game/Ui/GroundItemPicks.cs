@@ -129,10 +129,17 @@ sealed class GroundItemPicks(PlayerInterface player)
         Quaternion rotation)
     {
         var sphere = ShapeSphere(mesh);
-        var toCentre = ShapeMiddle(mesh, at, rotation) - ray.Origin;
-        // The ray's nearest point to the centre, not behind its origin.
+        return RayNears(ray, ShapeMiddle(mesh, at, rotation), sphere.Radius);
+    }
+
+    /// <summary>
+    /// Whether the ray passes through a bounding sphere, measuring from the nearest point at or beyond the ray's origin.
+    /// </summary>
+    internal static bool RayNears((Vector3 Origin, Vector3 Direction) ray, Vector3 centre, float radius)
+    {
+        var toCentre = centre - ray.Origin;
         float along = MathF.Max(Vector3.Dot(toCentre, ray.Direction) / ray.Direction.LengthSquared(), 0);
-        return (toCentre - ray.Direction * along).LengthSquared() <= sphere.Radius * sphere.Radius;
+        return (toCentre - ray.Direction * along).LengthSquared() <= radius * radius;
     }
 
     /// <summary>

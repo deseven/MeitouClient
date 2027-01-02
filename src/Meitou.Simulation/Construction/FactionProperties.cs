@@ -135,6 +135,26 @@ public sealed record FactionPropertyEntry(
     public long UpkeepValue { get; init; }
 
     /// <summary>
+    /// Whether this outpost retains hired defence squads beyond their original term.
+    /// </summary>
+    public bool KeepMercenaries { get; init; }
+
+    /// <summary>
+    /// Daily price in cats per renewed defence squad. Zero when the server does not offer continuing defence.
+    /// </summary>
+    public int MercenaryUpkeep { get; init; }
+
+    /// <summary>
+    /// Defence squads hired for this outpost, including those still serving the initial term.
+    /// </summary>
+    public int MercenaryBands { get; init; }
+
+    /// <summary>
+    /// Defence squads already on the daily rate.
+    /// </summary>
+    public int MercenaryBandsDue { get; init; }
+
+    /// <summary>
     /// Current city offer or free return to the owning player town.
     /// </summary>
     public HouseReturnTerms? ReturnTerms { get; init; }
@@ -160,7 +180,7 @@ internal static class FactionProperties
     /// Builds <paramref name="faction"/>'s property list from scratch against <paramref name="outposts"/> (or the live outpost view when null).
     /// </summary>
     internal static IReadOnlyList<FactionPropertyEntry> BuildForFaction(World world, PopulationData? data, int faction,
-        IReadOnlyList<OutpostSnapshot>? outposts = null)
+        IReadOnlyList<OutpostSnapshot>? outposts, IReadOnlyDictionary<int, (int Bands, int Due)> guards)
     {
         if (faction < 0) return [];
 
@@ -211,7 +231,7 @@ internal static class FactionProperties
         }
 
         var childCounts = BuildChildCounts(ownedSites);
-        AddOutposts(world, ownedTowns, outposts, faction, ownedSites, entries);
+        AddOutposts(world, ownedTowns, outposts, faction, ownedSites, entries, guards);
         AddLeases(world, data, leases, faction, childCounts, seenBuildings, entries);
         AddOwnedTownHouses(world, data, ownedHouseKeys, childCounts, ownListings, seenBuildings, entries);
         AddOwnedSites(world, data, ownedSites, faction, childCounts, ownListings, seenBuildings, entries);
@@ -250,8 +270,9 @@ internal static class FactionProperties
     /// Adds player-owned non-twin outposts.
     /// </summary>
     static void AddOutposts(World world, IReadOnlyList<PlayerTown> towns, IReadOnlyList<OutpostSnapshot> snapshots, int faction,
-        IReadOnlyList<BuildSite> ownedSites, List<FactionPropertyEntry> entries)
+        IReadOnlyList<BuildSite> ownedSites, List<FactionPropertyEntry> entries, IReadOnlyDictionary<int, (int Bands, int Due)> guards)
     {
+        int rate = MercenaryGuard.Rate(world);
         for (int i = 0; i < towns.Count; i++)
         {
             var town = towns[i];
@@ -276,6 +297,7 @@ internal static class FactionProperties
             }
 
             var access = town.Public ? AccessTier.Public : AccessTier.Private;
+            var contracts = guards.GetValueOrDefault(town.Number);
             entries.Add(new FactionPropertyEntry(
                 Id: "",
                 TownNumber: town.Number,
@@ -308,7 +330,13 @@ internal static class FactionProperties
                 Destroyed: false,
                 Complete: true,
                 SubCount: buildings,
-                ReclaimHoursLeft: -1));
+                ReclaimHoursLeft: -1)
+            {
+                KeepMercenaries = town.KeepMercenaries && rate > 0,
+                MercenaryUpkeep = rate,
+                MercenaryBands = contracts.Bands,
+                MercenaryBandsDue = contracts.Due,
+            });
         }
     }
 

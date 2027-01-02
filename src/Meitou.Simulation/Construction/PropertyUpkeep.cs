@@ -108,12 +108,13 @@ public sealed class PropertyUpkeep
 
         decimal rate = Rate(rules.TownPropertyUpkeepFor(world.Players.Mode));
         var prices = OutpostPrices.For(world);
-        if (rate == 0 && prices is null) return;
+        if (rate == 0 && prices is null && MercenaryGuard.Rate(world) <= 0) return;
         if (!rules.OfflineUpkeep && !world.Players.AnyPresent()) return;
 
         _charges.Clear();
         if (rate > 0) CollectHouses(world, data, rate);
 
+        var guards = MercenaryGuard.Counts(world);
         foreach (var faction in world.Players.Factions)
         {
             if (!faction.Exists || faction.Dissolved) continue;
@@ -125,7 +126,33 @@ public sealed class PropertyUpkeep
                     AddCharge(faction.Index, "", town, amount);
             }
 
-            ApplyPropertyUpkeep(world, faction, HouseReclaims.IdOf(data, faction.Index), days);
+            string id = HouseReclaims.IdOf(data, faction.Index);
+            CollectGuards(world, faction, id, days, guards);
+            ApplyPropertyUpkeep(world, faction, id, days);
+        }
+    }
+
+    /// <summary>
+    /// Reserve ordinary property expenses first. Renew each outpost's guard in full or release it without a partial charge or debt.
+    /// The original timed contracts continue even if the outpost cannot afford renewals.
+    /// </summary>
+    void CollectGuards(World world, PlayerFaction faction, string id, int days, IReadOnlyDictionary<int, (int Bands, int Due)> guards)
+    {
+        if (guards.Count == 0) return;
+
+        decimal baseRate = _charges.GetValueOrDefault(faction.Index)?.Sum(s => s.Weight) ?? 0;
+        decimal available = faction.Money - decimal.Floor(baseRate * days + _carries.GetValueOrDefault(id));
+        foreach (var (town, wages) in MercenaryGuard.Charges(world, faction.Index, guards))
+        {
+            decimal cost = (decimal)wages * days;
+            if (available < cost)
+            {
+                town.KeepMercenariesSince = -1;
+                continue;
+            }
+
+            AddCharge(faction.Index, "", town.Number, wages);
+            available -= cost;
         }
     }
 

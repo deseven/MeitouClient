@@ -592,6 +592,16 @@ public sealed class PlayerTown
     public OutpostTradeVisibility TradeVisibility { get; set => SetField(ref field, value); } = OutpostTradeVisibility.Everyone;
 
     /// <summary>
+    /// Game hour at which the owner opted to retain base defence squads after their initial term. A negative value disables renewal.
+    /// </summary>
+    public double KeepMercenariesSince { get; internal set => SetField(ref field, value); } = -1;
+
+    /// <summary>
+    /// Whether this outpost requests continuing paid defence.
+    /// </summary>
+    public bool KeepMercenaries => KeepMercenariesSince >= 0;
+
+    /// <summary>
     /// Controls whether allied factions may build inside this outpost in multiplayer (placed structures belong to this outpost's owner); defaults
     /// to <see cref="OutpostBuildAccess.Off"/>.
     /// </summary>
@@ -642,6 +652,7 @@ public sealed class PlayerTown
     internal void GiveTo(int owner)
     {
         SetField(ref _owner, owner);
+        KeepMercenariesSince = -1;
         AllyBuildAccess = OutpostBuildAccess.Off;
         SaveInstance = null;
         SaveHandle = null;
@@ -660,6 +671,13 @@ public sealed class PlayerTown
         if (PlacedRadius != 0) h.Add(PlacedRadius);
         if (Public) h.Add(1);
         if (TradeVisibility != OutpostTradeVisibility.Everyone) h.Add((int)TradeVisibility);
+
+        if (KeepMercenaries)
+        {
+            h.Add(0x4D657263);
+            h.Add(KeepMercenariesSince);
+        }
+
         if (AllyBuildAccess != OutpostBuildAccess.Off)
         {
             h.Add(0x416C4264);

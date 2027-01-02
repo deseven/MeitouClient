@@ -967,19 +967,17 @@ public sealed partial class PopulationSystem
     /// <see cref="BarRecruitRespawn"/>), placed at a guard node or the town's centre as <see cref="AddBarSquads"/> places one. Null when the
     /// template plans no one. Serial.
     /// </summary>
-    internal Squad? SpawnBarSquad(World world, TownSite site, SquadTemplate template, ulong key, Vector3? post = null)
+    internal Squad? SpawnBarSquad(World world, TownSite site, SquadTemplate template, ulong key, Vector3? post = null,
+        MercenaryRates rates = default)
     {
         int townFaction = site.Town.Faction is { } fid ? _data.FactionIndex(fid) : -1;
         var townFactionRecord = townFaction >= 0 ? _data.FactionRecord(townFaction) : null;
         if (townFaction < 0 || _data.IsPlayerFaction(world, townFaction)) return null;
 
         var spot = post ?? GuardSpot(TownGuardNodes.Of(_data.Db, site.Buildings, world.Walkability), world.Seed, key);
-        var at = spot is { } node ? new Vector2(node.X, node.Z) : new Vector2(site.Position.X, site.Position.Z);
-        var built = BuildOne(template, townFaction, townFactionRecord, key, world.Seed, at, siteIndex: site.Index,
-            customizers: CustomizersOf(world), tick: world.Tick);
+        var built = BuildBarSquad(site, template, townFaction, townFactionRecord, key, world.Seed, spot, CustomizersOf(world), world.Tick, rates);
         if (built is null) return null;
 
-        if (spot is { } n) built = built with { NearY = n.Y + SpotLift };
         using var setup = world.BeginCharacterSetup();
         var squad = SpawnSquad(world, built, site, site.Town.SizeRadius * site.Town.TownRadiusMult, pinned: true,
             spawnKind: CharacterSpawnKind.BarRecruitRespawn, isRespawn: true);
@@ -1192,7 +1190,7 @@ public sealed partial class PopulationSystem
     /// <summary>
     /// Whether an unloaded platoon still has living members to preserve on regeneration (<see cref="World.RegenerateMembersOnlyFix"/>).
     /// </summary>
-    bool HasLivingToKeep(World world, Platoon p) =>
+    internal bool HasLivingToKeep(World world, Platoon p) =>
         p.Stored is not null ? LivingOf(world, p) > 0 : p.Saved is { } sp && SavedLiving(sp) > 0;
 
     /// <summary>

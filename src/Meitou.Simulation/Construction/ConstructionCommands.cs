@@ -207,6 +207,11 @@ public sealed record SetTownPublic(int Town, bool Public) : SimCommand;
 public sealed record SetTownTradeVisibility(int Town, OutpostTradeVisibility Visibility) : SimCommand;
 
 /// <summary>
+/// Changes whether to keep paying the player's outpost defence squads when their initial contracts expire.
+/// </summary>
+public sealed record SetKeepMercenaries(int Town, bool Keep) : SimCommand;
+
+/// <summary>
 /// Sets whether allied factions may build inside the player's outpost <see cref="Town"/> in multiplayer (<see cref="PlayerTown.AllyBuildAccess"/>).
 /// </summary>
 public sealed record SetTownAllyBuildAccess(int Town, OutpostBuildAccess Access) : SimCommand;

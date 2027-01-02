@@ -142,6 +142,28 @@ public sealed class SpatialGrid
     }
 
     /// <summary>
+    /// Indexes a list of positions, returning list indices as slots. The host uses this for sight lines through a snapshot's building sites.
+    /// </summary>
+    internal void BuildPositions<T>(IReadOnlyList<T> items, Func<T, Vector3> position)
+    {
+        Reserve(items.Count);
+        _count = items.Count;
+        for (int i = 0; i < _count; i++)
+        {
+            var at = position(items[i]);
+            _cells[i] = CellOf(at.X, at.Z);
+            _slots[i] = i;
+        }
+
+        SortByCellAndSlot(slotsAscending: true);
+        for (int k = 0; k < _count; k++)
+        {
+            var at = position(items[_slots[k]]);
+            (_x[k], _z[k]) = (at.X, at.Z);
+        }
+    }
+
+    /// <summary>
     /// The cell column and row of a point (the cell <see cref="Build"/> files it in).
     /// </summary>
     internal (int X, int Z) Cell(Vector3 at) => (Index(at.X), Index(at.Z));

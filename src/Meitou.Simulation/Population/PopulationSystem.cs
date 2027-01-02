@@ -148,6 +148,10 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
     /// </summary>
     readonly NestRespawn _nestRespawn;
     /// <summary>
+    /// Contract offers and multipliers for generic bar squads, shared with the town builder.
+    /// </summary>
+    internal MercenaryBands Mercenaries { get; }
+    /// <summary>
     /// The server's bar recruit respawn (<see cref="World.BarRecruitRespawnHours"/>): depleted generic bar squads are replenished.
     /// </summary>
     readonly BarRecruitRespawn _barRecruits;
@@ -337,6 +341,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         _bosses = new BossRespawn(this, data);
         _guards = new BossGuards(this, data, _bosses, _vendors);
         _nestRespawn = new NestRespawn(this, data, this._settings);
+        Mercenaries = new MercenaryBands(data);
         _barRecruits = new BarRecruitRespawn(this, data);
         _redress = new NpcRedress(this, data, _assembly);
         _recovery = new NpcRecovery(this, data);
@@ -1929,11 +1934,14 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         // code mod's guests (docs/game/factions-squads-towns.md "Town residents").
         var owned = _data.PlayerOwnedIn(world, site.Index);
         var admit = _data.ResidentAdmit(site.Index, _data.PlayerFactionAt(world, site.Index));
+        var rates = MercenaryRates.Of(world);
         var customizers = CustomizersOf(world);
         long tick = world.Tick;
+        BuiltTown RollTown() => BuildTown(site, loadId, seed, walk, held, owned, admit, customizers, tick, rates);
+
         if (_work is null)
         {
-            CommitTown(world, BuildTown(site, loadId, seed, walk, held, owned, admit, customizers, tick), state, drain: true);
+            CommitTown(world, RollTown(), state, drain: true);
         }
         else
         {
@@ -1945,7 +1953,7 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
             {
                 readShapes?.Invoke();
                 readSight?.Invoke();
-                _built.Enqueue(BuildTown(site, loadId, seed, walk, held, owned, admit, customizers, tick));
+                _built.Enqueue(RollTown());
             }
         }
     }
@@ -3445,6 +3453,8 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         }
 
         squad.SpawnSize = squad.Members.Count;
+        CityAssault.Train(world, squad);
+
         if (squad.Leader.IsNone)
         {
             squad.Leader = SquadRegistry.Successor(squad.Members, table);

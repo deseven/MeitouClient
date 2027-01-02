@@ -71,7 +71,9 @@ public sealed partial class World
             string title = board.Contract.Signal == HiredAllySignal ? "Bodyguard Contract" : "Base Defence Contract";
             lines.Add(new(FactionInfoKind.Name, title, factionName(squad.Faction) ?? ""));
             if (ProtectedName(board) is { } name) lines.Add(new(FactionInfoKind.Detail, "-Protecting:", name));
-            lines.Add(new(FactionInfoKind.Detail, "-Expires in:", "", board.ContractEnd - GameHours));
+            if (GameHours >= board.ContractEnd && Construction.MercenaryGuard.Retained(this, board))
+                lines.Add(new(FactionInfoKind.Detail, "Est. daily upkeep", Construction.MercenaryGuard.Rate(this).ToString()));
+            else lines.Add(new(FactionInfoKind.Detail, "-Expires in:", "", board.ContractEnd - GameHours));
             lines.Add(new(FactionInfoKind.Rule, "-----------"));
         }
 

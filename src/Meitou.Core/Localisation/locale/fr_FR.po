@@ -11449,8 +11449,29 @@ msgstr "Apparition des assaillants près des avant-postes"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "À la fin du compte à rebours, les assaillants apparaissent aux abords de l’avant-poste visé et approchent à pied."
 
+msgid "Keep mercenaries"
+msgstr "Garder les mercenaires"
+
+msgid "Mercenary squads"
+msgstr "Escouades de mercenaires"
+
+msgid "{1,num} × c.{2,num}/day"
+msgstr "{1,num} × c.{2,num}/jour"
+
+msgid "Keep hired guards here after their contracts expire. Each squad costs c.{1,num} per day. Guards leave if you stop paying."
+msgstr "Les gardes engagés restent ici à la fin de leur contrat. Chaque escouade coûte c.{1,num} par jour. Si vous cessez de payer, les gardes s’en vont."
+
+msgid "Only hired guards cost upkeep at outposts."
+msgstr "Dans les avant-postes, seuls les gardes engagés entraînent des frais d’entretien."
+
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Des renforts d’élite attaquent {1} !"
+
 msgid "Raid strength"
 msgstr "Force des raids"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "La force des raids augmente de {1} % par niveau et par avant-poste supplémentaire, jusqu’à {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Chaque avant-poste supplémentaire renforce les raids de {1} %, jusqu’à {2}."
@@ -17057,8 +17078,35 @@ msgstr "Les raids hostiles ne ciblent pas une faction sans joueur en ligne."
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "Les PNJ ne forcent pas les portes, portails, murs ou serrures pour entrer dans la base d'une faction hors ligne."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Les raids recrutent 50 % de combattants en plus par avant-poste supplémentaire de la faction ou par niveau de la cible, jusqu'au triple."
+msgid "Combined"
+msgstr "Combiné"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "Le mode combiné augmente le nombre d’assaillants de 50 % par avant-poste supplémentaire et par niveau de la cible, jusqu’à cinq fois l’effectif habituel."
+
+msgid "City raids"
+msgstr "Raids sur les villes"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Les avant-postes de niveau 3 affrontent des troupes d’élite, des assauts plus violents et une seconde vague."
+
+msgid "Mercenary spawns"
+msgstr "Apparition de mercenaires"
+
+msgid "Multiplier for the number of mercenary bands available for hire."
+msgstr "Multiplicateur du nombre de groupes de mercenaires à engager."
+
+msgid "Mercenary squad size"
+msgstr "Taille des escouades de mercenaires"
+
+msgid "Multiplier for the number of fighters in each new mercenary band."
+msgstr "Multiplicateur du nombre de combattants dans chaque nouveau groupe de mercenaires."
+
+msgid "Mercenary upkeep"
+msgstr "Solde des mercenaires"
+
+msgid "Daily cats per squad guarding an outpost permanently. Set to 0 to disable permanent contracts."
+msgstr "Solde quotidienne en cats par escouade affectée à la garde permanente d’un avant-poste. Réglez sur 0 pour désactiver les contrats permanents."
 
 msgid "No war on offline factions"
 msgstr "Pas de guerre contre les factions hors ligne"

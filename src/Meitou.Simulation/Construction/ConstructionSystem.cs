@@ -1057,6 +1057,20 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
             case SetSiteAccessTier access:
                 ApplyAccessTier(world, reg, faction, access);
                 break;
+            default:
+                ApplyTownSetting(world, command, faction);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Settings for the issuing faction's towns. Renewals apply only to active player-built outposts on servers that offer them.
+    /// </summary>
+    static void ApplyTownSetting(World world, SimCommand command, int faction)
+    {
+        var reg = world.Buildings;
+        switch (command)
+        {
 
             // The panel enables its name box and tick only for a town of the player's faction (FUN_140722de0).
             case RenameTown rename:
@@ -1073,6 +1087,12 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
                 if (reg.FindTown(vis.Town) is { } tradeOutpost && tradeOutpost.Owner == faction)
                     tradeOutpost.TradeVisibility = vis.Visibility;
 
+                break;
+            case SetKeepMercenaries guards:
+                if (MercenaryGuard.Rate(world) <= 0 || reg.FindTown(guards.Town) is not { } town) return;
+                if (!TownLookup.IsOwnedOutpost(world, town, faction) || town.KeepMercenaries == guards.Keep) return;
+
+                town.KeepMercenariesSince = guards.Keep ? world.GameHours : -1;
                 break;
             case SetTownAllyBuildAccess build:
                 if (Enum.IsDefined(build.Access) && reg.FindTown(build.Town) is { } buildOutpost && buildOutpost.Owner == faction)

@@ -21,13 +21,14 @@ internal readonly record struct PlotRaids(RaidScaling Rule, int Count, int Lowes
     {
         RaidScaling.Outposts => Loc.Tr("Each extra outpost adds {1}% to raid strength, up to {2}.", RaidStrength.Step * 100, Maximum),
         RaidScaling.Tier => Loc.Tr("Each tier adds {1}% to raids on that outpost.", RaidStrength.Step * 100),
+        RaidScaling.Combined => Loc.Tr("Each tier and each extra outpost adds {1}% to raid strength, up to {2}.", RaidStrength.Step * 100, Maximum),
         _ => Loc.Tr("Raids use the server's base strength."),
     };
 
     /// <summary>
     /// The largest multiplier based on outpost count.
     /// </summary>
-    static string Maximum => Format(RaidStrength.Multiplier(RaidScaling.Outposts, RaidStrength.OutpostLimit, 0));
+    string Maximum => Format(RaidStrength.Multiplier(Rule, RaidStrength.CountLimit(Rule), 0));
 
     /// <summary>
     /// All current outposts share one multiplier unless their tiers give different results.
