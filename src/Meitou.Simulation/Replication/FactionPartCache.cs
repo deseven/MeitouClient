@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
+using Meitou.Simulation.Publishing;
 
 namespace Meitou.Simulation.Replication;
 
@@ -37,14 +38,52 @@ internal sealed class FactionPartCache
     (long Revision, int Count, string[] Sites) _machineSites = (-1, -1, []);
 
     /// <summary>
-    /// Cached zone key per machine site, keyed by (<see cref="MachineRegistry.Revision"/>, <see cref="Construction.BuildingRegistry.Revision"/>).
+    /// Cached zone key per machine site, keyed by (<see cref="MachineRegistry.Revision"/>, <see cref="MachineRegistry.ZoneMoves"/>).
     /// </summary>
-    (long Machines, long Buildings, ZoneIndex? Zones) _machineZones = (-1, -1, null);
+    (long Machines, long Crossings, ZoneIndex? Zones) _machineZones = (-1, -1, null);
 
     /// <summary>
-    /// Machine zones for a full split by site and an incremental split by zone. Places follow registry order and are frozen for send workers.
+    /// Frozen inputs for the full split by site and the incremental split by zone. The encoder builds only the index it needs.
     /// </summary>
-    internal sealed record ZoneIndex(Dictionary<string, int> BySite, Dictionary<int, List<int>> Places);
+    internal sealed class ZoneIndex(IReadOnlyList<string> sites, int[] keys)
+    {
+        /// <summary>
+        /// A capture can be read concurrently by several consumers.
+        /// </summary>
+        readonly Lazy<Dictionary<string, int>> _bySite = new(() =>
+        {
+            var found = new Dictionary<string, int>(keys.Length, StringComparer.Ordinal);
+            for (int i = 0; i < keys.Length; i++) found[sites[i]] = keys[i];
+
+            return found;
+        });
+
+        /// <summary>
+        /// Group the immutable zone keys off the tick thread.
+        /// </summary>
+        readonly Lazy<Dictionary<int, List<int>>> _places = new(() =>
+        {
+            var groups = new Dictionary<int, List<int>>();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (!groups.TryGetValue(keys[i], out var places)) groups[keys[i]] = places = [];
+
+                places.Add(i);
+            }
+
+            return groups;
+        });
+
+        /// <summary>
+        /// Full lookup for a first frame or a direct site query. Ordinary server deltas never allocate the map of every site.
+        /// </summary>
+        internal Dictionary<string, int> BySite => _bySite.Value;
+
+        /// <summary>
+        /// Machine places in registry order within each zone.
+        /// </summary>
+        internal Dictionary<int, List<int>> Places => _places.Value;
+    }
 
     /// <summary>
     /// The owners and access tiers at each place in <see cref="MachineSites"/>.
@@ -109,26 +148,23 @@ internal sealed class FactionPartCache
     }
 
     /// <summary>
-    /// The zone key of each machine's site, reused while machines and buildings have not changed.
+    /// The zone key of each machine site, reused while the registry order and machine zones hold.
     /// </summary>
-    public ZoneIndex MachineZones(World world)
+    public ZoneIndex MachineZones(World world, IReadOnlyList<string> sites)
     {
-        long mRev = world.Machines.Revision, bRev = world.Buildings.Revision;
-        if (_machineZones.Machines == mRev && _machineZones.Buildings == bRev && _machineZones.Zones is { } known) return known;
+        long mRev = world.Machines.Revision, crossings = world.Machines.ZoneMoves;
+        if (_machineZones.Machines == mRev && _machineZones.Crossings == crossings && _machineZones.Zones is { } known)
+            return known;
 
         var all = world.Machines.All;
-        var zones = new ZoneIndex(new(all.Count, StringComparer.Ordinal), []);
-        for (int i = 0; i < all.Count; i++)
-        {
-            var m = all[i];
-            int zone = MachineRegistry.ZoneOf(m);
-            zones.BySite[m.Site] = zone;
-            if (!zones.Places.TryGetValue(zone, out var places)) zones.Places[zone] = places = [];
+        var keys = new int[all.Count];
+        for (int i = 0; i < all.Count; i++) keys[i] = MachineRegistry.ZoneOf(all[i]);
 
-            places.Add(i);
-        }
+        // A world without a production system can hold machines without publishing views.
+        if (all.Count != sites.Count) sites = [.. all.Select(static m => m.Site)];
 
-        _machineZones = (mRev, bRev, zones);
+        var zones = new ZoneIndex(sites, keys);
+        _machineZones = (mRev, crossings, zones);
         return zones;
     }
 
@@ -225,13 +261,10 @@ internal sealed class FactionPartCache
         }
 
         if (changed.Length < machines.Count) changed = new bool[machines.Count * 2];
-        _changedIndices.Clear();
-        for (int i = 0; i < machines.Count; i++)
-        {
-            bool diff = i >= before.Count || !ReferenceEquals(before[i], machines[i]);
-            changed[i] = diff;
-            if (diff) _changedIndices.Add(i);
-        }
+        else Array.Clear(changed, 0, machines.Count);
+
+        BlockList<MachineSnapshot>.CollectChanges(before, machines, _changedIndices);
+        foreach (int i in _changedIndices) changed[i] = true;
 
         _published = (machines, number + 1, changed);
         _changedOwners = null;

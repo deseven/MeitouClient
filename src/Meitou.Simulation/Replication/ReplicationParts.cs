@@ -160,9 +160,9 @@ public sealed class ReplicationParts
     public int MachineZone(string site) => MachineZones().BySite.GetValueOrDefault(site);
 
     /// <summary>
-    /// The zone key of each machine's site, reused while machines and buildings have not changed.
+    /// The zone key of each machine's site, reused until a registry edit or zone crossing.
     /// </summary>
-    internal FactionPartCache.ZoneIndex MachineZones() => _machineZones ??= _world.FactionParts.MachineZones(_world);
+    internal FactionPartCache.ZoneIndex MachineZones() => _machineZones ??= _world.FactionParts.MachineZones(_world, MachineSites);
 
     /// <summary>
     /// Frozen per-zone ground item revisions for <see cref="SpatialLists"/>.

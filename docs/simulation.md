@@ -168,7 +168,10 @@ at the last attempt. A stable return or a new world resets the threshold.
 (`ProductionSystem.ServerMachineTicks`). **Observed** in `ProductionSystem.Power`. Servers check machine state every four ticks and cache unframed NPC output
 for sixteen. Towns rotate over at most thirty ticks. Unchanged generation, draws, battery rates and starting mode reuse the installed grants.
 Fuel and flowing batteries advance every tick. Idle banks wake on edits, membership, ownership or research changes.
-Occupied skeleton beds and racks restore their operator counts after each reset. An idle machine's published view is compared every fourth publish (`MachineRegistry.ServerViewTurns`).
+Occupied skeleton beds and racks restore their operator counts after each reset.
+**Observed** in `MachineRegistry.MakeServerViews` and `BlockList.CollectChanges`. On a stable server list each publish visits one quarter
+of the machines plus those with operators this tick or last. Operator count changes maintain the extra set. A zone crossing marks both
+zones even between turns. Repeated publishes check all machines. Faction updates skip shared blocks when comparing views.
 **Observed** in `WorkSiteViews` and `SiteSnapshots`. The server gathers work sites every six ticks. After site-specific updates it checks those sites
 and one sixteenth of the rest per update. A registry change or a repeated publish with changes checks all sites.
 Each squad's board, new minds and held seats are looked at every fourth tick (`AiSystem.ServerSquadTurns`), an NPC gunner's post too (`TurretManning.KeepsGun`).
