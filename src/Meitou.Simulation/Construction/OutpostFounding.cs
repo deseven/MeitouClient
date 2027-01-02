@@ -8,7 +8,7 @@ namespace Meitou.Simulation.Construction;
 /// <summary>
 /// Prices the net increase in active outposts after wall placement, adoption and merges. No build orders leave the batch until it is paid.
 /// </summary>
-internal sealed class OutpostFounding(OutpostPrices prices, int before, Action rollback)
+internal sealed class OutpostFounding(OutpostPrices prices, OutpostPrices founding, int before, Action rollback)
 {
     /// <summary>
     /// Only a player order containing a potential town founder or a wall needs a reversible placement.
@@ -16,10 +16,10 @@ internal sealed class OutpostFounding(OutpostPrices prices, int before, Action r
     internal static OutpostFounding? Begin(World world, ConstructionSystem construction, PlayerSeat seat, PlaceBuildings order)
     {
         seat.OutpostQuote = null;
-        if (world.Players.Mode != PlayerMode.FreeClans || OutpostPrices.For(world) is not { } prices) return null;
+        if (world.Players.Mode != PlayerMode.FreeClans || OutpostPrices.For(world) is not { } prices || OutpostPrices.FoundingFor(world) is not { } founding) return null;
         if (!order.Plans.Any(p => construction.Data(p.Record) is { CreatesPlayerTown: true } or { LinksTogether: true })) return null;
 
-        return new(prices, TownLookup.CountOutposts(world, seat.Faction.Index), world.Buildings.PlacementRollback());
+        return new(prices, founding, TownLookup.CountOutposts(world, seat.Faction.Index), world.Buildings.PlacementRollback());
     }
 
     /// <summary>
@@ -37,7 +37,7 @@ internal sealed class OutpostFounding(OutpostPrices prices, int before, Action r
         if (after <= before) return true;
 
         long fee = 0;
-        for (int i = before; i < after; i++) fee += OutpostPrices.Founding(i);
+        for (int i = before; i < after; i++) fee += founding.Founding(i);
 
         if (order.QuoteRequest != 0)
         {

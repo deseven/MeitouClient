@@ -225,6 +225,11 @@ sealed class GameOptions
     public Simulation.OutpostPrices? OutpostUpkeep { get; set; }
 
     /// <summary>
+    /// Founding fees by existing outpost count, or null for the default schedule.
+    /// </summary>
+    public Simulation.OutpostPrices? OutpostFounding { get; set; }
+
+    /// <summary>
     /// Charge property and outpost upkeep at midnight even when the faction has no online member (<c>--offline-upkeep</c>).
     /// </summary>
     public bool OfflineUpkeep { get; set; }
@@ -1301,7 +1306,8 @@ sealed class GameOptions
           --market-order-expiry <d>  with --server: expire inactive player shop buy orders after d real days, 0-3650 (default 0: off, proposed 7)
           --hide-unfunded-buy-orders with --server: hide unfunded buy orders and cap advertised counts to affordable units
           --suspend-abandoned-shops  with --server: suspend shops of inactive or dissolved factions using --abandoned-house-reclaim days
-          --outpost-upkeep <a,b,c,d> with --server: base daily cats by tier (Clans 1000,2000,3000,5000 + expansion and founding fees, 0 disables all)
+          --outpost-upkeep <a,b,c,d> with --server: base daily cats by tier (Clans 1000,2000,3000,5000 + expansion, 0 disables all outpost fees)
+          --outpost-founding <a,b,c,d> with --server: founding fees by existing outpost count (default 25000,100000,250000,500000, 0 disables founding fees only)
           --town-property-upkeep <pct> with --server: daily % upkeep on player-owned NPC-town real estate, 0-100 (default 2, 0 disables)
           --offline-upkeep           with --server: charge property and outpost upkeep even when the faction is offline
           --no-offline-rent          with --server: skip recurring house and inn rent while the tenant is offline
@@ -1861,6 +1867,9 @@ sealed class GameOptions
             case "--outpost-upkeep":
                 g.OutpostUpkeep = ParseOutpostUpkeep(Next());
                 break;
+            case "--outpost-founding":
+                g.OutpostFounding = ParseOutpostFounding(Next());
+                break;
             case "--town-property-upkeep":
                 g.TownPropertyUpkeep = ParseTaxPercent(Next(), a);
                 break;
@@ -2362,6 +2371,12 @@ sealed class GameOptions
         ?? throw new ArgumentException("--outpost-upkeep expects four non-negative whole numbers separated by commas, or 0");
 
     /// <summary>
+    /// The prices of <c>--outpost-founding</c>'s <paramref name="value"/>; throws for one that is none.
+    /// </summary>
+    static Simulation.OutpostPrices ParseOutpostFounding(string value) => ReadOutpostUpkeep(value)
+        ?? throw new ArgumentException("--outpost-founding expects four non-negative whole numbers separated by commas, or 0");
+
+    /// <summary>
     /// Four whole-cat prices in ascending tier order, or a single zero to disable all tiers; null for any other text.
     /// </summary>
     internal static Simulation.OutpostPrices? ReadOutpostUpkeep(string value)
@@ -2566,6 +2581,7 @@ sealed class GameOptions
             SuspendAbandonedShops = SuspendAbandonedShops,
             TownPropertyUpkeepOverride = TownPropertyUpkeep,
             OutpostUpkeep = OutpostUpkeep,
+            OutpostFounding = OutpostFounding,
             OfflineUpkeep = OfflineUpkeep,
             NoOfflineRent = NoOfflineRent,
             RentGraceHours = RentGraceHours ?? defaults.RentGraceHours,

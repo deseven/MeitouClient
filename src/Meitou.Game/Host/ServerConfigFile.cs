@@ -57,7 +57,7 @@ static class ServerConfigFile
         ("--daily-npc-wages", false), ("--npc-shopping-allowance", true), ("--npc-consume-purchases", false),
         ("--npc-price-ceiling", true), ("--market-order-expiry", true), ("--hide-unfunded-buy-orders", false),
         ("--suspend-abandoned-shops", false),
-        ("--town-property-upkeep", true), ("--outpost-upkeep", true), ("--offline-upkeep", false), ("--town-house-buyback", true),
+        ("--town-property-upkeep", true), ("--outpost-upkeep", true), ("--outpost-founding", true), ("--offline-upkeep", false), ("--town-house-buyback", true),
         ("--no-offline-rent", false), ("--rent-grace-hours", true), ("--real-day-billing", false),
         ("--boss-attack-slots", true), ("--boss-respawn", true), ("--boss-leash", true), ("--vendor-leash", true), ("--boss-guards", true),
         ("--boss-guard-respawn", true), ("--nest-respawn", true), ("--relocate-nests", false), ("--loot-respawn", true), ("--guard-lab-loot", false),

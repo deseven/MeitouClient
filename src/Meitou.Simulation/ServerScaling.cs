@@ -318,6 +318,12 @@ public sealed record ServerScaling
     public OutpostPrices? OutpostUpkeep { get; init; }
 
     /// <summary>
+    /// Founding fee per outpost count (1st, 2nd, 3rd, 4th and later). Null selects the default schedule; all zero disables founding fees
+    /// while keeping daily upkeep.
+    /// </summary>
+    public OutpostPrices? OutpostFounding { get; init; }
+
+    /// <summary>
     /// Charge property and outpost upkeep at midnight even when the faction has no online member (<c>--offline-upkeep</c>; default off).
     /// </summary>
     public bool OfflineUpkeep { get; init; }

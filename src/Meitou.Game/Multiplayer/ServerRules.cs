@@ -460,10 +460,19 @@ static class ServerRules
             Loc.Mark("The most houses one faction may own or rent in a town (0: no limit)."))
             with { Whole = true, Category = ServerRuleCategory.Economy, BaseGame = "0" },
         new("--outpost-upkeep", ServerRuleKind.Text, ServerRuleScope.Both, Loc.Mark("Outpost upkeep"),
-            Loc.Mark("Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."))
+            Loc.Mark("Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."))
         {
             Default = OutpostPrices.Clans.Option,
             CoopDefault = "0",
+            BaseGame = "0",
+            TakesText = static value => Host.GameOptions.ReadOutpostUpkeep(value) is not null,
+            EffectiveValue = static (value, _) => Host.GameOptions.ReadOutpostUpkeep(value) is { Tier0: 0, Tier1: 0, Tier2: 0, Tier3: 0 } ? "0" : value,
+            Category = ServerRuleCategory.Economy,
+        },
+        new("--outpost-founding", ServerRuleKind.Text, ServerRuleScope.Clans, Loc.Mark("Outpost founding fees"),
+            Loc.Mark("One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."))
+        {
+            Default = OutpostPrices.FoundingFees.Option,
             BaseGame = "0",
             TakesText = static value => Host.GameOptions.ReadOutpostUpkeep(value) is not null,
             EffectiveValue = static (value, _) => Host.GameOptions.ReadOutpostUpkeep(value) is { Tier0: 0, Tier1: 0, Tier2: 0, Tier3: 0 } ? "0" : value,

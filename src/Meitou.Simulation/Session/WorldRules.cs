@@ -312,6 +312,11 @@ public sealed record WorldRules
     public OutpostPrices? OutpostUpkeep { get; init; }
 
     /// <summary>
+    /// Active founding fees by existing outpost count, null when outpost charges are disabled.
+    /// </summary>
+    public OutpostPrices? OutpostFounding { get; init; }
+
+    /// <summary>
     /// Share of the current city price paid for a voluntary house return, in percent.
     /// </summary>
     public float TownHouseBuybackPercent { get; init; }
@@ -417,6 +422,7 @@ public sealed record WorldRules
         Landlords = world.Landlords,
         TownPropertyUpkeepPercent = world.Settings.Server?.TownPropertyUpkeepFor(world.Players.Mode) ?? 0,
         OutpostUpkeep = OutpostPrices.For(world),
+        OutpostFounding = OutpostPrices.FoundingFor(world),
         TownHouseBuybackPercent = world.Settings.Server?.TownHouseBuybackFor(world.Players.Mode) ?? 0,
         RaidScaling = Population.RaidStrength.Rule(world),
         LogoutSeconds = world.Settings.Server?.LogoutSeconds ?? 0,

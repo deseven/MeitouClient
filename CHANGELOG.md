@@ -5,6 +5,12 @@ notes and refuses to release a version without one: add a `## vX.Y.Z` section be
 `### Category` subheadings (as in `v0.37.0`, e.g. `### Multiplayer`, `### Gameplay and controls`, `### Graphics and loading`) rather
 than inline `Category:` prefixes.
 
+## Unreleased
+
+### Multiplayer and dedicated servers
+
+- Dedicated servers can set Clans outpost founding fees with `--outpost-founding` / `outpostFounding` (default unchanged; `0` disables founding fees only).
+
 ## v0.64.0
 
 ### Multiplayer and dedicated servers
