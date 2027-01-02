@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Meitou.Data.World;
+using Meitou.Simulation.Player;
 using Meitou.Simulation.Replication.Protocol;
 
 namespace Meitou.Simulation.Replication.Hub;
@@ -177,6 +178,13 @@ sealed class FanOut(HubSettings settings, HubStats stats, ThreadScheduler thread
         int faction = client.FactionIndex;
         if (seat is null || !connection.IsOpen || !send.Holds(seat.Id, faction)) return;
 
+        var view = seat.ViewPosition ?? client.FallbackView;
+        int? camera = view is { } at ? ZoneKeys.KeyAt(at.X, at.Z) : null;
+        var own = send.OwnZones(faction);
+        CollectZones(worker.Wanted, camera, own);
+
+        if (!catchUp && connection.SupportsDatagrams && !send.Paused) SendMotion(client, send, seat, faction, worker);
+
         if (!MayServe(client, catchUp))
         {
             client.Lag.Observe(client, send, seat.Id, sent: false);
@@ -197,7 +205,7 @@ sealed class FanOut(HubSettings settings, HubStats stats, ThreadScheduler thread
         WriteGlobal(client, send, frame);
         WriteFaction(client, faction, send, frame);
         WriteSeat(client, seat.Id, send, frame);
-        WriteZones(client, faction, seat.ViewPosition ?? client.FallbackView, send, zones, worker);
+        WriteZones(client, camera, own, send, zones, worker);
         WriteEvents(client, faction, seat.Id, worker);
 
         // A seat transfer during the encode must not consume the new faction's resync or enqueue a mix of private streams.
@@ -209,7 +217,25 @@ sealed class FanOut(HubSettings settings, HubStats stats, ThreadScheduler thread
         }
 
         bool sent = Queue(client, send, frame.Message);
+        if (sent) stats.Segments.NoteFrame(frame.Payloads);
+
         client.Lag.Observe(client, send, seat.Id, sent);
+    }
+
+    /// <summary>
+    /// Give an established client a small position update even when the reliable stream has to wait.
+    /// Check the seat again after encoding, as for the private streams.
+    /// </summary>
+    void SendMotion(HubClient client, ReplicationSend send, PlayerSeat seat, int faction, Worker worker)
+    {
+        if (client.NeedsResync || client.Base?.Epoch != send.Epoch || faction < 0) return;
+        if (client.BaselineFaction != faction || client.BaselineSeat != seat.Id) return;
+
+        var writer = worker.PayloadWriter;
+        if (!MotionPacket.Write(writer, send, faction, client.Zones, worker.Wanted)) return;
+        if (client.Seat != seat || client.FactionIndex != faction || client.NeedsResync) return;
+
+        if (client.Connection.TrySendUnreliable(writer.Written)) stats.Segments.NoteMotion(writer.Length);
     }
 
     /// <summary>
@@ -381,22 +407,24 @@ sealed class FanOut(HubSettings settings, HubStats stats, ThreadScheduler thread
     }
 
     /// <summary>
-    /// The zones round <paramref name="view"/> and round the client's own characters that have content: a leave for each the client held and no longer
-    /// takes in, then a keyframe for each it does not hold (or holds no baseline of, after a restart, or one its last send lacks) and a delta from its
-    /// last send (when not empty) for each it does.
+    /// The camera and own squad coverage shared by disposable samples and reliable snapshots.
     /// </summary>
-    static void WriteZones(HubClient client, int faction, System.Numerics.Vector3? view, ReplicationSend send, IReadOnlySet<int> zones, Worker worker)
+    static void CollectZones(HashSet<int> wanted, int? camera, IReadOnlyList<int> own)
     {
-        int? camera = view is { } at ? ZoneKeys.KeyAt(at.X, at.Z) : null;
-        var own = send.OwnZones(faction);
-        worker.Wanted.Clear();
+        wanted.Clear();
         if (camera is { } centre)
         {
-            foreach (int key in ZoneKeys.Neighbours(centre)) worker.Wanted.Add(key);
+            foreach (int key in ZoneKeys.Neighbours(centre)) wanted.Add(key);
         }
 
-        for (int i = 0; i < own.Count; i++) worker.Wanted.Add(own[i]);
+        for (int i = 0; i < own.Count; i++) wanted.Add(own[i]);
+    }
 
+    /// <summary>
+    /// Adds building coverage, leaves and the keyframe or delta of each wanted zone.
+    /// </summary>
+    static void WriteZones(HubClient client, int? camera, IReadOnlyList<int> own, ReplicationSend send, IReadOnlySet<int> zones, Worker worker)
+    {
         ZoneKeys.CollectBuildings(worker.Buildings, camera, own);
         foreach (int key in worker.Buildings) worker.Wanted.Add(key);
 

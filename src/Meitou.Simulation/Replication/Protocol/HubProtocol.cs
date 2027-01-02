@@ -426,6 +426,11 @@ public enum ServerMessage : byte
     Frame = 2,
 
     /// <summary>
+    /// A disposable sample of visible player positions. Never part of the reliable frame baseline.
+    /// </summary>
+    Motion = 20,
+
+    /// <summary>
     /// The hello was refused (a string, the reason); the connection closes after it.
     /// </summary>
     Reject = 3,
@@ -1133,8 +1138,9 @@ public static class HubProtocol
     /// <see cref="Progression.ProgressionView.CustomTitles"/>, <see cref="ChatLine.CustomTitle"/>).
     /// Version 178 adds a crafting bill's count per round of a repeating queue (<see cref="Production.CraftBill.Amount"/>).
     /// Version 179 carries the private founding quote and its acceptance in PlaceBuildings.
+    /// Version 180 encodes global machine site order as forward ranges and adds independent player motion samples.
     /// </summary>
-    public const int Version = 179;
+    public const int Version = 180;
 
     /// <summary>
     /// A different player already uses this exact name on the dedicated server.

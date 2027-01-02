@@ -197,6 +197,9 @@ sealed unsafe class SteamP2PConnection : IConnection
     }
 
     /// <inheritdoc />
+    public bool SupportsDatagrams => true;
+
+    /// <inheritdoc />
     public UnreliableHandler? UnreliableReceived
     {
         get => Volatile.Read(ref _unreliableReceived);
@@ -281,7 +284,7 @@ sealed unsafe class SteamP2PConnection : IConnection
             if (!taken && _inbound.Bytes > MaxInboundBytes / 2) return;
 
             Interlocked.Add(ref _bytesReceived, body.Length);
-            if (!taken) _inbound.TryWrite(body);
+            if (!taken) _inbound.TryWrite(body, datagram: true);
             return;
         }
 

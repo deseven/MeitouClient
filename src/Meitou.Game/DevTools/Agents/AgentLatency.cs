@@ -119,13 +119,18 @@ sealed class AgentLatency(GameHost host)
     string NetJson()
     {
         double? rtt = host.Session.RoundTripSeconds;
-        var (jitter, delay) = (host.Session as Host.Replica.ReplicaSession)?.Buffering ?? (0, 0);
+        var replica = host.Session as Host.Replica.ReplicaSession;
+        var (jitter, delay) = replica?.Buffering ?? (0, 0);
+        var motion = replica?.MotionStats ?? default;
         return JsonSerializer.Serialize(new
         {
             replica = rtt is not null,
             rttMs = Math.Round((rtt ?? 0) * 1000, 1),
             jitterMs = Math.Round(jitter * 1000, 1),
             bufferMs = Math.Round(delay * 1000, 1),
+            motionSamples = motion.Samples,
+            extendedFrames = motion.Extended,
+            assistedFrames = motion.Assisted,
         });
     }
 

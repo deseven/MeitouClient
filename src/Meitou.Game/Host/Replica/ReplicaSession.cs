@@ -238,8 +238,18 @@ public sealed class ReplicaSession : ClientSession
     /// </summary>
     readonly NpcMotion _npcMotion = new();
 
+    /// <summary>
+    /// Continues an established walk across a brief gap at the end of the reliable picture buffer.
+    /// </summary>
+    readonly PlayerMotion _players = new();
+
+    /// <summary>
+    /// Samples received, frames extended and frames with a usable datagram, for the latency probe.
+    /// </summary>
+    internal (long Samples, long Extended, long Assisted) MotionStats => (_connection.MotionSamples, _players.Extended, _players.Assisted);
+
     /// <inheritdoc/>
-    public override Vector3 VisualOffset(CharacterId id) => _walk.OffsetOf(id) + _npcMotion.Offset(id, _alpha);
+    public override Vector3 VisualOffset(CharacterId id) => _walk.OffsetOf(id) + _npcMotion.Offset(id, _alpha) + _players.Offset(id);
 
     /// <summary>
     /// The frame the interface and the effects read: the server's with the echo.
@@ -668,6 +678,10 @@ public sealed class ReplicaSession : ClientSession
 
         SettlePredictions();
         _walk.Advance(realSeconds, Simulation.IsPaused ? 0 : Simulation.Speed, _frame.Previous, _frame.Current, _alpha);
+
+        bool newest = recent.Count > 0 && recent[^1].Sequence == _frame.Sequence;
+        _players.Advance(_frame, _alpha, newest, realSeconds, _timeline.SecondsPerTick, _connection.Motion, _walk);
+
         _visualClock.Advance(realSeconds, _frame.Epoch, Simulation.IsPaused, Simulation.Speed, _frame.Previous, _frame.Current, _alpha,
             Clock.GameSeconds);
         SettleVote(CurrentSnapshot);
@@ -776,6 +790,7 @@ public sealed class ReplicaSession : ClientSession
         _npcMotion.Take(latest.Current);
         var animated = WithAnimations(latest);
         _frame = WithRagdolls(animated);
+        _players.Take(_frame);
         _shown = null;
         if (latest.Epoch != _cameraEpoch) FollowNewWorld(latest);
         else if (latest.Current.Viewer.Faction != _cameraFaction) FollowNewFaction(latest.Current);

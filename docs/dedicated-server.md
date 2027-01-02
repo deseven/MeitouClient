@@ -87,6 +87,10 @@ covers everyone behind it (use `ban ... --no-ip`).
 **Engine**. Code: `src/Meitou.Game/Host/ServerHubHost.cs`, `src/Meitou.Game/Host/TickWindow.cs`, `src/Meitou.Game/Host/TickProfileText.cs`,
 `src/Meitou.Game/Host/ListenFailure.cs`.
 
+**Observed** in `FrameBuilder` and `SegmentStats`. Each hub report resets `peakB`, the largest payload byte totals in a queued frame
+during the interval. `key` groups all keyframe segments. The other peaks count global, zone, faction, seat and event payloads separately,
+after any compression and without headers. `motionB` counts all accepted movement datagram bytes over the interval.
+
 Every 10 seconds the hub writes two lines. The `hub` line holds the clients, the bytes sent, the capture, encode, fan-out and pump times, the
 sends and frames, the routes, the players' chat since the start (`chat <lines> lines <characters> characters`, [Server load](#web-administration)),
 and ends with `world tick <ms> ms`, the smoothed tick time. The `tickprof` line follows it: the world's tick profile

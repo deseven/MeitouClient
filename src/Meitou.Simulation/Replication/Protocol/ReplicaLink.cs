@@ -257,6 +257,11 @@ public sealed class ReplicaLink : IDisposable
     public event Action<VoicePacket>? VoiceReceived;
 
     /// <summary>
+    /// Visual position samples on a datagram transport. Bots do not subscribe or decode them.
+    /// </summary>
+    internal event Action<MotionPacket>? MotionReceived;
+
+    /// <summary>
     /// Raised on the pumping thread for each moderator's warning the server shows this player (docs/replication.md "Moderation").
     /// </summary>
     public event Action<HostWarning>? WarningReceived;
@@ -517,6 +522,11 @@ public sealed class ReplicaLink : IDisposable
                     return false;
                 case ServerMessage.Motd:
                     Volatile.Write(ref _motd, HubProtocol.ReadMotd(_reader));
+                    return false;
+                case ServerMessage.Motion:
+                    if (State == LinkState.Seated && message.Length <= IConnection.MaxUnreliableBytes)
+                        MotionReceived?.Invoke(MotionPacket.Read(_reader));
+
                     return false;
                 case ServerMessage.Voice:
                     VoiceReceived?.Invoke(HubProtocol.ReadServerVoice(_reader));

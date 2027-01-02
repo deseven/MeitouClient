@@ -237,9 +237,14 @@ public sealed class UdpConnection : IConnection
         if (!IsOpen || message.Length > IConnection.MaxUnreliableBytes) return false;
         if (_peer.ConnectionState != ConnectionState.Connected) return false;
 
+        if (message.Length > _peer.GetMaxSinglePacketSize(DeliveryMethod.Unreliable)) return false;
+
         _peer.Send(message, 0, DeliveryMethod.Unreliable);
         return true;
     }
+
+    /// <inheritdoc />
+    public bool SupportsDatagrams => true;
 
     /// <inheritdoc />
     public UnreliableHandler? UnreliableReceived
@@ -286,7 +291,7 @@ public sealed class UdpConnection : IConnection
 
     /// <summary>
     /// A message arrived on channel 0: reliable-ordered messages are queued for <see cref="TryReceive"/> (over-limit or backed-up closes the link);
-    /// unreliable voice datagrams are dropped silently if oversized or when the receive queue is over half full.
+    /// unreliable voice and motion datagrams are dropped silently if oversized or when the receive queue is over half full.
     /// </summary>
     internal void OnMessage(NetPacketReader reader, byte channel, DeliveryMethod method)
     {
@@ -318,7 +323,7 @@ public sealed class UdpConnection : IConnection
             return;
         }
 
-        if (_inbound.Bytes <= _options.MaxInboundBytes / 2) _inbound.TryWrite(bytes);
+        if (_inbound.Bytes <= _options.MaxInboundBytes / 2) _inbound.TryWrite(bytes, datagram: true);
     }
 
     /// <summary>

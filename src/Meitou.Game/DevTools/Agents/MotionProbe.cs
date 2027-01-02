@@ -78,13 +78,12 @@ sealed class MotionProbe(GameHost host, double seconds)
     }
 
     /// <summary>
-    /// Where the walker is drawn now: between the shown snapshots by the session's alpha.
+    /// The same position the follow camera and renderer use, including visual corrections.
     /// </summary>
     Vector3? DrawnPlace()
     {
-        var from = LatencyChecks.Find(host.Session.PreviousSnapshot, _walker);
         var to = LatencyChecks.Find(host.Session.CurrentSnapshot, _walker);
-        return from is null || to is null ? null : Vector3.Lerp(from.Position, to.Position, host.Session.SimulationAlpha);
+        return to is null ? null : host.Characters.DrawnPosition(to);
     }
 
     /// <summary>

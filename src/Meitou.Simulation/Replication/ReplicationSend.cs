@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Meitou.Data.World;
 using Meitou.Simulation.Player;
+using Meitou.Simulation.Replication.Protocol;
 
 namespace Meitou.Simulation.Replication;
 
@@ -127,6 +128,16 @@ public sealed class ReplicationSend
     #endregion
 
     #region Reading a send
+
+    /// <summary>
+    /// Player positions in the public part of a zone.
+    /// </summary>
+    internal MotionPoint[] ZoneMotion(int zone) => _zones.GetValueOrDefault(zone)?.Motion ?? [];
+
+    /// <summary>
+    /// Player positions visible exclusively through a faction overlay.
+    /// </summary>
+    internal MotionPoint[] RevealedMotion(int faction) => _factions.GetValueOrDefault(faction)?.RevealedMotion ?? [];
 
     /// <summary>
     /// Releases retained snapshot object references once a newer send has already encoded against this one. Overlays still shared with

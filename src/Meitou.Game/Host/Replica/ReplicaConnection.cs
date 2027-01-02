@@ -97,6 +97,26 @@ public sealed class ReplicaConnection : IDisposable
     readonly ReplicaLink _link;
 
     /// <summary>
+    /// Latest disposable sample accepted by the receive thread for the current reliable world.
+    /// </summary>
+    MotionPacket? _motion;
+
+    /// <summary>
+    /// Written by the same thread that applies reliable frames.
+    /// </summary>
+    long _motionSamples;
+
+    /// <summary>
+    /// The sample is immutable after publication. The display checks it against its own potentially older frame.
+    /// </summary>
+    internal MotionPacket? Motion => Volatile.Read(ref _motion);
+
+    /// <summary>
+    /// Number of newer movement samples received while seated.
+    /// </summary>
+    internal long MotionSamples => Interlocked.Read(ref _motionSamples);
+
+    /// <summary>
     /// Reads the events segments.
     /// </summary>
     readonly WorldEventDecoder _decoder;
@@ -183,6 +203,7 @@ public sealed class ReplicaConnection : IDisposable
         _link = new ReplicaLink(connection, playerName, records, new CommandWire(() => Mods?.Commands), hostToken, key, serverPassword);
         _decoder = new WorldEventDecoder(assets);
         _link.FrameApplied += OnFrame;
+        _link.MotionReceived += OnMotion;
         _link.ReplyReceived += OnReply;
         _link.HostAnswered += OnHostAnswered;
         _link.AdminAnswered += OnAdminAnswered;
@@ -411,6 +432,18 @@ public sealed class ReplicaConnection : IDisposable
     }
 
     /// <summary>
+    /// Discards reordered packets, including delayed packets from before a world or faction change.
+    /// </summary>
+    void OnMotion(MotionPacket packet)
+    {
+        if (_latest is not { } latest || latest.Timing.Epoch != packet.Epoch || latest.Current.Viewer.Faction != packet.Faction) return;
+        if (packet.Tick <= latest.Tick || packet.Tick <= (_motion?.Tick ?? -1)) return;
+
+        Volatile.Write(ref _motion, packet);
+        Interlocked.Increment(ref _motionSamples);
+    }
+
+    /// <summary>
     /// A frame was applied: its events are decoded and handed on, and its snapshot becomes the newest with the one before it.
     /// </summary>
     void OnFrame(WorldSnapshot snapshot, long tick, int epoch, IReadOnlyList<ReadOnlyMemory<byte>> events)
@@ -429,6 +462,9 @@ public sealed class ReplicaConnection : IDisposable
 
         _lastArrival = now;
         bool newWorld = _latest is null || (epoch != _epoch.Server && tick != _tick);
+        if (newWorld || _motion is { } sample && (sample.Tick <= tick || sample.Faction != snapshot.Viewer.Faction))
+            Volatile.Write(ref _motion, null);
+
         _epoch = newWorld ? (epoch, SessionEpochs.Next()) : (epoch, _epoch.Local);
         _tick = tick;
 

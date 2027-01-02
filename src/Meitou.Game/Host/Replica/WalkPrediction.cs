@@ -33,7 +33,7 @@ internal sealed class WalkPrediction
     /// <summary>
     /// Server jump distance (world units) above which a shadow clears immediately instead of decaying.
     /// </summary>
-    const float MaxJump = 60f;
+    internal const float MaxJump = 60f;
 
     /// <summary>
     /// Maximum real seconds a shadow leads before timing out into decay (e.g. a server-rejected order).
@@ -239,12 +239,19 @@ internal sealed class WalkPrediction
         var step = position - shadow.LastPosition;
         shadow.LastPosition = position;
 
-        float lengthSquared = shadow.Offset.LengthSquared();
-        float forward = Vector3.Dot(step, shadow.Offset);
-        if (forward > 0) decay = MathF.Max(decay, 1f - forward / lengthSquared);
-        else if (step == Vector3.Zero && before != c.Position) return;
+        shadow.Offset = Settle(shadow.Offset, step, before != c.Position, decay, 1);
+    }
 
-        shadow.Offset *= decay;
+    /// <summary>
+    /// Limit a visual correction to a share of forward progress. Wait for interpolation to resume if the walker is still moving.
+    /// </summary>
+    internal static Vector3 Settle(Vector3 offset, Vector3 step, bool moving, float decay, float share)
+    {
+        float forward = Vector3.Dot(step, offset);
+        if (forward > 0) decay = MathF.Max(decay, 1 - share * forward / offset.LengthSquared());
+        else if (step == Vector3.Zero && moving) return offset;
+
+        return offset * decay;
     }
 
     /// <summary>
@@ -316,7 +323,7 @@ internal sealed class WalkPrediction
     /// <summary>
     /// Whether <paramref name="c"/> is alive and standing free on its feet (not down, dead, carried, in bed or getting up).
     /// </summary>
-    static bool CanWalk(CharacterSnapshot c) =>
+    internal static bool CanWalk(CharacterSnapshot c) =>
         !c.Down && c.Body is not { Dead: true } && c.CarriedBy.IsNone && !c.InBed
         && c.AnimationIntent?.Has(AnimationIntentFlags.GettingUp) != true;
 

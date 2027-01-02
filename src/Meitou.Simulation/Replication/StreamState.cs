@@ -1,3 +1,5 @@
+using Meitou.Simulation.Replication.Protocol;
+
 namespace Meitou.Simulation.Replication;
 
 /// <summary>
@@ -73,9 +75,19 @@ internal sealed class StreamState : ReplicationStream
     public StreamSets Sets { get; }
 
     /// <summary>
-    /// The list after the character sets, either global site order, faction machines or absent for seats.
+    /// Player positions from the faction's visibility-filtered sneaker overlay.
+    /// </summary>
+    internal MotionPoint[] RevealedMotion { get; }
+
+    /// <summary>
+    /// The faction machines after the character sets.
     /// </summary>
     public ElementList? MachineList { get; }
+
+    /// <summary>
+    /// Frozen global registry order. The server shares this array until the machine set changes.
+    /// </summary>
+    readonly IReadOnlyList<object>? _sites;
 
     /// <summary>
     /// What the stream starts with, written after the flag byte: given the writer and whether the payload is a keyframe (null: nothing).
@@ -92,14 +104,16 @@ internal sealed class StreamState : ReplicationStream
     /// <paramref name="previous"/>, which makes the delta.
     /// </summary>
     public StreamState(EncodedMembers members, StreamSets sets, ElementList? machineList, Action<WireWriter, bool>? preamble, bool preambleChanged,
-        StreamState? previous, ClockDelta? clock = null)
+        StreamState? previous, ClockDelta? clock = null, IReadOnlyList<object>? sites = null)
     {
+        _sites = sites;
         MachineList = machineList;
         Members = members.Bytes;
         Collections = members.Collections;
         _values = members.Values;
         GateValues = members.Gates;
         Sets = sets;
+        RevealedMotion = sets.Revealed is { } revealed ? MotionPoint.Capture(revealed.Sources) : [];
         Preamble = preamble;
         Clock = clock;
 
@@ -197,6 +211,7 @@ internal sealed class StreamState : ReplicationStream
 
         bool changed = keyframe || mask != 0 || preambleChanged;
         changed |= WriteCharacters(w, previous, rebased);
+        if (_sites is not null) changed |= MachineOrder.Write(w, _sites, previous?._sites);
         if (MachineList is not null) changed |= WriteList(w, MachineList, previous?.MachineList);
 
         return changed ? w.ToArray() : [];

@@ -144,6 +144,11 @@ sealed class ReplicaTimeline
     public double Delay => Interval + Margin;
 
     /// <summary>
+    /// The measured playback rate used for movement while waiting for another complete frame.
+    /// </summary>
+    internal double SecondsPerTick => _secondsPerTick;
+
+    /// <summary>
     /// Forgets the anchor (the server's world is another one).
     /// </summary>
     public void Reset()

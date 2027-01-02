@@ -1,3 +1,5 @@
+using Meitou.Simulation.Replication.Protocol;
+
 namespace Meitou.Simulation.Replication;
 
 /// <summary>
@@ -15,6 +17,11 @@ internal sealed class ZoneStream : ReplicationStream
     public CharSet Set { get; }
 
     /// <summary>
+    /// Public player positions copied while the captured character ring is still valid.
+    /// </summary>
+    internal MotionPoint[] Motion { get; }
+
+    /// <summary>
     /// The spatial members' elements in the zone, by member ordinal (null: none).
     /// </summary>
     public ElementList?[] Lists { get; }
@@ -27,7 +34,11 @@ internal sealed class ZoneStream : ReplicationStream
     /// <summary>
     /// A stream of <paramref name="set"/> and <paramref name="lists"/> after <paramref name="delta"/>.
     /// </summary>
-    ZoneStream(CharSet set, ElementList?[] lists, byte[] delta) => (Set, Lists, Delta) = (set, lists, delta);
+    ZoneStream(CharSet set, ElementList?[] lists, byte[] delta, ZoneStream? previous)
+    {
+        (Set, Lists, Delta) = (set, lists, delta);
+        Motion = MotionPoint.Capture(set.Sources, previous?.Motion);
+    }
 
     /// <summary>
     /// Shared empty character delta bytes (zero leaves, zero records).
@@ -86,10 +97,10 @@ internal sealed class ZoneStream : ReplicationStream
             // Character-free zones share the immutable empty set. A prior delta must never be sent a second time.
             if (set.Count == 0 && previous.Delta.Length == 0) return previous;
 
-            return new ZoneStream(set, lists, []);
+            return new ZoneStream(set, lists, [], previous);
         }
 
-        return new ZoneStream(set, lists, WriteDelta(previous?.Set, set, previous?.Lists, lists));
+        return new ZoneStream(set, lists, WriteDelta(previous?.Set, set, previous?.Lists, lists), previous);
     }
 
     /// <summary>

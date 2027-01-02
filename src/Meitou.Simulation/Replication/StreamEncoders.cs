@@ -20,11 +20,10 @@ internal static class StreamEncoders
         (int Strings, int Clips) counts)
     {
         var members = MemberEncoder.Encode(SpatialMembers.Global, parts.Snapshot, previous, []);
-        var order = ElementList.Encode(SiteShape, parts.MachineSites, previous?.MachineList);
         var clock = ClockDelta.Capture(parts.Snapshot.Clock, previous);
 
         bool grew = previous is not null && TablesGrew(previousCounts, counts);
-        return new StreamState(members, default, order, TablePreamble(tables, previousCounts, counts), grew, previous, clock);
+        return new StreamState(members, default, null, TablePreamble(tables, previousCounts, counts), grew, previous, clock, parts.MachineSites);
     }
 
     /// <summary>
@@ -39,11 +38,6 @@ internal static class StreamEncoders
     /// Whether the tables have entries at <paramref name="to"/> that they had not at <paramref name="from"/>.
     /// </summary>
     public static bool TablesGrew((int Strings, int Clips) from, (int Strings, int Clips) to) => to.Strings > from.Strings || to.Clips > from.Clips;
-
-    /// <summary>
-    /// How the machines' sites are taken apart into elements.
-    /// </summary>
-    static readonly ElementShape SiteShape = ElementShape.Of(typeof(IReadOnlyList<string>))!;
 
     /// <summary>
     /// How a list of machines is taken apart into elements.
@@ -63,7 +57,7 @@ internal static class StreamEncoders
         tables.ReadDefinitions(r);
         ReadMembers(r, SpatialMembers.Global, values, extras: 0, static (_, _) => null, compactClock);
 
-        return ElementList.Apply(r, SiteShape, held);
+        return MachineOrder.Read(r, (flags & 1) != 0 ? null : held);
     }
 
     #endregion

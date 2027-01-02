@@ -40,11 +40,16 @@ public sealed class MessageQueue(int maxBytes)
     /// Appends a copy of <paramref name="message"/>; false (nothing queued) when the queue is full or completed. An empty queue takes any size, so a
     /// message larger than the bound can still pass.
     /// </summary>
-    public bool TryWrite(ReadOnlySpan<byte> message)
+    public bool TryWrite(ReadOnlySpan<byte> message) => TryWrite(message, datagram: false);
+
+    /// <summary>
+    /// Retains delivery semantics for simulated packet loss on a receiving replica.
+    /// </summary>
+    internal bool TryWrite(ReadOnlySpan<byte> message, bool datagram)
     {
         if (!_budget.Fits(message.Length)) return false;
 
-        var copy = PooledMessage.Copy(message);
+        var copy = PooledMessage.Copy(message) with { Datagram = datagram };
         if (TryAdopt(copy)) return true;
 
         copy.Dispose();

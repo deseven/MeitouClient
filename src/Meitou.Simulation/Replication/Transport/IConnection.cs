@@ -24,7 +24,7 @@ public interface IConnection : IDisposable
     public const int DefaultOutboundBytes = MaxMessageBytes + 1024 * 1024;
 
     /// <summary>
-    /// The largest unreliable datagram message (voice frames), kept under a typical path MTU so it never fragments.
+    /// The largest unreliable datagram message (voice or movement), kept under a typical path MTU so it never fragments.
     /// </summary>
     public const int MaxUnreliableBytes = 1200;
 
@@ -85,6 +85,11 @@ public interface IConnection : IDisposable
     /// lose a message in a sequence treats it as having to resend a keyframe.
     /// </summary>
     bool TrySend(ReadOnlySpan<byte> message);
+
+    /// <summary>
+    /// Whether best-effort messages travel separately from the reliable stream.
+    /// </summary>
+    bool SupportsDatagrams => false;
 
     /// <summary>
     /// Sends <paramref name="message"/> best-effort without head-of-line blocking or reliable retransmission where the transport supports it

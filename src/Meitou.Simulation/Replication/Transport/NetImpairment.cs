@@ -23,10 +23,20 @@ public sealed record NetImpairment(double RoundTripMs, double JitterMs = 0, doub
     /// The milliseconds one message is delayed by in one direction: half the round trip, moved by the jitter, plus a retransmission timeout when
     /// <paramref name="random"/> says it was lost.
     /// </summary>
-    public double OneWayDelayMs(Random random)
+    public double OneWayDelayMs(Random random) => DelayMs(random, reliable: true);
+
+    /// <summary>
+    /// A lost datagram never gets a retransmission. A negative result means discard it.
+    /// </summary>
+    internal double DelayMs(Random random, bool reliable)
     {
         double delay = RoundTripMs / 2 + (JitterMs > 0 ? (random.NextDouble() * 2 - 1) * JitterMs : 0);
-        if (LossPercent > 0 && random.NextDouble() * 100 < LossPercent) delay += Math.Max(MinRetransmitMs, RoundTripMs * 1.5);
+        if (LossPercent > 0 && random.NextDouble() * 100 < LossPercent)
+        {
+            if (!reliable) return -1;
+
+            delay += Math.Max(MinRetransmitMs, RoundTripMs * 1.5);
+        }
 
         return Math.Max(0, delay);
     }

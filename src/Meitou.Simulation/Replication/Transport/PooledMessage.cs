@@ -27,6 +27,11 @@ public readonly struct PooledMessage : IDisposable
     internal long QueuedAt { get; init; }
 
     /// <summary>
+    /// A complete independent datagram. The delay simulator can drop or reorder it without breaking the reliable stream.
+    /// </summary>
+    internal bool Datagram { get; init; }
+
+    /// <summary>
     /// The message's bytes.
     /// </summary>
     public int Length { get; }

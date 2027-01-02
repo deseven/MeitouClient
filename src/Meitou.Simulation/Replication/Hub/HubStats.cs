@@ -190,6 +190,11 @@ public sealed class HubStats
     public Timing Capture { get; } = new();
 
     /// <summary>
+    /// Frame payload peaks and best-effort traffic, independent of the reliable transport budget.
+    /// </summary>
+    internal SegmentStats Segments { get; } = new();
+
+    /// <summary>
     /// The wall time of a send's encode on a worker, beside the world's ticks
     /// (<see cref="ReplicationSend.Encode(ReplicationCapture, ReplicationSend?, bool, Action{int, Action{int}})"/>).
     /// </summary>
@@ -311,10 +316,7 @@ public sealed class HubStats
     internal void CountFrameSent(int bytes)
     {
         Interlocked.Increment(ref _framesSent);
-        long seen;
-        while (bytes > (seen = Interlocked.Read(ref _largestFrame)) && Interlocked.CompareExchange(ref _largestFrame, bytes, seen) != seen)
-        {
-        }
+        SegmentStats.Max(ref _largestFrame, bytes);
     }
 
     /// <summary>
@@ -381,7 +383,7 @@ public sealed class HubStats
             + $"{Sends} sends, {SkippedBusy} skipped, {Abandoned} abandoned, "
             + $"{FramesSent} frames, {FramesHeld} held, {FramesDropped} dropped, strides {Strides()}, commands {CommandsAccepted} taken {CommandsRefused} refused, "
             + $"events {EventBytes / 1024.0:0.0} KB, largest frame {TakeLargestFrame() / 1024.0:0.0} KB, "
-            + $"chat {ChatLines} lines {ChatCharacters} characters, {ChatTranslatedCharacters} translated{SeatSummary()}");
+            + $"{Segments.Take()} chat {ChatLines} lines {ChatCharacters} characters, {ChatTranslatedCharacters} translated{SeatSummary()}");
     }
 
     /// <summary>

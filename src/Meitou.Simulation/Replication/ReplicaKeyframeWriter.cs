@@ -94,9 +94,7 @@ internal static class ReplicaKeyframeWriter
         tables.WriteDefinitions(w, keyframe: true, WireTables.SeedStrings, 0, tables.StringCount, tables.ClipCount);
         WriteMembers(w, SpatialMembers.Global, values, extras: 0, null);
 
-        var siteShape = ElementShape.Of(typeof(IReadOnlyList<string>))!;
-        var list = ElementList.Encode(siteShape, machineSites, null, null);
-        list.WriteKeyframeInto(w);
+        MachineOrder.Write(w, machineSites, null);
 
         return w.ToArray();
     }

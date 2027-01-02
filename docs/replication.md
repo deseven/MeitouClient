@@ -929,7 +929,7 @@ is in the zones it sees. An element whose zone cannot be told (a key that names 
 list (a keyframe has every non-empty member); a zone that had elements and has none sends an empty list once. A member whose object or revision gate (`WorldMembers.Gates`: the machines'
 version, the ruins', the ground items') did not move keeps the lists of the send before without being split again. The replica composes each member from the held zones in zone-key order, so
 its order within the list is not the server's (equality is compared as a multiset, filtered by the view: `ReplicaEqualityTests`); the machines are the exception, kept in the server's order by
-the **global** stream's list of machine sites (`IReadOnlyList<string>`, an element list) and composed as the union of the zones' machines and the faction's friendly ones, the seat's replaced
+the **global** stream's list of machine sites (`MachineOrder`, protocol 180) and composed as the union of the zones' machines and the faction's friendly ones, the seat's replaced
 ones and its extras. **Global**: the public world members that are not spatial (`SpatialMembers.Global`), the tables' new entries (strings and animation clips: name, length, definition, looping and record id; appended in id order by any encoder
 thread; a keyframe has them all and a reader starts its tables again) and the machine sites. The members are compared by their encoded bytes; a member that is the same object as in the send
 before, or whose revision did not move (`NestBuildings`, `NestMeshes`, `Ruins`, `EmptiedHouses`, `GroundItems`, `Machines`), is not encoded again (`MemberEncoder.TrustReferences` turns the
@@ -937,8 +937,14 @@ shortcuts off). A character object is trusted unchanged when it is the same obje
 **Observed** in `SeatFillIndex` and `SeatSnapshotBuffer`. Seat copies use a six-publish ring, the public ring's four plus the two-publish gap.
 This keeps both copies available for seat and detail comparisons while the capture is intact. Longer gaps require encoding from current
 values. Each publish reuses up to 2,048 destinations and allocates extra copies for overflow.
-**Observed** in `SpatialLists.SplitMachines`. Send workers collect only changed zones from a frozen index of machine positions
-in registry order. A zone losing its last machine still gets an empty list.
+**Observed** in `SpatialLists.SplitIndexed` and `FactionPartCache.ZoneIndex`. The capture freezes machine zone keys in registry order
+until membership or a zone changes. Send workers build the site or zone lookup on first use and collect changed zones only.
+A zone losing its last machine still gets an empty list.
+
+**Observed** in `MachineOrder` and `ReplicaKeyframeWriter`. Zero keeps the global machine order. Otherwise the new count plus one
+precedes forward copies from the receiver's baseline (length, sites skipped since the previous copy) and literals (zero, site string).
+Removing an entry copies the surviving suffix as one range. A client that skipped sends uses its own baseline. Keyframes, including
+replay keyframes, use only literals.
 
 **Player buildings** (protocol 115, **Observed** in `SpatialMembers`, `FanOut` and `ReplicaAssembler`). Each zone has a separate `Buildings`
 stream keyed by the zone key XOR `0x40000000`. It covers a 5 x 5 square around the camera plus the usual 3 x 3 squares around faction squad members.
@@ -1072,7 +1078,7 @@ Version 128 drops `SeatView.CharactersStayOnLeave` (protocol 96) and adds `World
 Version 129 adds the [Clans raid size rule](#server-rules) to `WorldRules`.
 Version 130 adds `FactionPropertyEntry.UpkeepValue` for the [daily upkeep breakdown](simulation.md#property-upkeep).
 Version 133 sends the server's [daily outpost prices](simulation.md#property-upkeep) in `WorldRules.OutpostUpkeep`.
-**Observed** in `SeatFields` and `PlaceBuildings`. Protocol 178 adds a private `OutpostQuote` and a request number and accepted quote
+**Observed** in `SeatFields` and `PlaceBuildings`. Protocol 179 adds a private `OutpostQuote` and a request number and accepted quote
 on placement. Direct orders (request zero) authorize the current founding price. The server always checks the balance.
 Version 135 adds `ServerMessage.QueueStatus` (kind 17: 1-based position, total queued, `QueueReason`) for the server's login queue.
 Version 136 adds `DebugClearItems` for admin removal of dropped ground items.
@@ -1533,6 +1539,14 @@ Code: `src/Meitou.Game/Host/Replica/` (`SeatEcho`, `ReplicaTimeline`, `ReplicaSe
   first step drawn at a run at most; one over 150 units is a teleport; a pause, a backwards jump or a world change clears the history.
   **Observed** (both classes fed an NPC walking at 60 units/s, stepped every 3 to 15 ticks, sends 2 or 3 ticks apart): drawn speed 60 with a standard
   deviation of 3 to 4, against 26 to 84 when each step was spread over the gap before it.
+- **Player movement during gaps** (protocol 180, **Observed** in `FanOut`, `MotionPacket` and `PlayerMotion`). Before reliable pacing, an established
+  UDP or Steam client can receive one disposable packet per unpaused send, up to 960 bytes. It carries the world epoch, tick, faction and
+  absolute positions by character ID. The client's faction goes first. Public positions come from zones both held and still wanted, with two
+  repeats after stopping. Masked players qualify only from their own faction's revealed list. The client ignores old samples, other worlds
+  or factions and unknown IDs. Losing a packet changes no baseline.
+  At the end of the picture buffer a free player already walking can coast for 150 ms on any transport. A newer position can guide up to
+  500 ms of movement. The visual offset is capped at 35 units and settles as interpolation resumes. Steps over 60 units reanchor.
+  The renderer, picking and follow camera share the offset. Simulation, events and commands still use reliable state.
 - **Picture timeline** (`ReplicaTimeline`): the session keeps the newest 16 frames (`ReplicaConnection.Recent`) and slews the shown tick towards `Delay` behind the newest (bounded playback adjustment of `-20%` to `+25%`, snapping past 0.5 s) instead of freezing or jumping when the buffer depth changes. The timeline holds an
   anchor at the fastest arrivals, following earlier frames at once and later ones by 5% of their lateness. The shown tick never goes backwards or past the newest tick.
   `ReplicaRate` fits arrival time against tick number over at least one second and four intervals. Correcting anchor drift leaves that measurement intact.
@@ -1566,9 +1580,13 @@ to one per connection every ten seconds. A paused snapshot or new world clears h
 
 ### Testing under latency
 
-`--net-delay <ms>`, `--net-jitter <ms>` and `--net-loss <percent>` ([launch options](launch-options.md)) wrap the replica's connection in a `DelayedConnection` (`IConnection` unchanged): each message sent or received is held
-for half the round trip, moved by up to the jitter, and a lost one (the share the loss names) is held a retransmission timeout longer (the larger of 200 ms and 1.5 round trips); release times never go backwards, so the
-link stays reliable and ordered, and a delayed message holds the ones behind it, as TCP does. A test aid: no other part of the game reads these options.
+**Observed** in `DelayedConnection` and `NetImpairment`. `--net-delay`, `--net-jitter` and `--net-loss` ([launch options](launch-options.md))
+simulate half the round trip in each direction with independent jitter. Reliable messages stay ordered. A loss delays delivery by
+the larger of 200 ms and 1.5 round trips. Received datagrams can overtake delayed messages and a lost datagram is discarded.
+
+**Observed** in `AgentLatency` and `MotionProbe`. `latency net` includes cumulative accepted packets (`motionSamples`), display frames
+extended during gaps (`extendedFrames`) and the subset guided by a packet (`assistedFrames`). `latency motion` samples the drawn position
+including visual offsets.
 
 The `latency` control command (`docs/agent-playtest.md`) gives the interface's own commands over and over inside the game, per frame, and replies with the milliseconds from each command until this client
 shows its effect (`shownMs`) and until the newest frame of the server shows it (`confirmedMs`): `select` (the selection between two characters, `Player.Select`), `walk` (a move order of 12 units, shown when the character

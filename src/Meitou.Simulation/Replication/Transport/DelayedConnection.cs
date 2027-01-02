@@ -3,9 +3,8 @@ using System.Diagnostics;
 namespace Meitou.Simulation.Replication.Transport;
 
 /// <summary>
-/// A connection that holds every message it sends and receives back for the time a <see cref="NetImpairment"/> says (a test aid for latency, jitter
-/// and loss on one machine; docs/replication.md "Responsiveness"). The link stays reliable and ordered: a message is never dropped or passed by a
-/// later one (its release time is never before the one ahead of it, so a delayed message holds the rest back, as a retransmission does).
+/// Applies simulated latency, jitter and loss to the replica link (docs/replication.md "Responsiveness").
+/// Reliable traffic stays ordered. Received datagrams can be lost or pass a delayed reliable message.
 /// </summary>
 public sealed class DelayedConnection : IConnection
 {
@@ -97,6 +96,8 @@ public sealed class DelayedConnection : IConnection
         }
 
         foreach (var (_, message) in _received) message.Dispose();
+
+        while (_datagrams.TryDequeue(out var datagram, out _)) datagram.Dispose();
 
         _received.Clear();
         _inner.Dispose();
@@ -205,33 +206,55 @@ public sealed class DelayedConnection : IConnection
     readonly Queue<(long Due, PooledMessage Message)> _received = new();
 
     /// <summary>
+    /// Received voice and motion packets by delivery time, independent of reliable retransmissions.
+    /// </summary>
+    readonly PriorityQueue<PooledMessage, long> _datagrams = new();
+
+    /// <summary>
     /// The release time of the last message received.
     /// </summary>
     long _lastReceiveDue;
 
     /// <summary>
-    /// The messages in <see cref="_received"/> (read by <see cref="IsOpen"/> from any thread).
+    /// Count of held reliable messages and datagrams (read by <see cref="IsOpen"/> from any thread).
     /// </summary>
     int _heldReceived;
 
     /// <inheritdoc/>
     public bool TryReceive(out PooledMessage message)
     {
-        while (_inner.TryReceive(out var arrived))
+        while (_inner.TryReceive(out var arrived)) Delay(arrived);
+
+        long now = Stopwatch.GetTimestamp();
+        bool reliable = _received.TryPeek(out var head) && head.Due <= now;
+        if (_datagrams.TryPeek(out _, out long due) && due <= now && (!reliable || due < head.Due)) message = _datagrams.Dequeue();
+        else if (reliable) message = _received.Dequeue().Message;
+        else
         {
-            _received.Enqueue((ReleaseAt(_conditions.OneWayDelayMs(_receiveRandom), ref _lastReceiveDue), arrived));
-            Volatile.Write(ref _heldReceived, _received.Count);
+            message = default;
+            return false;
         }
 
-        if (_received.TryPeek(out var head) && head.Due <= Stopwatch.GetTimestamp())
+        Volatile.Write(ref _heldReceived, _received.Count + _datagrams.Count);
+        return true;
+    }
+
+    /// <summary>
+    /// Holds each packet until its own delivery time, preserving order only within the reliable stream.
+    /// </summary>
+    void Delay(PooledMessage arrived)
+    {
+        double delay = _conditions.DelayMs(_receiveRandom, !arrived.Datagram);
+        if (delay < 0)
         {
-            message = _received.Dequeue().Message;
-            Volatile.Write(ref _heldReceived, _received.Count);
-            return true;
+            arrived.Dispose();
+            return;
         }
 
-        message = default;
-        return false;
+        if (arrived.Datagram) _datagrams.Enqueue(arrived, Stopwatch.GetTimestamp() + (long)(delay * Stopwatch.Frequency / 1000));
+        else _received.Enqueue((ReleaseAt(delay, ref _lastReceiveDue), arrived));
+
+        Volatile.Write(ref _heldReceived, _received.Count + _datagrams.Count);
     }
 
     #endregion
