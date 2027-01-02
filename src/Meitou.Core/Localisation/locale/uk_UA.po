@@ -2558,6 +2558,12 @@ msgstr "Поки що є лише нічні збірки: позначте \"Н
 msgid "Open Doors"
 msgstr "Відчинити двері"
 
+msgid "Open containers after lockpicking"
+msgstr "Відкривати контейнери після злому"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Відкриває вміст контейнера, щойно один із вибраних персонажів зламає його замок, якщо він не в бою. В оригіналі його треба відкривати самому."
+
 msgid "Open bags at once"
 msgstr "Відкривати сумки одразу"
 

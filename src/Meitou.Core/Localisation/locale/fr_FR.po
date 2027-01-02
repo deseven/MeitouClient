@@ -2574,6 +2574,12 @@ msgstr "Seulement des versions nightly pour l'instant : cochez Versions nightly 
 msgid "Open Doors"
 msgstr "Ouvrir les portes"
 
+msgid "Open containers after lockpicking"
+msgstr "Ouvrir les conteneurs crochetés"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Ouvre l'inventaire d'un conteneur dès que l'un de vos personnages sélectionnés a crocheté sa serrure, sauf s'il est en combat. Dans le jeu d'origine, vous devez l'ouvrir vous-même."
+
 msgid "Open bags at once"
 msgstr "Ouvrir les sacs d'emblée"
 

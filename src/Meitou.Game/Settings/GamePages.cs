@@ -1755,6 +1755,11 @@ sealed class GamePages(SettingsMenu menu)
                 + "after loading.",
             Toggle: new("Open bags at once", () => menu.Config.AutoOpenBags,
                 v => menu.Player.InventoryWindows.AutoOpenBags = menu.Config.AutoOpenBags = v, Remaster: true, OnOff: true)));
+        result.Add(new("Open containers after lockpicking",
+            "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you "
+                + "have to open it yourself.",
+            Toggle: new("Open containers after lockpicking", () => menu.Config.OpenPickedContainers,
+                v => menu.Player.PickedContainers.Enabled = menu.Config.OpenPickedContainers = v, Remaster: true, OnOff: true)));
         result.Add(new("Split stacks",
             "Click grabs a whole stack, Shift-click takes half, Alt-click takes one, and Shift-Alt-click opens a split slider. In vanilla, click "
                 + "takes one and Shift or Ctrl takes all.",

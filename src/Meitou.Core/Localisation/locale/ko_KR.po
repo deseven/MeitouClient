@@ -2574,6 +2574,12 @@ msgstr "아직 나이틀리 빌드만 있습니다: 플레이 옆의 나이틀�
 msgid "Open Doors"
 msgstr "문 열기"
 
+msgid "Open containers after lockpicking"
+msgstr "자물쇠 해제 후 보관함 열기"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "선택한 캐릭터가 보관함의 자물쇠를 해제하면 곧바로 내용물을 엽니다. 전투 중에는 열지 않습니다. 원작에서는 직접 열어야 합니다."
+
 msgid "Open bags at once"
 msgstr "가방 바로 열기"
 

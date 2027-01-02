@@ -3871,6 +3871,12 @@ msgstr "Câmera fica perto dos esquadrões"
 msgid "Keeps the camera (including free camera) within 2250 units of your nearest character, like vanilla. Turn off to fly anywhere on the map."
 msgstr "Como no jogo, a câmera (a câmera livre também) não pode se afastar mais de 2250 unidades do seu personagem mais próximo. Desligado, ela pode voar para qualquer lugar do mundo."
 
+msgid "Open containers after lockpicking"
+msgstr "Abrir recipientes após arrombar"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Abre o inventário de um recipiente assim que um dos seus personagens selecionados abre a fechadura, exceto em combate. No jogo original, você precisa abri-lo."
+
 msgid "Open bags at once"
 msgstr "Abrir mochilas de imediato"
 
