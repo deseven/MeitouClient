@@ -93,7 +93,7 @@ internal sealed class MeitouMyGuiScreens
 
         float prevScale = canvas.Scale;
         canvas.Scale = baseScale;
-        var ptr = player.Mouse;
+        var ptr = player.PointerOverPopupOverlay ? new Vector2(-1e5f, -1e5f) : player.Mouse;
         bool mouseDown = canvas.Input.LeftDown;
         bool drew = false;
         List<UiControl>? tutorialPopup = null;
@@ -214,7 +214,7 @@ internal sealed class MeitouMyGuiScreens
         var frames = player.FaithfulScreens.LastFrame;
         float prevScale = canvas.Scale;
         canvas.Scale = baseScale;
-        var ptr = player.Mouse;
+        var ptr = !modalPass && player.PointerOverPopupOverlay ? new Vector2(-1e5f, -1e5f) : player.Mouse;
         bool mouseDown = canvas.Input.LeftDown;
         bool drewAny = false;
         _seen.Clear();

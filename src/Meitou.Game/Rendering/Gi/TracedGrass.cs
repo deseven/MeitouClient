@@ -1431,6 +1431,7 @@ sealed unsafe class TracedGrass : IDisposable
     string? GatherPatches(FoliageRenderer foliage, Vector3 eye, long frame)
     {
         foliage.RefreshRayGrassSprites(_gatherSnapshot);
+        foreach (var shown in _shown) foliage.RefreshRayGrassSprite(shown.Sprite);
 
         if (_gatherJob is { IsCompleted: true })
         {

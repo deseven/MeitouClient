@@ -276,6 +276,7 @@ sealed unsafe class MetalTracedGrass(MetalContext ctx) : IDisposable
     void GatherPatches(FoliageRenderer foliage, Vector3 eye)
     {
         foliage.RefreshRayGrassSprites(_gatherSnapshot);
+        foreach (var shown in _shown) foliage.RefreshRayGrassSprite(shown.Sprite);
 
         if (_gatherJob is { IsCompleted: true })
         {

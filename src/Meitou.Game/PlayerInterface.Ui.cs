@@ -1856,8 +1856,8 @@ sealed partial class PlayerInterface
 
     /// <summary>
     /// The topmost <see cref="UiOverlayLayer.Popup"/> mod overlay control at <paramref name="p"/> in <paramref name="controls"/>, or null.
-    /// Popup overlays draw over the native Meitou HUD's docks and over <see cref="FaithfulScreens"/>, so their input is tested before either; the
-    /// windows the native HUD skins draw over them and lie after them in <paramref name="controls"/>, so they win there.
+    /// Popup overlays draw over the native Meitou HUD's docks, floating overlay windows, and <see cref="FaithfulScreens"/> (outside HUD Edit Mode),
+    /// so their input is tested before them; modal screens lie after them and win.
     /// </summary>
     UiControl? PopupOverlayAt(IReadOnlyList<UiControl> controls, Vector2 p) =>
         _uiHost.HasOverlayNodes && MyGuiPresentation.HitTest(controls, p.X, p.Y) is { } c && UiHost.LayerOf(c) == UiOverlayLayer.Popup ? c : null;
@@ -2288,11 +2288,14 @@ sealed partial class PlayerInterface
 
             int overStart = _popupControlsStart >= 0 ? Math.Min(_popupControlsStart, modalStart) : modalStart;
 
-            // The popup mod overlays, then the modal screens, over the windows the composer paints (AddPopupOverlays).
+            // The popup mod overlays, then the modal screens, over the windows the composer paints (AddPopupOverlays); in HUD Edit Mode the
+            // edit overlay draws over popups to match HudComposerTakesPointer.
             if (overStart > 0)
                 DrawMeitouControlSlice(controls, 0, overStart, width, height, minimumTextPixels);
+            if (HudComposer.EditOverlay.Active && messageStart > overStart)
+                DrawMeitouControlSlice(controls, overStart, messageStart, width, height, minimumTextPixels);
             HudComposer.DrawOverlayLayer(this, null, width, height, controls, flush: false);
-            if (messageStart > overStart)
+            if (!HudComposer.EditOverlay.Active && messageStart > overStart)
                 DrawMeitouControlSlice(controls, overStart, messageStart, width, height, minimumTextPixels);
             HudComposer.DrawFrontendLayer(this, null, width, height, controls, flush: false);
             if (messageStart < controls.Count)

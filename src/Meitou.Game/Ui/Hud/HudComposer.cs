@@ -743,7 +743,7 @@ internal sealed class HudComposer : IDisposable
             cmd => player.Say(cmd));
 
         _canvas.Tokens = ThemeTokens;
-        _input.BlockedByWindow = EditOverlay.Active || player.ModalOpen;
+        _input.BlockedByWindow = EditOverlay.Active || player.ModalOpen || player.PointerOverPopupOverlay;
 
         bool drewSleigh = !EditOverlay.Active && SleighPanel.DrawNative(player, _canvas, baseScale);
         bool drewInventory = _inventoryWindows.Draw(_canvas, player, baseScale,

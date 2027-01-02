@@ -106,11 +106,12 @@ public static class PlayerRelations
         world.FixedNpcRelations && !relations.IsHuman(a) && !relations.IsHuman(b);
 
     /// <summary>
-    /// Whether <paramref name="b"/> is a name for wild animals (<see cref="FactionData.Wildlife"/>), which nobody leads, and neither faction a
-    /// human's: with <see cref="World.WildlifeGrudgesFix"/> (Meitou fix) <paramref name="a"/> bears it no grudge.
+    /// Whether either faction is a name for wild animals (<see cref="FactionData.Wildlife"/>), which nobody leads, and neither faction a human's:
+    /// with <see cref="World.WildlifeGrudgesFix"/> (Meitou fix) they bear each other no grudge.
     /// </summary>
     static bool Wild(FactionRelations relations, int a, int b) =>
-        !relations.IsHuman(a) && !relations.IsHuman(b) && relations.FactionOf(b) is { Wildlife: true };
+        !relations.IsHuman(a) && !relations.IsHuman(b)
+        && (relations.FactionOf(a) is { Wildlife: true } || relations.FactionOf(b) is { Wildlife: true });
 
     /// <summary>
     /// Each tick: when <see cref="World.WildlifeGrudgesFix"/> was turned on, or a save was loaded with it on, every relation with such a faction

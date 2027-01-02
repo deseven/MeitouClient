@@ -31,7 +31,20 @@ sealed class PickedContainers(PlayerInterface player)
     /// <summary>
     /// Whether picked containers open (off: as in the original, the player opens them).
     /// </summary>
-    internal bool Enabled;
+    internal bool Enabled
+    {
+        get => _enabled;
+        set
+        {
+            _enabled = value;
+            if (!value) _picks.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Backing field for <see cref="Enabled"/>.
+    /// </summary>
+    bool _enabled;
 
     /// <summary>
     /// The picks under way, by container.
@@ -58,8 +71,15 @@ sealed class PickedContainers(PlayerInterface player)
             if (pick.Ordered.Count == 0) _picks.Remove(id);
         }
 
-        if (command is OpenContainerOrder { Alt: true } open && Find(player.Session.CurrentSnapshot, open.Fixture) is { Locked: true })
-            _picks[open.Fixture] = new Pick(characters);
+        if (command is OpenContainerOrder { Alt: true, Queued: false } open
+            && Find(player.Session.CurrentSnapshot, open.Fixture) is { Locked: true } spot
+            && spot.Owner != player.Viewer.Faction)
+        {
+            if (_picks.TryGetValue(open.Fixture, out var existing))
+                existing.Ordered.UnionWith(characters);
+            else
+                _picks[open.Fixture] = new Pick(characters);
+        }
     }
 
     /// <summary>
@@ -68,7 +88,7 @@ sealed class PickedContainers(PlayerInterface player)
     internal void Update()
     {
         var snapshot = player.Session.CurrentSnapshot;
-        if (_picks.Count == 0 || ReferenceEquals(snapshot, _seen)) return;
+        if (!Enabled || _picks.Count == 0 || ReferenceEquals(snapshot, _seen)) return;
 
         _seen = snapshot;
         foreach (var (id, pick) in _picks)

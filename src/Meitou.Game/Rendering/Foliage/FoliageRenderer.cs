@@ -5862,6 +5862,16 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     readonly FoliageRayScene _rays;
 
     /// <summary>
+    /// The traced grass' sprites met so far, by name.
+    /// </summary>
+    readonly Dictionary<string, RayGrassSprite> _rayGrassSprites = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Incremented whenever an index of a <see cref="RayGrassSprite"/> changes, for records packed with the old one.
+    /// </summary>
+    internal int RayGrassSpriteVersion { get; private set; }
+
+    /// <summary>
     /// Resolved grass-type parameters per patch slot in a snapshotted zone for <see cref="RunRayGrass"/>.
     /// </summary>
     internal readonly record struct RayGrassTypeInfo(RayGrassSprite? Sprite, float Range, Vector4 Size, float Sway, bool Cross, float QuadMaxHeight);
@@ -6129,16 +6139,6 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     }
 
     /// <summary>
-    /// The traced grass' sprites met so far, by name.
-    /// </summary>
-    readonly Dictionary<string, RayGrassSprite> _rayGrassSprites = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// Incremented whenever an index of a <see cref="RayGrassSprite"/> changes, for records packed with the old one.
-    /// </summary>
-    internal int RayGrassSpriteVersion { get; private set; }
-
-    /// <summary>
     /// Brings the indices of the sprites <paramref name="snapshot"/>'s patches hold up to date and counts their textures as used: no draw reads the
     /// coverage's plain file, so the cache would unload it under the traced patches. Once a frame, render thread.
     /// </summary>
@@ -6146,6 +6146,11 @@ public sealed unsafe partial class FoliageRenderer : IDisposable
     {
         foreach (var sprite in snapshot.Sprites) ResolveRayGrassSprite(sprite);
     }
+
+    /// <summary>
+    /// Brings one live traced-grass <paramref name="sprite"/> up to date on the render thread.
+    /// </summary>
+    internal void RefreshRayGrassSprite(RayGrassSprite sprite) => ResolveRayGrassSprite(sprite);
 
     /// <summary>
     /// The traced grass' sprite <paramref name="name"/> with this frame's indices, null while its texture is not resident.

@@ -1178,6 +1178,21 @@ public sealed unsafe partial class ShadowPass
         _volumePublished = false;
         _sunMapLookup = null;
         Array.Clear(_sunMapTraced);
+        Array.Clear(_sunMapBefore);
+        SunMapTurned = 0;
+    }
+
+    /// <summary>
+    /// Clears pending sun-map turn fade state when the volume compute pass is skipped on a turn frame.
+    /// </summary>
+    internal void CancelSunMapTurn()
+    {
+        if (SunMapTurned == 0) return;
+
+        for (int l = 0; l < SunMapLayers; l++)
+            if ((SunMapTurned & (1u << l)) != 0) _sunMapBefore[l] = default;
+
+        SunMapTurned = 0;
     }
 
     /// <summary>

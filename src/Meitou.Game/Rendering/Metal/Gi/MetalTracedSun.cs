@@ -309,7 +309,11 @@ sealed unsafe class MetalTracedSun(MetalContext ctx) : IDisposable
     /// </summary>
     public void RunVolume(MetalGiScene scene, ShadowPass shadow)
     {
-        if (scene.Top is null || shadow.TracedVolume is not { } volume) return;
+        if (scene.Top is null || shadow.TracedVolume is not { } volume)
+        {
+            shadow.CancelSunMapTurn();
+            return;
+        }
 
         Make();
         _movers.Clear();

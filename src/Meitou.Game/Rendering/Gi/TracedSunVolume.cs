@@ -266,7 +266,11 @@ sealed unsafe class TracedSunVolume : IDisposable
     /// </summary>
     public void Run(GiScene scene, ShadowPass shadow, Vector3 toSun)
     {
-        if (scene.Top is null || shadow.TracedVolume is not { } volume) return;
+        if (scene.Top is null || shadow.TracedVolume is not { } volume)
+        {
+            shadow.CancelSunMapTurn();
+            return;
+        }
 
         var parameters = Params.For(shadow, scene.Origin, scene.GroundHash, scene.SunChanges, Movers(scene));
         var constants = _ctx.Frame.Constants.Write<Params>(new ReadOnlySpan<Params>(&parameters, 1), 256);
