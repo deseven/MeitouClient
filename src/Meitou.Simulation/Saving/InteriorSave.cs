@@ -17,10 +17,10 @@ namespace Meitou.Simulation.Saving;
 /// place is an entry of its own in the zone's building list (id <c>&lt;n&gt;-zone&lt;X&gt;.&lt;Y&gt;-INGAME</c>) with a GAMESTATE_BUILDING and a
 /// handle, each loose-item group an entry with an ITEM_PLACEMENT_GROUP, and the house's state has <c>serialised interior</c> 1 and names the
 /// furniture by <c>internalbuildings-&lt;k&gt;</c>. A zone file Meitou made has none of it (the original makes the interior again from the layout
-/// names), so nothing there can name a cage or hold a machine's state or a container's goods: a house with a prisoner in one of its cages, with a
-/// machine that is no longer as it was made (<see cref="MachineSave.Differs"/>) or with goods in a container (<see cref="Stocked"/>) is written
-/// whole, and the prisoner's <c>in what</c> names the cage's entry (<see cref="HeldSave"/>). The machine and furniture-inventory writers after it
-/// fill the new entries as they do the original's. A cage a nest or a town scattered gets an entry while it holds somebody
+/// names), so nothing there can name a cage or bed or hold a machine's state or a container's goods: a house with a prisoner in one of its cages or a
+/// sleeper in one of its beds, with a machine that is no longer as it was made (<see cref="MachineSave.Differs"/>) or with goods in a container
+/// (<see cref="Stocked"/>) is written whole, and the occupant's <c>in what</c> names the entry (<see cref="HeldSave"/>). The machine and
+/// furniture-inventory writers after it fill the new entries as they do the original's. A cage a nest or a town scattered gets an entry while it holds somebody
 /// (<see cref="WriteCampCages"/>).
 /// </summary>
 public sealed class InteriorSave
@@ -60,20 +60,27 @@ public sealed class InteriorSave
     readonly Dictionary<string, string> _entryIds = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Writes the interior of each house that has none saved and holds a prisoner in one of its layout's cages, a changed machine
-    /// (<see cref="ChangedMachines"/>) or goods in a container (<see cref="Stocked"/>), then adds each such cage's entry state to
-    /// <paramref name="buildings"/> under the cage's fixture id, its lock as it is now, and names it on the prisoners whose records the capture
-    /// leaves as read. After the buildings' own states, before the machines' and the furniture inventories'.
+    /// A layout's cage or bed that holds somebody: the house, the layout object and the id of its fixture (<see cref="Fixture.Id"/>: a cage's is the
+    /// object's own, a bed's its number in the house).
+    /// </summary>
+    readonly record struct Occupied(TownBuilding House, TownLayoutBuilding Piece, string Fixture);
+
+    /// <summary>
+    /// Writes the interior of each house that has none saved and holds somebody in one of its layout's cages or beds, a changed machine
+    /// (<see cref="ChangedMachines"/>) or goods in a container (<see cref="Stocked"/>), then adds the entry state of each such cage and bed to
+    /// <paramref name="buildings"/> under the fixture id, its lock as it is now, and names it on the characters whose records the capture leaves as
+    /// read. After the buildings' own states, before the machines' and the furniture inventories'.
     /// </summary>
     public void Write(SaveGame game, World world, PopulationData data, Dictionary<string, FcsRecord> buildings, ulong seed)
     {
         FurnishSlots(game, world, data, buildings, seed);
 
         var waiting = PassedThrough(game, world);
-        var cages = Pieces(data, OccupiedCages(world, waiting));
-        var houses = cages
-            .Concat(Pieces(data, ChangedMachines(world)))
-            .Select(p => p.House)
+        var ids = OccupiedFixtures(world, waiting);
+        List<Occupied> occupied = [.. Pieces(data, ids).Select(p => new Occupied(p.House, p.Piece, p.Piece.Id)), .. Beds(data, ids)];
+        var houses = occupied
+            .Select(o => o.House)
+            .Concat(Pieces(data, ChangedMachines(world)).Select(p => p.House))
             .Concat(Stocked(data, buildings))
             .Distinct()
             .ToList();
@@ -81,16 +88,16 @@ public sealed class InteriorSave
 
         FurnishAll(game, world, data, houses, buildings, seed);
 
-        if (cages.Count == 0) return;
+        if (occupied.Count == 0) return;
 
         var saved = new SavedPieces(game, indexNests: false);
-        foreach (var (house, cage) in cages) NameCage(world, house, cage, saved, buildings);
-        foreach (var prisoner in waiting) NamePrisoner(prisoner, buildings);
+        foreach (var held in occupied) NameEntry(world, held, saved, buildings);
+        foreach (var held in waiting) NameHeld(held, buildings);
     }
 
     /// <summary>
-    /// The states of the prisoners in the platoons the capture leaves as the loaded save has them (not made since, <see cref="SavedPlatoon.Touched"/>)
-    /// whose cage only Meitou's keys name.
+    /// The states of the characters whose cage or bed only Meitou's keys name, in the platoons the capture leaves as the loaded save has them (not
+    /// made since, <see cref="SavedPlatoon.Touched"/>).
     /// </summary>
     static List<FcsRecord> PassedThrough(SaveGame game, World world)
     {
@@ -109,28 +116,63 @@ public sealed class InteriorSave
     }
 
     /// <summary>
-    /// Whether a character's state holds it imprisoned by Meitou's keys alone (the original's say free).
+    /// Whether a character's state holds it by Meitou's keys alone (the original's say free).
     /// </summary>
     static bool HeldUnnamed(FcsRecord state) =>
-        state.Ints.GetValueOrDefault(HeldSave.MeitouState) == (int)HeldState.Imprisoned
+        state.Ints.GetValueOrDefault(HeldSave.MeitouState) is (int)HeldState.Bed or (int)HeldState.Imprisoned
         && state.Ints.GetValueOrDefault("in something") == 0
         && state.Strings.GetValueOrDefault(HeldSave.MeitouWhat) is { Length: > 0 };
 
     /// <summary>
-    /// The ids of the layout cages that hold somebody: the world's prisoners' and the <paramref name="waiting"/> ones'.
+    /// The ids of the layouts' cages and beds that hold somebody: those of the world's characters and of the <paramref name="waiting"/> ones.
     /// </summary>
-    static HashSet<string> OccupiedCages(World world, List<FcsRecord> waiting)
+    static HashSet<string> OccupiedFixtures(World world, List<FcsRecord> waiting)
     {
-        var cages = waiting.Select(s => s.Strings[HeldSave.MeitouWhat]).ToHashSet(StringComparer.Ordinal);
+        var ids = waiting.Select(s => s.Strings[HeldSave.MeitouWhat]).ToHashSet(StringComparer.Ordinal);
         var table = world.Characters;
         for (int i = 0; i < table.HighWater; i++)
         {
-            if (table.Cold(i) is not { InSomething: HeldState.Imprisoned, InWhat: { } id }) continue;
-            if (world.Fixtures.Find(id) is { Kind: FixtureKind.Cage } f && f.Id != f.Building) cages.Add(f.Id);
+            if (table.Cold(i) is not { InSomething: not HeldState.None, InWhat: { } id }) continue;
+            if (world.Fixtures.Find(id) is not { } f) continue;
+
+            bool layouts = f.Kind == FixtureKind.Cage ? f.Id != f.Building : f is { Kind: FixtureKind.Bed, Indoors: true };
+            if (layouts) ids.Add(f.Id);
         }
 
-        return cages;
+        return ids;
     }
+
+    /// <summary>
+    /// The layout object of each bed among <paramref name="ids"/> (<c>&lt;house&gt;@bed&lt;k&gt;</c>, the house's k-th bed spot): the one of the
+    /// spot's record nearest to it, within <see cref="SavedPieces.Reach"/>.
+    /// </summary>
+    static IEnumerable<Occupied> Beds(PopulationData data, HashSet<string> ids)
+    {
+        var byHouse = ids
+            .Select(id => (Id: id, At: id.LastIndexOf(FixtureRegistry.BedMark, StringComparison.Ordinal)))
+            .Where(b => b.At > 0)
+            .ToLookup(b => b.Id[..b.At], StringComparer.Ordinal);
+        if (byHouse.Count == 0) yield break;
+
+        foreach (var house in data.Sites.SelectMany(s => s.Buildings).Where(b => byHouse.Contains(b.Key)))
+        {
+            var spots = house.Spots.Where(s => s.Kind == HomeSpotKind.Bed).ToList();
+            foreach (var (id, at) in byHouse[house.Key])
+            {
+                if (!int.TryParse(id.AsSpan(at + FixtureRegistry.BedMark.Length), CultureInfo.InvariantCulture, out int k)) continue;
+                if (k < spots.Count && PieceAt(house, spots[k]) is { } piece) yield return new Occupied(house, piece, id);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The layout object of a house a bed spot was taken from; null for none.
+    /// </summary>
+    static TownLayoutBuilding? PieceAt(TownBuilding house, HomeSpot spot) =>
+        house.LayoutBuildings
+            .Where(p => p.RecordId == spot.Record
+                && Vector3.DistanceSquared(p.Position, spot.Position) <= SavedPieces.Reach * SavedPieces.Reach)
+            .MinBy(p => Vector3.DistanceSquared(p.Position, spot.Position));
 
     /// <summary>
     /// The ids of the layout objects whose town machine is no longer as it was made (<see cref="MachineSave.Differs"/>).
@@ -357,29 +399,30 @@ public sealed class InteriorSave
     }
 
     /// <summary>
-    /// Adds an occupied cage's entry state to the building states under the cage's id, with its lock as it is now, when the save holds the
-    /// cage's entry and keeps it: its house keeps its saved interior, its zone does not load fresh, and the house was neither bought nor
+    /// Adds an occupied cage's or bed's entry state to the building states under its fixture's id, with its lock as it is now, when the save holds
+    /// the entry and keeps it: its house keeps its saved interior, its zone does not load fresh, and the house was neither bought nor
     /// furnished anew (the later writers remove such a house's entries, <see cref="FurnitureInventorySave"/>, <see cref="RuinSave"/>).
     /// </summary>
-    static void NameCage(World world, TownBuilding b, TownLayoutBuilding cage, SavedPieces saved, Dictionary<string, FcsRecord> buildings)
+    static void NameEntry(World world, Occupied held, SavedPieces saved, Dictionary<string, FcsRecord> buildings)
     {
-        if (world.Fixtures.IsEmptied(b.Key) || world.Fixtures.IsRebuilt(b.Key)) return;
-        if (!buildings.TryGetValue(b.Key, out var house) || !FurnitureInventorySave.Keeps(house.Ints)) return;
-        if (saved.Of(cage) is not { Fresh: false, State: { } state } || !Hand.IsComplete(state, "handle")) return;
+        string key = held.House.Key;
+        if (world.Fixtures.IsEmptied(key) || world.Fixtures.IsRebuilt(key)) return;
+        if (!buildings.TryGetValue(key, out var house) || !FurnitureInventorySave.Keeps(house.Ints)) return;
+        if (saved.Of(held.Piece) is not { Fresh: false, State: { } state } || !Hand.IsComplete(state, "handle")) return;
 
-        WriteLock(state, LockNow(world, house, cage.Id));
-        buildings[cage.Id] = state;
+        WriteLock(state, LockNow(world, house, held.Piece.Id));
+        buildings[held.Fixture] = state;
     }
 
     /// <summary>
-    /// Names the cage's entry on a prisoner's state that only Meitou's keys held, when the save has the entry.
+    /// Names the cage's or bed's entry on a held character's state that only Meitou's keys held, when the save has the entry.
     /// </summary>
-    static void NamePrisoner(FcsRecord prisoner, Dictionary<string, FcsRecord> buildings)
+    static void NameHeld(FcsRecord held, Dictionary<string, FcsRecord> buildings)
     {
-        if (!buildings.TryGetValue(prisoner.Strings[HeldSave.MeitouWhat], out var cage)) return;
+        if (!buildings.TryGetValue(held.Strings[HeldSave.MeitouWhat], out var entry)) return;
 
-        prisoner.Ints["in something"] = (int)HeldState.Imprisoned;
-        Hand.Read(cage, "handle").Write(prisoner, "in what");
+        held.Ints["in something"] = held.Ints[HeldSave.MeitouState];
+        Hand.Read(entry, "handle").Write(held, "in what");
     }
 
     /// <summary>

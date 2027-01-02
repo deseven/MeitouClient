@@ -1073,7 +1073,7 @@ has an override world state (its lists are then replaced) or `0-buildinglist` ho
   level 100 (**Verified** live: 202 of 202, 18 to 79 units).
   The original keeps a loaded entry as it is saved (**Observed**, harness: a Meitou-written interior of 242 objects and 36 groups loaded and saved
   again came back with the same ids, handles and values, `usagenode_<k>` added).
-- Meitou (`Saving/InteriorSave`) writes a house's interior this way when one of its layout's cages holds a prisoner, one of its machines is
+- Meitou (`Saving/InteriorSave`) writes a house's interior this way when one of its layout's cages or beds holds somebody, one of its machines is
   no longer as it was made (Town machines, above) or one of its containers holds goods, and its state has no `serialised interior` 1 (a zone file Meitou
   made): a standing house that was neither bought nor furnished anew by an override, nor is the player's. The locks are
   the fixtures' (else the house's `meitou lock <i>`), an empty slot's `respawn time` its due hour, new handles take the slots after the
@@ -1266,9 +1266,10 @@ of the record 33 away). A building of the player's is known by its zone and inst
 takes it and the other is let go where it stands (**engine choice**, `FixtureRegistry.Claims`). A nest's generated buildings are numbered in the order
 they were kept when it was laid, so after another load or visit a number can name another piece: the prisoners of a nest take the cages they stand at, then the others the one their
 number names, where they are put; one for whom the standing nest has neither free goes free (**engine choice**, `FixtureRegistry.BindByPlace`, #3970), and so does one whose nest a server moved to another place meanwhile (`--relocate-nests`, `PopulationSystem.CampGone`, #4554). Meitou-only keys `meitou in something` (int) /
-`meitou in what` (fixture id) carry the rest and win on load. A prisoner in a layout cage is written with `in what` naming the cage's
+`meitou in what` (fixture id) carry the rest and win on load. A prisoner in a layout cage or a sleeper in a layout bed is written with `in what` naming the
 entry when the save holds it (the house's saved interior, else the one `InteriorSave` writes, [Zone files](#zone-files)), the entry's
-`locked` and `lock lvl` as the cage's lock is now; a prisoner of a platoon the save leaves as read gets it too. The held characters are bound (`FixtureRegistry.Bind`) when a town registers
+`locked` and `lock lvl` as a cage's lock is now; so is one of a platoon the save leaves as read. **Observed**: of 630 sleepers in beds inside buildings, in saves only
+the original wrote, every one has `in something` 1 and `in what` naming an entry of the save. The held characters are bound (`FixtureRegistry.Bind`) when a town registers
 and again when a saved or stored platoon comes in, since a town's saved platoons are made after it registers. Unchanged held state keeps
 the original keys as read; a changed one without a building handle writes `in something` 0 and the null handle. `sentence`/`psts` are written while a sentence is set or the save had them; Meitou's start equals `World.GameHours` (day x 24 + hour).
 

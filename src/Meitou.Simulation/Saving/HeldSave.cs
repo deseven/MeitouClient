@@ -8,8 +8,8 @@ namespace Meitou.Simulation.Saving;
 /// Beds, cages, sentences and building locks in a save (docs/formats/save.md "Locks, cages and sentences"; the key facts in docs/game/locks.md "Save
 /// keys" and economy.md 11.5). Character keys of GAMESTATE_CHARACTER: <c>in something</c> (int, <see cref="HeldState"/>), <c>in what</c> (a building
 /// handle), <c>sentence</c> (int, the sentence's start in game hours, day x 24 + hour, truncated) and <c>psts</c> (float, its length in hours);
-/// Meitou's own <c>meitou in something</c> / <c>meitou in what</c> (the <see cref="Fixture.Id"/>) carry what the original's handle cannot name (an
-/// interior bed, a cage whose entry the save does not hold). Building locks are read from and written into the zones' existing
+/// Meitou's own <c>meitou in something</c> / <c>meitou in what</c> (the <see cref="Fixture.Id"/>) carry what the original's handle cannot name (a
+/// cage or bed whose entry the save does not hold). Building locks are read from and written into the zones' existing
 /// GAMESTATE_BUILDING records only.
 /// </summary>
 public static class HeldSave
@@ -191,7 +191,7 @@ public static class HeldSave
 
     /// <summary>
     /// The key of the state that stands for a fixture in the building states: its building's when it is the building's own or an outdoor bed,
-    /// else its own id, which only a layout cage with a saved entry has a state under.
+    /// else its own id, which only a layout's cage or bed or a camp's cage with a saved entry has a state under.
     /// </summary>
     static string StateKey(Fixture f) => f.Id == f.Building || f is { Kind: FixtureKind.Bed, Indoors: false } ? f.Building : f.Id;
 }
