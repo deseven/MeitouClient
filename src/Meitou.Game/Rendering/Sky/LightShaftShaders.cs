@@ -110,7 +110,7 @@ static class LightShaftShaders
                 bool sunMap = meitou && msVolumeOn();
                 if (sunMap)
                 {
-                    float v = msVolumeLookup(world);
+                    float v = msVolumeFading(world);
                     if (v >= 0.0) lit = v;
                     else mapDepth = max(depth, uMsFlags.y);
                 }

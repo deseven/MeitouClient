@@ -972,6 +972,11 @@ public sealed unsafe partial class ShadowPass
     public const int SunMapSlot = ShadowSettings.MaxCascades - SunMapLayers;
 
     /// <summary>
+    /// The traced sun's depth map: the first tile of its layers as they were before their last turn, and the slice with how much of each still shows.
+    /// </summary>
+    public const int SunMapBeforeSlot = SunMapSlot - SunMapLayers;
+
+    /// <summary>
     /// The traced sun's depth map: how far towards the sun from the eye the rays start, world units (far enough behind low-angle dusk and night
     /// ridges that mountain shadows reach impostors and shafts).
     /// </summary>
@@ -1025,6 +1030,13 @@ public sealed unsafe partial class ShadowPass
     /// place along the sun's direction. A layer not traced this frame is read through these, so the picture it holds stays where it was taken.
     /// </summary>
     readonly (Vector3 Right, Vector3 Up, Vector3 Toward, float X, float Y, float Half, float Texel, float Plane, bool Valid)[] _sunMapTraced =
+        new (Vector3, Vector3, Vector3, float, float, float, float, float, bool)[SunMapLayers];
+
+    /// <summary>
+    /// A layer as it was last traced before its last turn: where the picture kept of it was taken; not valid where there is nothing to fade from (a
+    /// new map, another half side, a leap of the sun).
+    /// </summary>
+    readonly (Vector3 Right, Vector3 Up, Vector3 Toward, float X, float Y, float Half, float Texel, float Plane, bool Valid)[] _sunMapBefore =
         new (Vector3, Vector3, Vector3, float, float, float, float, float, bool)[SunMapLayers];
 
     /// <summary>
@@ -1098,6 +1110,11 @@ public sealed unsafe partial class ShadowPass
     public uint SunMapMask { get; private set; }
 
     /// <summary>
+    /// The layers of <see cref="SunMapMask"/> that turn this frame and whose picture from before is kept (a bit each).
+    /// </summary>
+    internal uint SunMapTurned { get; private set; }
+
+    /// <summary>
     /// Debug (<c>MEITOU_SUN_MAP_SPREAD=0</c>: every layer every frame, for comparing).
     /// </summary>
     public static bool SunMapSpread { get; set; } = Environment.GetEnvironmentVariable("MEITOU_SUN_MAP_SPREAD") != "0";
@@ -1139,9 +1156,10 @@ public sealed unsafe partial class ShadowPass
 
         var desc = new TextureDesc(InternalFormat.R32F, SunMapTexels, SunMapTexels, Layers: SunMapLayers, Kind: TextureKind.Texture2DArray,
             Use: TextureUse.Sampled | TextureUse.Storage, Name: "traced sun map");
-        _volume = Gpu.CreateTexture(desc);
+        _volume = Gpu.CreateTexture(desc with { Layers = 2 * SunMapLayers });   // then each layer before its last turn
         SunMapCache = new Gi.TracedSunCache(Gpu, desc);
         Array.Clear(_sunMapTraced);   // a new map holds nothing: every layer traced
+        Array.Clear(_sunMapBefore);
         _volumeSampled = Sampled(_volume, TextureMinFilter.Nearest, TextureMagFilter.Nearest, TextureWrapMode.ClampToEdge);
     }
 
@@ -1191,6 +1209,7 @@ public sealed unsafe partial class ShadowPass
         // The widest square spans the shadow distance, not the traced reach: over the whole view its texels grew to hundreds of units and the
         // receivers that read it (the shafts, the lit dust) lost the sun near the eye.
         SunMapMask = PlaceSunMapLayers(view, Math.Max(EffectiveRange, 1000), mapRight, mapUp, toward, data, layers, ref texels);
+        Put(ms, SunMapBeforeSlot * 4, PlaceSunMapBefore(view.Eye, toward, data));
         SunMap = (mapRight, mapUp, toward, layers);
 
         int slice = SunMapSlot * 4;
@@ -1213,6 +1232,7 @@ public sealed unsafe partial class ShadowPass
         uint mask = 0;
         long frame = _sunMapFrame++, now = Environment.TickCount64;
         bool anyTurned = false;
+        SunMapTurned = 0;
         for (int l = 0; l < SunMapLayers; l++)
         {
             float half = l == 0 ? 256 : l == 1 ? 1536 : Math.Max(far * 0.6f, 4096);
@@ -1223,12 +1243,18 @@ public sealed unsafe partial class ShadowPass
             bool trace = !SunMapSpread || !kept.Valid || kept.Half != half || l == 0 || (l == 1 ? (frame & 1) == 1 : (frame & 3) == 0);
             if (trace)
             {
-                // Traced again in the basis it was last traced in while the sun has turned less than the layer's tolerance (as the unit vectors'
-                // distance: a float's cosine cannot tell angles this small): its texels are snapped along world axes that turn with the sun, so far
-                // from the world's origin a basis turned every frame slid the whole grid (about 2 units a frame at 50000 units at the game's sun
-                // speed) and its rays caught a distant tree's crown at other points every frame.
-                bool turned = !kept.Valid || kept.Half != half || Turns(l, Vector3.Distance(kept.Toward, toward) * 180 / MathF.PI, now, anyTurned);
-                if (turned) (_sunMapTurnedAt[l], anyTurned) = (now, true);
+                // Traced again in the basis it was last traced in while the sun has turned less than the layer's tolerance: its texels are snapped
+                // along world axes that turn with the sun, so far from the world's origin a basis turned every frame slid the whole grid (about 2
+                // units a frame at 50000 units at the game's sun speed) and its rays caught a distant tree's crown at other points every frame.
+                float degrees = Degrees(kept.Toward, toward);
+                bool turned = !kept.Valid || kept.Half != half || Turns(l, degrees, now, anyTurned);
+                if (turned)
+                {
+                    (_sunMapTurnedAt[l], anyTurned) = (now, true);
+                    _sunMapBefore[l] = kept with { Valid = kept.Valid && kept.Half == half && degrees <= SunMapLeap };
+                    if (_sunMapBefore[l].Valid) SunMapTurned |= 1u << l;
+                }
+
                 var (right, up, along) = turned ? (mapRight, mapUp, toward) : (kept.Right, kept.Up, kept.Toward);
                 var centre = view.Eye + forward * half * 0.5f;
                 float alongRight = MathF.Round(Vector3.Dot(centre, right) / texel) * texel;
@@ -1243,16 +1269,46 @@ public sealed unsafe partial class ShadowPass
             float x = kept.X - Vector3.Dot(view.Eye, kept.Right), y = kept.Y - Vector3.Dot(view.Eye, kept.Up);
             layers[l] = new Vector4(x, y, half, texel);
             texels[l] = texel;
-            var tile = new Matrix4x4(
-                kept.Right.X / (2 * half), kept.Up.X / (2 * half), -kept.Toward.X, 0,
-                kept.Right.Y / (2 * half), kept.Up.Y / (2 * half), -kept.Toward.Y, 0,
-                kept.Right.Z / (2 * half), kept.Up.Z / (2 * half), -kept.Toward.Z, 0,
-                0.5f - x / (2 * half), 0.5f - y / (2 * half), kept.Plane - Vector3.Dot(view.Eye, kept.Toward), 1);
-            _sunMapTiles[l] = tile;
-            Put(data, 16 * (SunMapSlot + l), tile);
+            _sunMapTiles[l] = SunMapTile(kept, view.Eye);
+            Put(data, 16 * (SunMapSlot + l), _sunMapTiles[l]);
         }
 
         return mask;
+    }
+
+    /// <summary>
+    /// The tile of a layer traced at <paramref name="at"/>: a position relative to <paramref name="eye"/> to (u, v, distance from its plane).
+    /// </summary>
+    static Matrix4x4 SunMapTile(
+        in (Vector3 Right, Vector3 Up, Vector3 Toward, float X, float Y, float Half, float Texel, float Plane, bool Valid) at, Vector3 eye)
+    {
+        float side = 2 * at.Half;
+        float x = at.X - Vector3.Dot(eye, at.Right), y = at.Y - Vector3.Dot(eye, at.Up);
+        return new Matrix4x4(
+            at.Right.X / side, at.Up.X / side, -at.Toward.X, 0,
+            at.Right.Y / side, at.Up.Y / side, -at.Toward.Y, 0,
+            at.Right.Z / side, at.Up.Z / side, -at.Toward.Z, 0,
+            0.5f - x / side, 0.5f - y / side, at.Plane - Vector3.Dot(eye, at.Toward), 1);
+    }
+
+    /// <summary>
+    /// Writes the tiles of the layers as they were before their last turn into <paramref name="data"/>; returns how much of each the light shafts
+    /// still show: 1 as it turns, falling to 0 on the way to its next turn (<see cref="TurnProgress"/>), so the beams go on moving between the turns;
+    /// 0 where there is nothing to fade from.
+    /// </summary>
+    Vector4 PlaceSunMapBefore(Vector3 eye, Vector3 toward, float[] data)
+    {
+        var shares = Vector4.Zero;
+        long now = Environment.TickCount64;
+        for (int l = 0; l < SunMapLayers; l++)
+        {
+            if (!_sunMapBefore[l].Valid) continue;
+
+            shares[l] = Math.Max(1 - TurnProgress(l, Degrees(_sunMapTraced[l].Toward, toward), now), 0);
+            Put(data, 16 * (SunMapBeforeSlot + l), SunMapTile(_sunMapBefore[l], eye));
+        }
+
+        return shares;
     }
 
     /// <summary>
@@ -1261,7 +1317,19 @@ public sealed unsafe partial class ShadowPass
     /// <see cref="SunMapLeap"/>.
     /// </summary>
     bool Turns(int layer, float degrees, long now, bool anyTurned) => degrees > SunMapLeap
-        || (degrees > SunMapTolerance[layer] && !anyTurned && now - _sunMapTurnedAt[layer] >= SunMapTurnEvery[layer]);
+        || (!anyTurned && TurnProgress(layer, degrees, now) >= 1);
+
+    /// <summary>
+    /// How far layer <paramref name="layer"/> is from its last turn (0) to its next (1): the lesser of its tolerance's share the sun has turned
+    /// (<paramref name="degrees"/>) and its wait's share that is over.
+    /// </summary>
+    float TurnProgress(int layer, float degrees, long now) =>
+        Math.Min(degrees / SunMapTolerance[layer], (now - _sunMapTurnedAt[layer]) / (float)SunMapTurnEvery[layer]);
+
+    /// <summary>
+    /// The angle between two near unit vectors, by their distance: a float's cosine cannot tell angles this small.
+    /// </summary>
+    static float Degrees(Vector3 a, Vector3 b) => Vector3.Distance(a, b) * 180 / MathF.PI;
 
     /// <summary>
     /// Fills the rest of the traced frame's receiver and Meitou blocks and uploads them.
