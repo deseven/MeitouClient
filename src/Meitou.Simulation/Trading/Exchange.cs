@@ -1898,7 +1898,7 @@ sealed class Offer(PlayerFaction owner)
         if (_members.ContainsKey(id) || !InTradeRange(world, id, holder)) return false;
 
         var cold = world.Characters.Cold(id.Slot);
-        if (!CanTradeInventory(cold, out var bag)) return false;
+        if (!Counter.CanTradeInventory(cold, out var bag)) return false;
 
         var before = Snapshot(bag);
 
@@ -2520,7 +2520,9 @@ sealed class Counter(PlayerFaction owner)
     /// <summary>
     /// Whether <paramref name="cold"/> has an inventory usable for player-shop trading: an open main grid, or an animal wearing a backpack.
     /// </summary>
-    static bool CanTradeInventory(CharacterCold? cold, out Inventory bag)
+    internal static bool CanTradeInventory(
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] CharacterCold? cold,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Inventory? bag)
     {
         if (cold?.Inventory is { } inv && (!InventoryCommands.MainClosed(cold) || inv.Backpack?.Contents is not null))
         {
@@ -2528,7 +2530,7 @@ sealed class Counter(PlayerFaction owner)
             return true;
         }
 
-        bag = null!;
+        bag = null;
         return false;
     }
 
