@@ -1444,9 +1444,15 @@ the player has one and stands in it; requests (victory/loss chains, ally help) c
   Only the owner's members activate a town and count as defenders. Allied help follows that clan's towns and threats. A transfer ends the
   active visit and sends queued requests back to the original clan's target search.
 - **Server raids** use the [server budget](replication.md#server-rules) before gathering. Waiting for capacity costs no retries.
-  Only extra squads raised for the raid carry the reinforcement mark. One game hour after release, the population step retires them
-  unless protected by combat, captivity, a unique member, a mod hold or another retention rule. Loaded squads wait for every member
-  to be clear of player characters by 150 m, falling to 50 m three hours after release. Each check searches nearby grid cells.
+  Only extra squads raised for the raid carry the reinforcement mark.
+- **Server merchant visits** (Meitou). A non-hostile [trader visit](game/factions-squads-towns.md#campaigns) releases its listed shop
+  caravans to automatic cleanup. Wild squads, residents and the home town's roaming pool stay. After linking campaigns on load, a
+  Meitou save's unmarked roamers of those templates already back at their faction's home town without a contract start the same wait.
+- **Automatic cleanup** starts one game hour after release for both groups. An active campaign, combat, captivity, a unique member,
+  a mod hold or another retention rule defers removal. Loaded squads wait for every member to be clear of player characters by
+  150 m, falling to 50 m three hours after release. The operator's `raidcleanup` covers only raids.
+  **Observed** on a local Clans server, day 151, camera at The Hub. Of 25 merchant squads within 500 m of the western Hive Village
+  at (-111541, -5132), the 24 homed there retired after one game hour. The one from another village and all 26 wild Hive caravans remained.
 - **Squads**: required men = int(`num forces` × `raidSizeMult`); the `special leader`'s platoon (or the template it leads, made near the
   faction's town), then the free platoons of the original's two passes ([campaigns](game/factions-squads-towns.md#campaigns), Start): the loaded sectors' homeless
   squads with no home town, then for the 4 own towns nearest the target their free roaming platoons and the homeless squads homed there, then new

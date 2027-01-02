@@ -426,6 +426,8 @@ public sealed partial class PopulationSystem : IStateHashed
         if (world.Saved is not { Wars.Count: > 0 } saved) return;
 
         Saving.WarSave.Read(world, this, saved);
+        if (world.Settings.Server is not null && saved.MeitouWritten) RecoverReturnedTraders(world);
+
         if (world.SystemOf<Ai.AiSystem>() is not { } ai) return;
 
         foreach (var p in world.Platoons.All)
@@ -1565,7 +1567,9 @@ public sealed partial class PopulationSystem : IStateHashed
         if (NewSquad(world, inst, squadTemplate, town, around, next) is not { } p) return;
 
         // Only new reinforcements, never the special leader or an existing squad drafted from the world.
-        p.RaidReinforcement = world.Settings.Server is not null && RaidOperations.IsRaid(world, this, c, inst.Enemy);
+        if (world.Settings.Server is not null && RaidOperations.IsRaid(world, this, c, inst.Enemy))
+            p.Retirement = new CampaignRetirement(Trader: false, Hour: -1);
+
         Join(world, inst, p, leads: false);
     }
 
@@ -1730,14 +1734,51 @@ public sealed partial class PopulationSystem : IStateHashed
     }
 
     /// <summary>
+    /// Older servers kept released merchants as ordinary roamers. Recover only those already back at their own town after linking active visits.
+    /// </summary>
+    void RecoverReturnedTraders(World world)
+    {
+        foreach (var p in world.Platoons.All)
+        {
+            if (p.Campaign is not null || p.Retirement is not null || p.Saved is not { } saved) continue;
+            if (!saved.Source.Record.Bools.GetValueOrDefault(Saving.SaveCapture.RoamsKey)) continue;
+            if (p.Origin < 0 || p.Faction != _data.FactionOfSite(p.Origin) || WarOf(p.Faction) is not { } war) continue;
+            if (LeftTown(world, CampaignTown.OfSite(p.Origin), p.Position)) continue;
+            if (PlatoonContracts.ContractOf(world, p) is not null) continue;
+
+            foreach (var known in war.Known)
+            {
+                if (!IsVisitTrader(p, CampaignOf(known.Id))) continue;
+
+                p.Retirement = new CampaignRetirement(Trader: true, world.GameHours);
+                break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A shop squad supplied for a friendly trade visit. The trader visit key also runs tournaments. Keep wild squads and town patrols.
+    /// </summary>
+    bool IsVisitTrader(Platoon p, CampaignData? campaign)
+    {
+        if (campaign is not { Key: CampaignKey.TraderVisit, IsHostile: false } || campaign.SquadsToUse.Count == 0) return false;
+        if ((uint)p.Origin >= (uint)_data.Sites.Count || p.Pinned || p.Wild || p.Guest || p.MovedOut) return false;
+        if (p.ModSpawned || p.SlaveCreated || SplitOff(p)) return false;
+        if (!UsesTemplate(campaign, p.TemplateId) || _data.Db.Find(p.TemplateId) is not { } record) return false;
+        if (_data.Sites[p.Origin].Town.RoamingSquads.Any(entry => entry.Id == p.TemplateId)) return false;
+
+        return SquadTemplate.From(record) is { HasShop: true, IsUnique: false };
+    }
+
+    /// <summary>
     /// A platoon leaves its campaign: a drafted homeless squad back in its sector (<see cref="ReturnHomeless"/>), else a roaming squad again, on its
     /// way home (Faithful: the normal despawn rules apply from now).
     /// </summary>
     void Release(World world, Platoon p)
     {
+        var campaign = p.Campaign;
         p.Campaign = null;
         p.CampaignGoal = null;
-        if (p.RaidReinforcement) p.RaidReleaseHour = world.GameHours;
 
         if (world.Squads.Find(p.SquadId) is { } assaulting)
         {
@@ -1747,6 +1788,10 @@ public sealed partial class PopulationSystem : IStateHashed
         }
 
         if (ReturnHomeless(world, p)) return;
+
+        if (p.Retirement is { } clock) p.Retirement = clock with { Hour = world.GameHours };
+        else if (world.Settings.Server is not null && campaign is not null && IsVisitTrader(p, CampaignOf(campaign.CampaignId)))
+            p.Retirement = new CampaignRetirement(Trader: true, world.GameHours);
 
         p.Target = p.Origin;
         p.GoingHome = true;

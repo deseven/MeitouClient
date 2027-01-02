@@ -1342,8 +1342,7 @@ public static class SaveLoader
         p.ModSplit = record.Bools.GetValueOrDefault(SavedPlatoon.ModSplitKey);
         p.SlaveCreated = !p.CanRegenerate && !p.ModSplit && record.Strings.GetValueOrDefault("currentPackage") != PopulationSystem.CapturedPackage
             && Hand.Read(record, "separated").IsNull;
-        p.RaidReinforcement = record.Floats.TryGetValue(RaidRetirement.ReleaseKey, out float release);
-        p.RaidReleaseHour = p.RaidReinforcement ? release : -1;
+        p.Retirement = CampaignRetirement.Read(record);
         p.ModSpawned = ModPlatoonSave.Spawned(record);
         p.MemberCap = p.ModSpawned ? ModPlatoonSave.Cap(record) : 0;
         p.ModTag = ModPlatoonSave.Tag(record);

@@ -1536,7 +1536,8 @@ both platoons at x 0, z 0). The load ends such a campaign, one with neither a ta
 its platoons walk home for the ended phase's 3 h before they are released (engine choice).
 
 Meitou keeps operator queue numbers in `meitou req id<i>` and `meitou next request` (integers per attacker). Older requests get numbers in list order.
-A PLATOON float `meitou raid release` marks server raid reinforcements and stores the release hour (-1 before first release).
+PLATOON floats `meitou raid release` (raid reinforcement, -1 before first release) and `meitou trader release` (returning caravan)
+store the game hour of release for [server cleanup](../simulation.md#campaigns). Only one is present on a marked squad.
 A PLATOON bool `meitou mod split` (true) marks an unloaded platoon created by a code mod's `SplitUnloadedPlatoon`, written only when set (`Saving/SavedPopulation`).
 
 For campaign `poss sid<i>`, `poss time<i>` remains the first player's repeat clock. Additional clocks pair `meitou poss clan <i> <j>`

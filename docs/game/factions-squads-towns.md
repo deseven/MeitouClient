@@ -1120,6 +1120,9 @@ robin above. **Verified** by code (kenshi-named dump; disassembly where noted) u
 
 **Data** (**Verified**: merged base files, 179 FACTION_CAMPAIGN records). Content is aimed at the player: raids and assaults on player
 towns, hunts after story kills, visits, ally help; chains via victory/loss triggers. No NPC-town-against-NPC-town campaign exists.
+- **Verified** by resolving Western Hive's campaigns and checking all merged base references to their squads. The non-hostile TraderVisit
+  campaigns 62728 (crops) and 62815 (materials) use shop squads 62820 and 62819 respectively. Both also spawn as homeless squads in
+  Stenn Desert and Flats Lagoon. Neither is in a town's roaming pool. The crab champion also uses TraderVisit, with a non-shop squad.
 - Rolled ones: a FACTION's `campaigns` list (77 links, 24 factions; ref values ignored) with `territorial triggers` (60 of them).
   `chance per day` 0.05-2 (mostly 0.1-0.5); `range near`/`range far` in tenths of a unit (e.g. 2500/9000; 50000/90000 = the whole map).
 - **Observed** in the merged base records (campaign `world state` references and their NPC lists). Eyegore Assault for Tengu

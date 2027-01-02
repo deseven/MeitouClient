@@ -213,7 +213,7 @@ public sealed partial class PopulationSystem
 
         foreach (var p in platoons)
         {
-            if (RaidRetirement.Due(world, p) && RetireRaidSquad(world, p, world.Grid, false)) continue;
+            if (CampaignRetirement.Due(world, p) && RetireCampaignSquad(world, p, world.Grid, false)) continue;
 
             switch (p.State)
             {
@@ -249,9 +249,9 @@ public sealed partial class PopulationSystem
 
         // An operator may run before the first tick. Take one position index for the entire sweep.
         var grid = world.NextGrid();
-        foreach (var p in world.Platoons.All.Where(RaidRetirement.Released).ToArray())
+        foreach (var p in world.Platoons.All.Where(CampaignRetirement.ReleasedRaid).ToArray())
         {
-            if (RetireRaidSquad(world, p, grid, preview)) eligible++;
+            if (RetireCampaignSquad(world, p, grid, preview)) eligible++;
             else deferred++;
         }
 
@@ -261,9 +261,9 @@ public sealed partial class PopulationSystem
     /// <summary>
     /// Remove through the regular platoon path so inventories, the save and removal observers agree.
     /// </summary>
-    bool RetireRaidSquad(World world, Platoon p, SpatialGrid grid, bool preview)
+    bool RetireCampaignSquad(World world, Platoon p, SpatialGrid grid, bool preview)
     {
-        if (OriginalKeeps(p) || !RaidRetirement.Safe(world, _data, p, grid) || DespawnVetoed(world, p)) return false;
+        if (OriginalKeeps(p) || !CampaignRetirement.Safe(world, _data, p, grid) || DespawnVetoed(world, p)) return false;
 
         if (!preview) Despawn(world, p);
         return true;

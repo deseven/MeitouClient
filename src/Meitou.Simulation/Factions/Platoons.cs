@@ -210,13 +210,9 @@ public sealed class Platoon
     /// </summary>
     public int PlannedAgainst { get; set; } = -1;
     /// <summary>
-    /// Created to fill a server raid's ranks, eligible for retirement after release.
+    /// A temporary server squad's retirement clock, kept across campaigns and saves.
     /// </summary>
-    internal bool RaidReinforcement { get; set; }
-    /// <summary>
-    /// Game hour the squad left its campaign. Negative until first release.
-    /// </summary>
-    internal double RaidReleaseHour { get; set; } = -1;
+    internal CampaignRetirement? Retirement { get; set; }
     /// <summary>
     /// The platoon's intact flag (+0x100, <c>FUN_1407ac7b0</c>): the squad-intact rule, refreshed while loaded and kept as it was at unload; saved as
     /// <c>intact</c> (<b>Verified</b>, <c>FUN_1407ed0f0</c>). Hashed while false.
@@ -709,10 +705,10 @@ public sealed class PlatoonRegistry
             if (p.Superseded) h.Add(0x53757065);   // only after a code mod's claim, so worlds without one hash as before
             if (p.Guest) h.Add(0x47756573);   // only for a guest, so worlds without town overrides hash as before
 
-            if (p.RaidReinforcement)
+            if (p.Retirement is { } retirement)
             {
-                h.Add(0x52616964);
-                h.Add(p.RaidReleaseHour);
+                h.Add(retirement.Trader ? 0x54726164 : 0x52616964);
+                h.Add(retirement.Hour);
             }
 
             HashMod(ref h, p);

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Meitou.Data.Fcs;
 using Meitou.Data.Save;
 using Meitou.Simulation.Factions;
 using Meitou.Simulation.Saving;
@@ -6,34 +7,63 @@ using Meitou.Simulation.Saving;
 namespace Meitou.Simulation.Population;
 
 /// <summary>
-/// Server retirement of extra squads raised for a raid. Existing patrols and unique leaders never get this mark.
+/// Server retirement of extra raid squads and returning merchant caravans. Hour is the last release time, negative before first release.
 /// </summary>
-internal static class RaidRetirement
+internal readonly record struct CampaignRetirement(bool Trader, double Hour)
 {
     /// <summary>
-    /// Presence identifies a reinforcement even while marching. The value is the game hour of release, initially -1.
+    /// Separate keys keep the operator's raid cleanup limited to raid reinforcements.
     /// </summary>
-    internal const string ReleaseKey = "meitou raid release";
+    const string RaidKey = "meitou raid release", TraderKey = "meitou trader release";
+
+    /// <summary>
+    /// Restore the release clock of a marked platoon.
+    /// </summary>
+    internal static CampaignRetirement? Read(FcsRecord record)
+    {
+        if (record.Floats.TryGetValue(RaidKey, out float raid)) return new(false, raid);
+        if (record.Floats.TryGetValue(TraderKey, out float trader)) return new(true, trader);
+
+        return null;
+    }
+
+    /// <summary>
+    /// A reused save record can still hold an older mark.
+    /// </summary>
+    internal static void Write(FcsRecord record, CampaignRetirement? retirement)
+    {
+        record.Floats.Remove(RaidKey);
+        record.Floats.Remove(TraderKey);
+
+        if (retirement is { } clock) record.Floats[clock.Trader ? TraderKey : RaidKey] = (float)clock.Hour;
+    }
 
     /// <summary>
     /// The release follows the campaign's three-hour retreat. Give a released squad a further hour before automatic cleanup.
     /// </summary>
     internal static bool Due(World world, Platoon p) =>
-        world.Settings.Server is not null && Released(p) && world.GameHours >= p.RaidReleaseHour + 1;
+        world.Settings.Server is not null && Released(p) is { } clock && world.GameHours >= clock.Hour + 1;
 
     /// <summary>
     /// Require a recorded release, including while campaign links are being restored.
     /// </summary>
-    internal static bool Released(Platoon p) => p.RaidReinforcement && p.RaidReleaseHour >= 0 && p.Campaign is null;
+    static CampaignRetirement? Released(Platoon p) => p.Campaign is null && p.Retirement is { Hour: >= 0 } clock ? clock : null;
+
+    /// <summary>
+    /// The raid operator command never removes traders.
+    /// </summary>
+    internal static bool ReleasedRaid(Platoon p) => Released(p) is { Trader: false };
 
     /// <summary>
     /// Check real members, including saved ones outside active zones. Never remove an active force or a squad another system owns.
     /// </summary>
     internal static bool Safe(World world, PopulationData data, Platoon p, SpatialGrid grid)
     {
-        if (!Released(p) || p.State == PlatoonState.Activating) return false;
+        if (Released(p) is not { } clock || p.State == PlatoonState.Activating) return false;
         if (p.Held || p.Pinned || p.Captive || p.ModSpawned || p.SlaveCreated || p.Persistent) return false;
         if (data.IsPlayerFaction(world, p.Faction)) return false;
+        if (clock.Trader && (PopulationSystem.SplitOff(p) || PlatoonContracts.ContractOf(world, p) is not null))
+            return false;
 
         if (p.Stored is { } stored)
             foreach (var member in stored.Members)
@@ -47,7 +77,7 @@ internal static class RaidRetirement
         if (world.Squads.Find(p.SquadId) is not { } squad || squad.Ai?.Contract is not null) return false;
 
         // Test a small neighbourhood of each actual member. Busy zones, distant spectators and other parts of the route do not matter.
-        float radius = world.GameHours - p.RaidReleaseHour < 3 ? 150 : 50;
+        float radius = world.GameHours - clock.Hour < 3 ? 150 : 50;
         foreach (var id in squad.Members)
         {
             if (!world.Characters.TryResolveNext(id, out int slot) || world.Characters.Cold(slot) is not { } cold) continue;
