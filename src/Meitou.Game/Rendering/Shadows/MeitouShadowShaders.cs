@@ -88,22 +88,46 @@ static class MeitouShadowShaders
         // position relative to the eye to layer l's (u, v, distance from its plane), uMsSlice[msSun].x the layers, uMsSlice[msSun + 1].xyz towards the sun and w the view depth the rays
         // end at, uMsSlice[msSun + 2] each layer's texel. It serves every depth (no cascade is drawn with it). Returns -1 outside its squares so callers can hand off to msTerrain/msLandmark.
         const int msSun = {{ShadowPass.SunMapSlot}};
+        // Each layer as it was before its last turn: its tile, and its picture that many layers on; uMsSlice[msSunBefore][l] is how much of it still shows.
+        const int msSunBefore = {{ShadowPass.SunMapBeforeSlot}};
         bool msVolumeOn() { return uMsLandmark.z > 0.5 && uShadowOrigin.w > 0.5; }
+        // One picture of the map: the position taken by a tile, compared with a layer (-1 outside its square).
+        float msVolumeLayer(vec3 rel, int tile, int layer, float bias)
+        {
+            vec3 c = (uShadowTile[tile] * vec4(rel, 1.0)).xyz;
+            ivec2 size = textureSize(uShadowSunMap, 0).xy;
+            vec2 f = c.xy * vec2(size) - 0.5;
+            ivec2 i = ivec2(floor(f));
+            if (i.x < 0 || i.y < 0 || i.x >= size.x - 1 || i.y >= size.y - 1) return -1.0;
+            vec2 a = f - vec2(i);
+            float reach = c.z - bias;
+            vec4 lit = vec4(texelFetch(uShadowSunMap, ivec3(i, layer), 0).r >= reach ? 1.0 : 0.0, texelFetch(uShadowSunMap, ivec3(i + ivec2(1, 0), layer), 0).r >= reach ? 1.0 : 0.0,
+                texelFetch(uShadowSunMap, ivec3(i + ivec2(0, 1), layer), 0).r >= reach ? 1.0 : 0.0, texelFetch(uShadowSunMap, ivec3(i + ivec2(1, 1), layer), 0).r >= reach ? 1.0 : 0.0);
+            return mix(mix(lit.x, lit.y, a.x), mix(lit.z, lit.w, a.x), a.y);
+        }
         float msVolumeLookup(vec3 world)
         {
             vec3 rel = world - uShadowOrigin.xyz;
             for (int l = 0; l < int(uMsSlice[msSun].x); l++)
             {
-                vec3 c = (uShadowTile[msSun + l] * vec4(rel, 1.0)).xyz;
-                ivec2 size = textureSize(uShadowSunMap, 0).xy;
-                vec2 f = c.xy * vec2(size) - 0.5;
-                ivec2 i = ivec2(floor(f));
-                if (i.x < 0 || i.y < 0 || i.x >= size.x - 1 || i.y >= size.y - 1) continue;
-                vec2 a = f - vec2(i);
-                float reach = c.z - uMsSlice[msSun + 2][l] * 1.5;
-                vec4 lit = vec4(texelFetch(uShadowSunMap, ivec3(i, l), 0).r >= reach ? 1.0 : 0.0, texelFetch(uShadowSunMap, ivec3(i + ivec2(1, 0), l), 0).r >= reach ? 1.0 : 0.0,
-                    texelFetch(uShadowSunMap, ivec3(i + ivec2(0, 1), l), 0).r >= reach ? 1.0 : 0.0, texelFetch(uShadowSunMap, ivec3(i + ivec2(1, 1), l), 0).r >= reach ? 1.0 : 0.0);
-                return mix(mix(lit.x, lit.y, a.x), mix(lit.z, lit.w, a.x), a.y);
+                float lit = msVolumeLayer(rel, msSun + l, l, uMsSlice[msSun + 2][l] * 1.5);
+                if (lit >= 0.0) return lit;
+            }
+            return -1.0;
+        }
+        // msVolumeLookup for the light shafts, where a turn of a layer shows as a jump of the beams: its picture before the turn fades into the new one.
+        float msVolumeFading(vec3 world)
+        {
+            vec3 rel = world - uShadowOrigin.xyz;
+            for (int l = 0; l < int(uMsSlice[msSun].x); l++)
+            {
+                float bias = uMsSlice[msSun + 2][l] * 1.5;
+                float lit = msVolumeLayer(rel, msSun + l, l, bias);
+                if (lit < 0.0) continue;
+                float share = uMsSlice[msSunBefore][l];
+                if (share <= 0.0) return lit;
+                float before = msVolumeLayer(rel, msSunBefore + l, {{ShadowPass.SunMapLayers}} + l, bias);
+                return before < 0.0 ? lit : mix(lit, before, share);
             }
             return -1.0;
         }

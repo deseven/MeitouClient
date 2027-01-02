@@ -32,7 +32,7 @@ sealed unsafe class TracedSunVolume : IDisposable
         layout(set = 0, binding = 2, std140) uniform Params
         {
             vec4 eye;       // xyz: the eye relative to the traced origin
-            vec4 size;      // x: texels across, y: the layers traced this frame, a bit each
+            vec4 size;      // x: texels across, y: the layers traced this frame, z: those of them that turned, a bit each
             vec4 sun[3];    // per layer, in the basis it is traced in (ShadowPass.SunMapBases): xyz towards the sun, w the rays' length
             vec4 right[3];  // xyz, w: how far towards the sun the rays start
             vec4 up[3];
@@ -43,7 +43,7 @@ sealed unsafe class TracedSunVolume : IDisposable
             uvec4 marks[{{3 * TracedSunCache.MarkWords / 4}}]; // per layer the tiles to trace again, a bit each (TracedSunCache.Mark)
             uvec4 moving[{{3 * TracedSunCache.MarkWords / 4}}]; // per layer the tiles whose rays may cross what moves
         } p;
-        layout(set = 0, binding = 3, r32f) uniform writeonly image2DArray uOut;
+        layout(set = 0, binding = 3, r32f) uniform image2DArray uOut;
         layout(set = 0, binding = 4, rg32f) uniform image2DArray uCache;
         layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer TexCoord { vec2 v; };
         layout(buffer_reference, scalar, buffer_reference_align = 4) readonly buffer Triangle { uvec3 v; };
@@ -144,6 +144,8 @@ sealed unsafe class TracedSunVolume : IDisposable
             float moverReach = min(sun.w, first);
             ivec3 slot = ivec3((ivec2(p.window[f.z].xy) + f.xy) & (texels - 1), f.z);
             if (moverReach > 0.0 && mayMove(slot)) first = min(first, firstHit(o, sun, {{(int)TracedSunShaders.VolumeMovers}}u, false, moverReach));
+            // A layer that turns leaves its picture from before, which the light shafts fade out of (msVolumeFading).
+            if (((uint(p.size.z) >> uint(f.z)) & 1u) != 0u) imageStore(uOut, f + ivec3(0, 0, {{ShadowPass.SunMapLayers}}), imageLoad(uOut, f));
             imageStore(uOut, f, vec4(first));
         }
         """;
@@ -155,7 +157,7 @@ sealed unsafe class TracedSunVolume : IDisposable
     internal struct Params
     {
         /// <summary>
-        /// The eye relative to the traced origin; the texels across with the layers traced this frame; per layer towards the sun with the rays'
+        /// The eye relative to the traced origin; the texels across with the layers traced and turned this frame; per layer towards the sun with the rays'
         /// length, the plane's axes (right's w: how far towards the sun the rays start) and the square; per layer the cache's windows, its
         /// state and its anchor (<see cref="TracedSunCache.Frame"/>).
         /// </summary>
@@ -192,7 +194,7 @@ sealed unsafe class TracedSunVolume : IDisposable
             Vector4 Up(int l) => new(b[l].Up, 0);
 
             p.Eye = new Vector4(shadow.VolumeEye - origin, 0);
-            p.Size = new Vector4(ShadowPass.SunMapTexels, shadow.SunMapMask, 0, 0);
+            p.Size = new Vector4(ShadowPass.SunMapTexels, shadow.SunMapMask, shadow.SunMapTurned, 0);
             (p.Sun0, p.Sun1, p.Sun2) = (Sun(0), Sun(1), Sun(2));
             (p.Right0, p.Right1, p.Right2) = (Right(0), Right(1), Right(2));
             (p.Up0, p.Up1, p.Up2) = (Up(0), Up(1), Up(2));
