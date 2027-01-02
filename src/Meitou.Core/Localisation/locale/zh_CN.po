@@ -4599,6 +4599,12 @@ msgstr "镜头停留在小队附近"
 msgid "Keeps the camera (including free camera) within 2250 units of your nearest character, like vanilla. Turn off to fly anywhere on the map."
 msgstr "与游戏相同，镜头（包括自由镜头）不能离你最近的角色超过 2250 单位。关闭时可飞往世界任何地方。"
 
+msgid "Open containers after lockpicking"
+msgstr "撬锁后打开容器"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "选中的角色撬开容器的锁后，立即打开其物品栏；战斗中不会打开。原版中需要你自己打开。"
+
 msgid "Open bags at once"
 msgstr "立即打开背包"
 

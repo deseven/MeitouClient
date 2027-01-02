@@ -2574,6 +2574,12 @@ msgstr "Por ahora solo hay versiones nightly: marca Versiones nightly junto a Ju
 msgid "Open Doors"
 msgstr "Abrir puertas"
 
+msgid "Open containers after lockpicking"
+msgstr "Abrir contenedores tras forzarlos"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Abre el inventario de un contenedor en cuanto uno de tus personajes seleccionados fuerza su cerradura, salvo que esté en combate. En el original tienes que abrirlo tú."
+
 msgid "Open bags at once"
 msgstr "Abrir bolsas de inmediato"
 

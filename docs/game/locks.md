@@ -139,7 +139,10 @@ Save sample (one of the owner's games, 51 zone files): `lock lvl` values span 0.
   wearer's owner handle as the victim; cut and break book code 2 against faction 0 for a target that is no other character. economy.md lists code 7 as "Terrorism" (from the game's name table).
 - **No opening** (**Observed**, decompile): a picked container's window does not open. The order is the one task 76 (another faction's locked UseableStuff answers 76 from
   slot 131 `FUN_140299230`, the order `FUN_1405d20d0` queues nothing after it), and Task_PickLock's update and end (slots 2, 3: `FUN_140359160`, `FUN_140337fe0`) open no window
-  (the loot window `FUN_140791830` is Task_Loot_Order's); the player then opens it as an unlocked one. Meitou likewise (`LockSystem` picking).
+  (the loot window `FUN_140791830` is Task_Loot_Order's); the player then opens it as an unlocked one. Meitou likewise (`LockSystem` picking), unless Advanced → Open containers after lockpicking is on
+  (`UserConfig.OpenPickedContainers`, off by default; Meitou only): `PickedContainers` then gives a picker who is still selected the order to open it. Not while anyone
+  selected fights or is attacked, over an open container, loot, trade, conversation or build mode, or for a picker with a later or queued order. It is the client's
+  own setting; the world only sees the order.
 - **Success side effects**: the picker's own squad's "house locked" flag is cleared when the door is of its own home (**Observed**, `FUN_140359160`: a stranger's pick leaves the owners' flag set, until a non-player's Task_OpenDoor on its way in clears it, [Doors](#doors) "Residents"); a freed character gets relation event 0xd from
   the picker (0xe on every failed roll, spoken by the captive or the shackle wearer, no player-only test; **Verified**, `FUN_140359160` event code defaults to 0xe, 0xd only on success). Event 13's memory side effect does not run for 14.
 

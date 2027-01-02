@@ -218,6 +218,10 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
     /// </summary>
     internal FurnitureUse Furniture => field ??= new(this);
     /// <summary>
+    /// The containers that open once their lock is picked (Meitou).
+    /// </summary>
+    internal PickedContainers PickedContainers => field ??= new(this);
+    /// <summary>
     /// What a right click does with a town building that is a machine (a farm, a mine).
     /// </summary>
     internal TownMachineUse TownMachines => field ??= new(this);
@@ -1660,6 +1664,7 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
     internal void Say(SimCommand command)
     {
         InterfaceSounds.SoundForCommand(command);
+        PickedContainers.Ordered(command);
         Session.Enqueue(command);
     }
 
@@ -2429,6 +2434,7 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
         Furniture.UpdateBed();
         Furniture.UpdateDummy();
         Furniture.UpdateSeat();
+        PickedContainers.Update();
         WorldMap.UpdateMap();
         if (!final) Build.UpdateBuild();
         if (!final) Formations.Update();
@@ -2541,6 +2547,7 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
         Dragging = false;
         Steering = false;
         Formations.Cancel();
+        PickedContainers.Reset();
         WorldMap.MapDrag = null;
         WorldMap.DisarmMapPick();
         (InventoryWindows.Held, InventoryWindows.LiftPress, InventoryWindows.Lifting, InventoryWindows.HeldSerial) = (null, null, null, 0);

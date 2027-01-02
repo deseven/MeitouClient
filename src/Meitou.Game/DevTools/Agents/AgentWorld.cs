@@ -241,8 +241,9 @@ sealed class AgentWorld(GameHost host)
             + "applies it on its next tick)", ControlSelect);
 
         Add("order", "order move <x> <z> [--queue] [--top] [--wait <s> [--stuck <s>]] [--id <c:slot.gen>] | order attack <id> | order open "
-            + "<container> | order turret <site>", "open: the selected characters open the container (a fixture id, or a mod container's key), as its "
-            + "Inventory row does; turret: the selected characters man the turret site, as a right click on it does; --top: to the highest walkable "
+            + "<container> [--pick] | order turret <site>", "open: the selected characters open the container (a fixture id, or a mod container's key), "
+            + "as its Inventory row does, or with --pick as its Pick Lock row; turret: the selected characters man the turret site, as a right click "
+            + "on it does; --top: to the highest walkable "
             + "surface at x z (a carrier's open floor, a roof walk) instead of the terrain; --id: orders that one "
             + "character (any faction, an NPC or an animal) instead of the selection, without --wait; give the selected characters a move or attack "
             + "order through the game's own order commands (what a right click gives); move --wait <s> replies once, "
@@ -803,9 +804,14 @@ sealed class AgentWorld(GameHost host)
             Say(con, new Simulation.Production.UseTurretOrder([], args[1]) { Tick = host.Session.CommandTick }, "turret issued");
         else if (sub == "open" && args.Count == 2)
             Say(con, new Simulation.Items.OpenContainerOrder([], args[1]) { Tick = host.Session.CommandTick }, "open issued");
+        else if (sub == "open" && args.Count == 3 && args[2] == "--pick")
+        {
+            host.Player.ContextMenuWindow.OpenContainer(args[1], alt: true);
+            con.Print("pick issued");
+        }
         else
         {
-            con.Error("usage: order move <x> <z> [--queue] [--top] [--wait <s> [--stuck <s>]] | order attack <id> | order open <container> | order "
+            con.Error("usage: order move <x> <z> [--queue] [--top] [--wait <s> [--stuck <s>]] | order attack <id> | order open <container> [--pick] | order "
                 + "turret <site>");
         }
     }

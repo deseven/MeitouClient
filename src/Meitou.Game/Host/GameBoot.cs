@@ -520,6 +520,7 @@ sealed class GameBoot(GameHost host, NewGameStart? start) : IDisposable
         player.BoxSelectInspects = config.BoxSelectInspects;
         player.AttackMove = config.AttackMove;
         player.InventoryWindows.AutoOpenBags = config.AutoOpenBags;
+        player.PickedContainers.Enabled = config.OpenPickedContainers;
         GearBlood.KeptStains = config.KeptStains;
         BigHeadMode.Enabled = config.BigHeadMode;
         BigHeadMode.Wobble = config.BobbleheadWobble;

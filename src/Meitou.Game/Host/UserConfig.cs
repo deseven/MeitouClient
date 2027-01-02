@@ -1031,6 +1031,11 @@ sealed class UserConfig
     /// </summary>
     public bool AutoOpenBags { get; set; } = true;
     /// <summary>
+    /// A container opens once a selected character has picked its lock, unless the selection is in a fight (Advanced settings, a Faithful / Meitou
+    /// switch, off by default; <see cref="Ui.PickedContainers"/>). Off, as in the game: the player opens it.
+    /// </summary>
+    public bool OpenPickedContainers { get; set; }
+    /// <summary>
     /// Meitou's stack splitting (Advanced settings, a Faithful / Meitou switch; on by default, Meitou): a left press lifts the whole stack, Shift
     /// half, Alt one unit, Shift + Alt asks how many. Off, as in the game: one unit, the whole stack with Shift or Ctrl.
     /// </summary>
