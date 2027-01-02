@@ -244,8 +244,9 @@ public sealed class Platoon
     /// </summary>
     public bool Captive => Imprisoned || CagedAtLoad;
     /// <summary>
-    /// The platoon is persistent without a save's record to say so (the flag a prisoner's own platoon takes from its old platoon or its unique
-    /// member, <c>FUN_14079c1c0</c>): the original never removes one.
+    /// The platoon is persistent without a save's record to say so: a prisoner's own platoon whose old platoon is, or whose member is unique. The
+    /// original removes no persistent platoon, but makes every split-off one persistent and can take the flag off again
+    /// (docs/game/factions-squads-towns.md "While held").
     /// </summary>
     public bool Persistent { get; set; }
     /// <summary>
