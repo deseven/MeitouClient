@@ -6,7 +6,13 @@ namespace Meitou.Simulation.Ai;
 /// One request on a platoon's blackboard (<c>Blackboard</c> <c>+0x158</c>, filed by <c>FUN_140269ff0</c>, <b>Verified</b>): the character that asked,
 /// the member it is for (<see cref="CharacterId.None"/>: any), the goal it asks for (its type, tier and weight) and the tick it lapses at.
 /// </summary>
-internal readonly record struct BoardRequest(CharacterId Asker, CharacterId Subject, AiGoal Goal, long Until);
+internal readonly record struct BoardRequest(CharacterId Asker, CharacterId Subject, AiGoal Goal, long Until)
+{
+    /// <summary>
+    /// Whether the request is live and asks <paramref name="who"/> (subject none or itself).
+    /// </summary>
+    public bool Asks(CharacterId who, long tick) => Until > tick && (Subject.IsNone || Subject == who);
+}
 
 /// <summary>
 /// A platoon blackboard's requests (docs/game/ai.md "Requests"): goals other characters file for a member to weigh, scored with its tier's goals
@@ -104,8 +110,23 @@ internal sealed class BoardRequests
     {
         foreach (var e in _entries)
         {
-            if (e.Goal.Task.Priority == tier && e.Until > tick && (e.Subject.IsNone || e.Subject == who)) into.Add(e.Goal);
+            if (e.Goal.Task.Priority == tier && e.Asks(who, tick)) into.Add(e.Goal);
         }
+    }
+
+    /// <summary>
+    /// Whether a live request on its squad's blackboard asks <paramref name="who"/> for a goal of <paramref name="type"/>. Any phase: a pure read.
+    /// </summary>
+    public static bool Asked(World world, CharacterId who, CharacterCold cold, TaskType type)
+    {
+        if (cold.SquadId < 0 || world.Squads.Find(cold.SquadId)?.Requests is not { Count: > 0 } requests) return false;
+
+        foreach (var e in requests._entries)
+        {
+            if (e.Goal.Task.Type == type && e.Asks(who, world.Tick)) return true;
+        }
+
+        return false;
     }
 
     /// <summary>

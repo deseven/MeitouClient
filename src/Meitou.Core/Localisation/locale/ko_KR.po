@@ -13569,8 +13569,8 @@ msgstr "서 있는 상태에서 의족을 벗거나 교체하면 3초간 기절�
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "플레이어의 개가 부대 근처에서 놀고 대기를 따름"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "플레이어의 개가 잘린 팔다리를 가지고 놀 때 가장 가까운 부대원 주위를 짧게 달리며, 대기 명령 중에는 팔다리를 건드리지 않습니다. 원작에서는 어떤 명령을 받았든 팔다리를 물고 멀리 달려갑니다."
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "플레이어의 개가 잘린 팔다리를 가지고 놀 때 가장 가까운 부대원 주위를 짧게 달리며, 대기 명령 중에는 팔다리를 건드리지 않습니다. 원작에서는 어떤 명령을 받았든 팔다리를 물고 멀리 달려갑니다. 의무병이 치료하려고 할 때도 놀이를 멈춥니다."
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "작업자가 넣을 수 없는 남은 재료를 건너뜀"

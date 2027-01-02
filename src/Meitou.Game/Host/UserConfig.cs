@@ -1343,7 +1343,7 @@ sealed class UserConfig
     [WorldSetting]
     public bool FixProstheticLegKo { get; set; } = true;
     /// <summary>
-    /// The player's dogs play with severed limbs near their squad and leave them alone on Hold (Fixes settings,
+    /// The player's dogs play with severed limbs near their squad and leave them alone on Hold and for a medic (Fixes settings,
     /// <see cref="Simulation.World.DogPlayLeashFix"/>; off: they run off far with a limb whatever their orders, as in the game;
     /// docs/optional-fixes.md "Dogs run off with limbs").
     /// </summary>

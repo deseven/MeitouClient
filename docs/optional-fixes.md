@@ -389,10 +389,12 @@ original's behaviour), or is to get one.
   from where it is (`Task_DogLimbRunningPlay`, update `FUN_140336820`), with nothing that holds it near its squad, and neither the fetching
   (`FUN_1409993a0`) nor the play's nor the chase's desire (`FUN_140599720`, `FUN_140599800`) reads the Hold order. The Bonedog race lists the three
   goals as urgent, which the chooser weighs before orders and jobs ([dogs' limb play](simulation.md)). So the player's young dogs (age up to 0.95;
-  grown ones only fetch a limb to eat when hungry) run far off with limbs, on Hold too.
+  grown ones only fetch a limb to eat when hungry) run far off with limbs, on Hold too. Nor do the three read a medic's request to stand still
+  ([medic jobs](game/ai-tasks.md#medic-jobs)): it scores 1.4 (1.75 while current), a player's dog up to age 0.4 playing 1.1 x the race's weight 1.4 = 1.54
+  (1.93 while current), so a wounded pup runs on and its medic stands asking until the limb is eaten (#4977; an older one's play scores 0.42 and it stops).
 - **Fix** (Fixes setting "Player dogs play near their squad and obey Hold", `World.DogPlayLeashFix`, on by default): a player's dog plays in legs of
-  80 to 180 round its nearest awake squad mate (`CaptiveSystem.StepPlay`), and on Hold it fetches no limb, does not play and chases no other dog
-  (`HeldFromPlay`). Animals of others always keep the original's rules. Off keeps them for the player's too.
+  80 to 180 round its nearest awake squad mate (`CaptiveSystem.StepPlay`), and on Hold or while a medic asks it to stand still it fetches no limb,
+  does not play and chases no other dog (`HeldFromPlay`). Animals of others always keep the original's rules. Off keeps them for the player's too.
 
 ## A leftover that does not fit stops a bench (#3932)
 
