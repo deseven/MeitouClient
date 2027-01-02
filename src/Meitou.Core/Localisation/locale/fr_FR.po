@@ -13578,8 +13578,8 @@ msgstr "Retirer ou remplacer une prothèse de jambe debout fait passer le person
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "Vos chiens jouent près de l'escouade et respectent TENIR"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "Vos chiens courent sur de courtes distances autour du coéquipier le plus proche quand ils jouent avec un membre tranché, et avec l'ordre TENIR ils laissent les membres tranquilles. Dans le jeu, ils partent loin avec, quels que soient leurs ordres."
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "Vos chiens courent sur de courtes distances autour du coéquipier le plus proche quand ils jouent avec un membre tranché, et avec l'ordre TENIR ils laissent les membres tranquilles. Dans le jeu, ils partent loin avec, quels que soient leurs ordres. Ils arrêtent aussi de jouer quand un médecin vient les soigner."
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "Les ouvriers laissent les restes trop encombrants"

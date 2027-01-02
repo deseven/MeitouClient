@@ -14377,8 +14377,8 @@ msgstr "站立时卸下或更换义腿会让角色直接转为爬行，而不会
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "玩家的狗在小队附近玩耍并遵守坚守命令"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "你的狗玩断肢时，只在最近的队友周围短距离奔跑；处于“坚守”命令时不会去碰断肢。原版游戏中，无论有什么命令，它们都会叼着断肢跑得很远。"
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "你的狗玩断肢时，只在最近的队友周围短距离奔跑；处于“坚守”命令时不会去碰断肢。原版游戏中，无论有什么命令，它们都会叼着断肢跑得很远。当医护人员要治疗它们时，它们也会停止玩耍。"
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "工人跳过装不下的剩余材料"

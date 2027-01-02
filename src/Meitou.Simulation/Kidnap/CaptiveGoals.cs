@@ -381,7 +381,7 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
                 town = captives.FateTown(world, s, board);
                 return 1;
             case TaskType.ChaseAllyDogsWithMouthLimbs:
-                return CaptiveSystem.ChaseDesire(world, cold);
+                return CaptiveSystem.ChaseDesire(world, world.Characters.IdOf(s), cold);
             case TaskType.EatFoodOnGround:
                 return Items.FeedSystem.EatDesire(world, s, cold);
             case TaskType.GatherSlavesFromCages or TaskType.GatherSlavesFromCagesIfFemaleOrBeast:
@@ -430,8 +430,8 @@ internal sealed class CaptiveGoals(CaptiveSystem captives, PopulationData data)
 
         return ask.Type switch
         {
-            TaskType.PlayBecauseIHaveALimbInMouth => CaptiveSystem.PlayDesire(world, cold),
-            TaskType.ChaseAllyDogsWithMouthLimbs => PickOf(ask) is null ? 0 : CaptiveSystem.ChaseDesire(world, cold),
+            TaskType.PlayBecauseIHaveALimbInMouth => CaptiveSystem.PlayDesire(world, ask.Id, cold),
+            TaskType.ChaseAllyDogsWithMouthLimbs => PickOf(ask) is null ? 0 : CaptiveSystem.ChaseDesire(world, ask.Id, cold),
             TaskType.EatFoodOnGround => PickOf(ask) is null ? 0 : Items.FeedSystem.EatDesire(world, ask.Slot, cold),
             TaskType.NewSlaveProcessing or TaskType.SlaveWatching or TaskType.CaptureNewSlaves => PickOf(ask) is null ? 0 : WatchDesire(ask, cold),
             TaskType.CarryWoundedSlaves => PickOf(ask) is null ? 0 : RescueDesire(cold),

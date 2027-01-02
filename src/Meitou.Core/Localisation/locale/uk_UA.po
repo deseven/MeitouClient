@@ -13575,8 +13575,8 @@ msgstr "Зняття або заміна протеза ноги стоячи о
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "Собаки гравця граються біля загону й слухаються ТРИМАТИ"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "Ваші собаки, граючись відрубаною кінцівкою, бігають недалеко довкола найближчого члена загону, а з наказом ТРИМАТИ не чіпають кінцівок. У грі вони тікають із кінцівкою далеко, хоч би які накази мали."
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "Ваші собаки, граючись відрубаною кінцівкою, бігають недалеко довкола найближчого члена загону, а з наказом ТРИМАТИ не чіпають кінцівок. У грі вони тікають із кінцівкою далеко, хоч би які накази мали. Вони також припиняють гратися, коли медик збирається їх лікувати."
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "Робітники пропускають залишки, що не вміщаються"

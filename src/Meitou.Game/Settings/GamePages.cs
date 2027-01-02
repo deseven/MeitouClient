@@ -1434,7 +1434,8 @@ sealed class GamePages(SettingsMenu menu)
             Toggle: new("Removing a prosthetic leg doesn't knock you out", () => menu.WorldConfig.FixProstheticLegKo,
                 v => menu.SetWorldSwitch(WorldSwitch.ProstheticLegKo, v), Remaster: true, OnOff: true)));
         result.Add(new("Player dogs play near their squad and obey Hold",
-            "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold.",
+            "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a "
+                + "medic treats them.",
             Toggle: new("Player dogs play near their squad and obey Hold", () => menu.WorldConfig.FixDogPlayLeash,
                 v => menu.SetWorldSwitch(WorldSwitch.DogPlayLeash, v), Remaster: true, OnOff: true)));
         result.Add(new("Workers skip leftovers that don't fit",

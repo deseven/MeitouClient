@@ -13994,8 +13994,8 @@ msgstr "Tirar ou trocar uma prótese de perna enquanto está de pé faz o person
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "Seus cães brincam perto do esquadrão e obedecem MANTER"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "Seus cães correm trechos curtos em volta do companheiro mais próximo quando brincam com um membro decepado, e com a ordem MANTER deixam os membros em paz. No jogo eles correm para longe com o membro, quaisquer que sejam suas ordens."
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "Seus cães correm trechos curtos em volta do companheiro mais próximo quando brincam com um membro decepado, e com a ordem MANTER deixam os membros em paz. No jogo eles correm para longe com o membro, quaisquer que sejam suas ordens. Eles também param de brincar quando um médico vem tratá-los."
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "Trabalhadores deixam as sobras que não cabem"

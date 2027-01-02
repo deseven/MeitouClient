@@ -868,8 +868,9 @@ public sealed partial class World : IDisposable
     /// </summary>
     public bool ProstheticLegKoFix { get; set; } = true;
     /// <summary>
-    /// A player's dog plays with a severed limb in short legs round its squad, and on Hold leaves limbs alone (Fixes settings, Meitou); off, it runs
-    /// off with it in legs of 1000-1400 whatever its orders, as in the game (docs/optional-fixes.md "Dogs run off with limbs").
+    /// A player's dog plays with a severed limb in short legs round its squad, and leaves limbs alone on Hold and while a medic asks it to stand
+    /// still (Fixes settings, Meitou); off, it runs off with it in legs of 1000-1400 whatever its orders, a young one from its medic too, as in the
+    /// game (docs/optional-fixes.md "Dogs run off with limbs").
     /// </summary>
     public bool DogPlayLeashFix { get; set; } = true;
     /// <summary>

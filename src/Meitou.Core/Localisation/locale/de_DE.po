@@ -13578,8 +13578,8 @@ msgstr "Beim Abnehmen oder Wechseln einer Beinprothese im Stehen geht der Charak
 msgid "Player dogs play near their squad and obey Hold"
 msgstr "Eigene Hunde spielen beim Trupp und befolgen HALTEN"
 
-msgid "Your dogs play with severed limbs near their squad instead of running far away, and leave limbs alone when set to Hold."
-msgstr "Deine Hunde spielen mit abgetrennten Gliedmaßen in der Nähe ihres Trupps, statt weit wegzulaufen. Mit dem Befehl Halten lassen sie Gliedmaßen liegen."
+msgid "Your dogs play with severed limbs near their squad instead of running far away. They leave limbs alone when set to Hold or while a medic treats them."
+msgstr "Deine Hunde spielen mit abgetrennten Gliedmaßen in der Nähe ihres Trupps, statt weit wegzulaufen. Mit dem Befehl Halten lassen sie Gliedmaßen liegen. Auch wenn ein Sanitäter sie behandeln will, hören sie auf zu spielen."
 
 msgid "Workers skip leftovers that don't fit"
 msgstr "Arbeiter lassen Reste liegen, die nicht passen"

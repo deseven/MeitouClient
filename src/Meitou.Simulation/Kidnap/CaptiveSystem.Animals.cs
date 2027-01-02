@@ -124,12 +124,12 @@ public sealed partial class CaptiveSystem
     /// stomach is empty and its hunger at most 2.75), the nearest severed limb on the ground within <see cref="FetchRange"/>; null when none or the
     /// animal does not want one. A read of the world. <paramref name="limbs"/>: a kept view of the loose limbs
     /// (<see cref="Items.FeedSystem.FreeLimb"/>; the serial look's, which this call may fill), asked only once the animal wants one; null: every
-    /// ground item is tested. None for a player's animal on Hold while <see cref="World.DogPlayLeashFix"/> is on (<see cref="HeldFromPlay"/>).
+    /// ground item is tested. None for a player's animal kept from limbs (<see cref="HeldFromPlay"/>).
     /// </summary>
     internal static Items.GroundItem? LimbFor(World world, int slot, CharacterCold cold, Items.GroundItemView? limbs = null)
     {
         if (cold.Mouth is not null || cold.PickingUpItem is not null || cold.Medical is not { } med) return null;
-        if (HeldFromPlay(world, cold)) return null;
+        if (HeldFromPlay(world, world.Characters.IdOf(slot), cold)) return null;
         if (cold.Age > 0.9f && (med.Fed > 0 || med.Hunger > 2.75f)) return null;
 
         var at = world.Characters.Next[slot].Position;
@@ -151,26 +151,28 @@ public sealed partial class CaptiveSystem
     /// <summary>
     /// 278's desire (<c>AI::scoreDogPlaying</c> <c>FUN_140599720</c>, <b>Verified</b> by decompile): an animal with something in its mouth, 1.1, or
     /// 0.3 for one of the player's squads over age 0.4; 0 for the player's adults (over 0.95). Any desire above 0 plays (it beats IDLE's 0.1).
-    /// Meitou: 0 for one kept from it by Hold (<see cref="HeldFromPlay"/>).
+    /// Meitou: 0 for one kept from it (<see cref="HeldFromPlay"/>).
     /// </summary>
-    internal static float PlayDesire(World world, CharacterCold c) =>
-        c.Mouth is null || HeldFromPlay(world, c) || world.Players.Includes(c) && c.Age > 0.95f ? 0
+    internal static float PlayDesire(World world, CharacterId id, CharacterCold c) =>
+        c.Mouth is null || HeldFromPlay(world, id, c) || world.Players.Includes(c) && c.Age > 0.95f ? 0
         : world.Players.Includes(c) && c.Age > 0.4f ? 0.3f : 1.1f;
 
     /// <summary>
-    /// Whether a player's animal leaves limbs alone because it is on Hold: only while <see cref="World.DogPlayLeashFix"/> is on (Meitou). The
-    /// original's three desires read no Hold (<b>Verified</b>, <c>FUN_1409993a0</c>, <c>FUN_140599720</c>, <c>FUN_140599800</c>).
+    /// Whether a player's animal leaves limbs alone because it is on Hold or a medic asks it to stand still: only while
+    /// <see cref="World.DogPlayLeashFix"/> is on (Meitou). The original's three desires read neither (<b>Verified</b>, <c>FUN_1409993a0</c>,
+    /// <c>FUN_140599720</c>, <c>FUN_140599800</c>), so a young dog's play (1.1 x the race's weight 1.4) outscores the medic's request (1.4).
     /// </summary>
-    static bool HeldFromPlay(World world, CharacterCold c) =>
-        world.DogPlayLeashFix && (c.Orders & CharacterOrders.Hold) != 0 && world.Players.Includes(c);
+    static bool HeldFromPlay(World world, CharacterId id, CharacterCold c) =>
+        world.DogPlayLeashFix && world.Players.Includes(c)
+        && ((c.Orders & CharacterOrders.Hold) != 0 || BoardRequests.Asked(world, id, c, TaskType.StandStill));
 
     /// <summary>
     /// 279's desire (<c>AI::scoreDogPlayingChase</c>): 1.2 for an NPC animal; of the player's squads 0 for an adult (over 0.95), 0.3 over 0.2, 0.6
-    /// younger. Meitou: 0 for one kept from it by Hold (<see cref="HeldFromPlay"/>).
+    /// younger. Meitou: 0 for one kept from it (<see cref="HeldFromPlay"/>).
     /// </summary>
-    internal static float ChaseDesire(World world, CharacterCold c) =>
+    internal static float ChaseDesire(World world, CharacterId id, CharacterCold c) =>
         !world.Players.Includes(c) ? 1.2f
-        : c.Age > 0.95f || HeldFromPlay(world, c) ? 0
+        : c.Age > 0.95f || HeldFromPlay(world, id, c) ? 0
         : c.Age > 0.2f ? 0.3f
         : 0.6f;
 
