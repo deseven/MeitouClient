@@ -953,8 +953,9 @@ sealed unsafe class ObjectMeshCache(IGpuContext gpuContext, AssetLocator assets,
     /// value (before the LOD bias). Infinity: every level.</param>
     DecodedObjectMesh? Decode(string name, bool distant, int depth, bool keep, float near, bool nearIsPlacement, float lodBias)
     {
-        var path = (Path.IsPathRooted(name) && File.Exists(name)) ? name
-            : assets.Find(name) ?? assets.Find(Path.GetFileName(name.Replace('\\', '/')));
+        var skirt = Data.World.GroundSkirt.Parse(name);
+        if (skirt is { } of) name = of.Mesh;
+        var path = PathOf(assets, name);
         if (path is null)
         {
             lock (Messages) Messages.Add($"mesh not found: {name}");
@@ -974,6 +975,7 @@ sealed unsafe class ObjectMeshCache(IGpuContext gpuContext, AssetLocator assets,
         bool weld = MeshWeld.Enabled;
         if (weld) OgreMeshWeld.Apply(mesh);
         var model = Model.Build(mesh, null);
+        if (skirt is { } under) return DecodeSkirt(model, under.Skirt, keep);
         if (distant) Brighten(model);
         var (centre, radius, top, min, max) = Bounds(mesh, model);
         var levels = MeshLod.Levels(mesh);
@@ -1003,9 +1005,57 @@ sealed unsafe class ObjectMeshCache(IGpuContext gpuContext, AssetLocator assets,
         if (minLevel >= levels.Count) minLevel = levels.Count - 1;   // the chain ended earlier than the distances said
         var result = new DecodedObjectMesh { Model = model, Levels = levels, Manual = manual, Centre = centre, Radius = radius, Top = top, Min = min,
                 Max = max, Curve = curve, MinLevel = minLevel, FileNear = fileNear };
+        PackParts(result, keep);
+        return result;
+    }
+
+    /// <summary>
+    /// The file of the mesh <paramref name="name"/>, a full path or a name the install's folders are searched for; null when there is none.
+    /// </summary>
+    internal static string? PathOf(AssetLocator assets, string name) =>
+        Path.IsPathRooted(name) && File.Exists(name)
+            ? name
+            : assets.Find(name) ?? assets.Find(Path.GetFileName(name.Replace('\\', '/')));
+
+    /// <summary>
+    /// The ground skirt of <paramref name="mesh"/> (<see cref="GroundSkirtMesh"/>): one level, bounded by its own corners.
+    /// </summary>
+    static DecodedObjectMesh DecodeSkirt(Model mesh, Data.World.GroundSkirt skirt, bool keep)
+    {
+        var model = GroundSkirtMesh.Build(mesh, skirt);
+        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+        foreach (var part in model.Parts)
+            foreach (var v in part.Vertices)
+            {
+                min = Vector3.Min(min, v.Position);
+                max = Vector3.Max(max, v.Position);
+            }
+
+        if (model.Parts.Count == 0) (min, max) = (Vector3.Zero, Vector3.Zero);
+        var result = new DecodedObjectMesh
+        {
+            Model = model,
+            Levels = [new MeshLodLevel(0, [.. model.Parts.Select(p => p.Indices)])],
+            Manual = [],
+            Centre = (min + max) / 2,
+            Radius = MathF.Max((max - min).Length() / 2, 1e-3f),
+            Top = max.Y,
+            Min = min,
+            Max = max,
+            Curve = LodCurve.Of([0f]),
+        };
+        PackParts(result, keep);
+        return result;
+    }
+
+    /// <summary>
+    /// Prepares the parts of <paramref name="result"/> for the upload and packs their vertices.
+    /// </summary>
+    static void PackParts(DecodedObjectMesh result, bool keep)
+    {
         try
         {
-            foreach (var part in model.Parts) result.Prepared.Add(PreparePart(result, part, keep));
+            foreach (var part in result.Model.Parts) result.Prepared.Add(PreparePart(result, part, keep));
             foreach (var prepared in result.Prepared)
             {
                 int byteCount = prepared.Part.Vertices.Length * GpuVertex.ObjectSize;
@@ -1015,7 +1065,6 @@ sealed unsafe class ObjectMeshCache(IGpuContext gpuContext, AssetLocator assets,
                 prepared.PackedLength = byteCount;
                 prepared.PackedPooled = true;
             }
-            return result;
         }
         catch
         {

@@ -113,6 +113,11 @@ sealed class WorldObjects : IDisposable
     InteriorCollisions? _interiorCollisions;
 
     /// <summary>
+    /// What gives the buildings over the ground their skirts, set by the renderer before the first zone is laid out; null where nothing is drawn.
+    /// </summary>
+    public GroundSkirts? Skirts { get; set; }
+
+    /// <summary>
     /// Totals over the zones laid out so far, for the log line: buildings, those without a record, at their state's world Y, destroyed, foliage
     /// resources and others without meshes, map features, distant stand-ins, exterior layouts, their objects and layout names not found.
     /// </summary>
@@ -646,7 +651,8 @@ sealed class WorldObjects : IDisposable
     {
         var result = new ZoneObjects { Zone = zone };
         var map = _heights!.Value!;
-        foreach (var b in placements) LayPlacement(result, b, map);
+        var ground = new ZoneGround(map, zone);
+        foreach (var b in placements) LayPlacement(result, b, map, ground);
         if (!withFeatures) return result;
         int featureIndex = zone.Y * WorldLayout.ZoneCount + zone.X;
         var list = featureIndex < Features.Zones.Count ? Features.Zones[featureIndex] : [];
@@ -662,7 +668,7 @@ sealed class WorldObjects : IDisposable
     /// <summary>
     /// Lays one placement into <paramref name="result"/>: a loose item (its one mesh), or a building with its parts, interior, layouts and stand-in.
     /// </summary>
-    void LayPlacement(ZoneObjects result, BuildingPlacement b, TerrainHeightmap map)
+    void LayPlacement(ZoneObjects result, BuildingPlacement b, TerrainHeightmap map, ZoneGround ground)
     {
         if (b.Position == Vector3.Zero) return;
         if (Database.Find(b.BuildingId) is not { } record)
@@ -696,9 +702,9 @@ sealed class WorldObjects : IDisposable
         var parts = WorldObjectLayout.Building(Database, record, b.InstanceId, layAt, b.Rotation, buildingState);
 
         // A destroyed building gets no interior view (game: the per-frame interior driver skips it), only a ruin's volume.
-        float ground = map.HeightAt(b.Position.X, b.Position.Z);
+        float under = map.HeightAt(b.Position.X, b.Position.Z);
         var interior = InteriorVolume.For(Database, record, b.Key, position, b.Rotation, _interiorCollisions!,
-            gateways: !isDestroyed, ground: ground, destroyed: isDestroyed);
+            gateways: !isDestroyed, ground: under, destroyed: isDestroyed);
         if (interior is not null) (isDestroyed ? result.Ruins : interior.IsGateway ? result.GateHulls : result.Interiors).Add(interior);
 
         // Resource buildings ("is foliage", no parts) are drawn by the foliage system as a FOLIAGE_MESH naming them as "building type".
@@ -713,6 +719,7 @@ sealed class WorldObjects : IDisposable
         var standing = StandingView.Of(b, state, position);
         if (standing.Held)
             for (int k = 0; k < parts.Count; k++) parts[k] = standing.Stamp(parts[k]);
+        else if (!b.Standalone) Skirts?.Add(parts, record, position, ground.HeightAt, () => BoxesAround(b, position, ground));
 
         var (bottomFloor, topFloor) = WorldObjectLayout.FloorRange(record, parts);
         result.Items.AddRange(parts);
@@ -733,6 +740,40 @@ sealed class WorldObjects : IDisposable
             Interlocked.Increment(ref _stand);
         }
     }
+
+    /// <summary>
+    /// How far from a building another one that carries it is looked for, between their origins.
+    /// </summary>
+    const float CarrierReach = 800;
+
+    /// <summary>
+    /// The boxes of the buildings placed round <paramref name="b"/> at <paramref name="position"/>, without its own and without plants' and furniture's.
+    /// </summary>
+    IEnumerable<BuildingBox> BoxesAround(BuildingPlacement b, Vector3 position, ZoneGround ground)
+    {
+        var low = WorldLayout.ZoneOf(position.X - CarrierReach, position.Z - CarrierReach);
+        var high = WorldLayout.ZoneOf(position.X + CarrierReach, position.Z + CarrierReach);
+        for (int z = low.Y; z <= high.Y; z++)
+        {
+            for (int x = low.X; x <= high.X; x++)
+            {
+                var zone = new ZoneCoordinate(x, z);
+                foreach (var other in BuildingPlacements.Overlay(FixedIn(zone), RuntimeIn(zone)))
+                {
+                    if (other.Key == b.Key || Vector2.Distance(new(other.Position.X, other.Position.Z), new(position.X, position.Z)) > CarrierReach) continue;
+                    if (BuildingPlacements.Resolve(other, Database, Levels, ground.HeightAt) is not { } at || !CanCarry(at.Record)) continue;
+                    if (Skirts!.BoxOf(Database, at.Record, at.Position, other.Rotation) is { } box) yield return box;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether other buildings may stand on <paramref name="record"/>: a building that is no furniture and no plant.
+    /// </summary>
+    static bool CanCarry(GameRecord record) =>
+        record.Type == Data.Fcs.FcsRecordType.Building && !record.GetBool("is foliage") && !record.GetBool("is interior furniture")
+            && !record.GetBool("is exterior furniture");
 
     /// <summary>
     /// A loose item (GroundItemSync): its one mesh, at its absolute height, in its weapon model's material where it names one.

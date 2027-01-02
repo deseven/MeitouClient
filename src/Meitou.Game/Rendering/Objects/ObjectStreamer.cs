@@ -569,6 +569,11 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     public Dictionary<ZoneCoordinate, Zone>.ValueCollection AllZones => _zones.Values;
 
     /// <summary>
+    /// The zones laid out or being laid out now.
+    /// </summary>
+    public IReadOnlyCollection<ZoneCoordinate> LaidOut => [.. _zones.Keys.Union(_jobs.Keys)];
+
+    /// <summary>
     /// The laid-out zone at a coordinate, or null.
     /// </summary>
     public Zone? ZoneAt(ZoneCoordinate coordinate) => _zones.GetValueOrDefault(coordinate);
@@ -902,7 +907,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
         // A map feature names its texturing "texture mode", a foliage mesh (staged by the Meitou title) "material type"; 2 is TERRAIN in both.
         bool terrainMode = p.Kind == PlacedKind.MapFeature
             && p.Source.GetInt(p.Source.Type == Data.Fcs.FcsRecordType.FoliageMesh ? "material type" : "texture mode") == 2;
-        var mesh = meshes.Get(p.MeshPath, distant: stand);
+        var mesh = meshes.Get(p.MeshKey, distant: stand);
         if (terrainMode) mesh.KeepLevelIndices = true;
         var inst = new Instance { Placed = p, Mesh = mesh, Transform = p.Transform, Centre = p.Transform.Translation, TerrainMode = terrainMode,
             Stand = stand };

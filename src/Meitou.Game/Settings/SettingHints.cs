@@ -196,6 +196,7 @@ static class SettingHints
         "Ground parallax" => "Adds surface depth to ground textures.",
         "Ground normal maps" => "Fixes lighting on mirrored ground normal maps so sand ripples keep their proper shape.",
         "Ground blend" => "Blends sand and soil smoothly onto the base of buildings, rocks and tree trunks instead of a hard seam.",
+        "Foundations to the ground" => "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them.",
         "Ground trails" => "Leaves footprints and drag marks in sand, mud and snow that gradually fade with wind and rain.",
         "Ground displacement (tessellation)" => "Raises nearby ground into real 3D bumps and ridges that cast shadows.",
         "Rock smoothing (tessellation)" => "Rounds off flat polygonal edges on rocks and cliffs up close.",

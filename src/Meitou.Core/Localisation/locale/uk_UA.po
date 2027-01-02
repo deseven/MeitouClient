@@ -10099,6 +10099,21 @@ msgstr "гра освітлює відблиски сонця й ламп при
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "з трасованими тінями трави кожна картка трави повністю зупиняє сонце або зовсім ні на краю свого спрайта; Meitou зчитує, яку частку сліду тіньового променя покриває спрайт картки, тож частина сонця проходить крізь тонку траву, а густа латка однаково затінює (docs/render-shadows.md \"Grass coverage\")"
 
+msgid "Foundations to the ground"
+msgstr "Фундамент до землі"
+
+msgid "as modelled"
+msgstr "як у моделі"
+
+msgid "down to the ground"
+msgstr "до самої землі"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "гра малює будівлю так, як її змодельовано, тому на нерівній землі фундамент може обриватися в повітрі; Meitou продовжує стіни, стовпи й опори вниз, у землю, з їхньою власною текстурою (лише візуально: персонажі, постріли та правила розміщення цього не враховують; docs/render-objects.md \"Ground skirts\")"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "Продовжує стіни й опори будівель до нерівної землі, щоб під ними не було просвітів."
+
 msgid "Ground blend"
 msgstr "Змішування з ґрунтом"
 

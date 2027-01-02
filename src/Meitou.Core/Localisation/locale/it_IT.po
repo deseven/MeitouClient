@@ -10122,6 +10122,21 @@ msgstr "il gioco illumina i riflessi del sole e delle lampade circa 7,75 volte p
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "con le ombre dell'erba in ray tracing, ogni carta d'erba ferma il sole del tutto o per niente sul bordo del suo sprite; Meitou misura quanta parte dello sprite della carta copre l'impronta del raggio d'ombra, così un po' di luce solare attraversa l'erba sottile mentre un ciuffo fitto fa ancora ombra (docs/render-shadows.md \"Grass coverage\")"
 
+msgid "Foundations to the ground"
+msgstr "Fondamenta fino al suolo"
+
+msgid "as modelled"
+msgstr "come da modello"
+
+msgid "down to the ground"
+msgstr "fino al suolo"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "il gioco disegna un edificio così come è modellato, quindi su un terreno irregolare le fondamenta possono finire a mezz'aria; Meitou prolunga muri, pilastri e sostegni fin dentro il suolo con la loro stessa texture (solo visivo: personaggi, colpi e regole di posizionamento non ne tengono conto; docs/render-objects.md \"Ground skirts\")"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "Prolunga muri e pilastri degli edifici fino al terreno irregolare, così sotto non resta alcun vuoto."
+
 msgid "Ground blend"
 msgstr "Fusione col terreno"
 
