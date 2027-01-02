@@ -32,7 +32,7 @@ sealed class BountyBook
     /// crime table is added to the ledger entry, the crime's bit set and the time of the last raise reset. The entry is under the culprit's key
     /// for <paramref name="faction"/> (<see cref="CrimeSystem.KeyOf"/>: the cage owner's while imprisoned, else the faction's, else the local
     /// town's, each through its booking faction). Under the null key (<see cref="BountyLedger.NoFaction"/>) the amount is kept, and no faction has
-    /// booked it (false: no arrest trigger, event or notice).
+    /// booked it (false: no arrest trigger and no event).
     /// </summary>
     internal bool Book(CrimeSystem crimes, World world, int culprit, int faction, CharacterId witness)
     {
@@ -60,12 +60,6 @@ sealed class BountyBook
             _bookings.Add(new Booking(witness, world.Characters.IdOf(culprit), faction));
         }
         crimes.Note(world, CrimeEventKind.Booked, culprit, p.Code, faction, entry.Amount, witness);
-        if (c.IsPlayer)
-        {
-            string wantedName = world.ShownName(c, ShownPlace.Notice);
-            world.PostAbout(c, Loc.Tr("{1} is wanted by {2} for {3}: bounty c.{4}", wantedName, world.ShownFaction(entry.Faction, entry.FactionName),
-                CrimeTable.Name(p.Code), entry.Amount));
-        }
 
         return true;
     }
@@ -93,11 +87,6 @@ sealed class BountyBook
 
             crimes.Note(world, CrimeEventKind.Expired, slot, CrimeCode.None, e.Faction, e.Amount, CharacterId.None);
             world.SystemOf<Dialogue.DialogueSystem>()?.ForgiveBookingFaction(world, e.Faction, world.Characters.IdOf(slot));
-            if (c.IsPlayer)
-            {
-                string clearedName = world.ShownName(c, ShownPlace.Notice);
-                world.PostAbout(c, Loc.Tr("{1} is no longer wanted by {2}", clearedName, world.ShownFaction(e.Faction, e.FactionName)));
-            }
         }
         if (ledger.Count == 0) c.Bounties = null;
     }

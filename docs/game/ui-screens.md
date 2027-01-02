@@ -752,6 +752,12 @@ A world that replaces the one shown (a load, an import, a new game, the main men
 does on a load, an import and a new game; only a server's announcements stay, which come with the chat.
 A sale or purchase posts no message (**Verified**: neither 1.0.68's `kenshi_x64.exe` nor its interface catalog `locale/en_GB/LC_MESSAGES/main.pot`
 holds a "sold"/"bought" line; their only "for c." text is the building purchase prompt).
+A crime seen, a bounty booked or run out, an arrest and a caging post no message either (**Verified**: 1.0.65's `kenshi_x64.exe`, all 126 callers of the
+two wrappers of the add, `140724a00` and `140724a20`, and the users of the crime name table `140856530`, which are the status rows `1405d4260` and the
+bounty rows `1405d2da0` alone; live in Stack none came with an attack on a guard, the arrest, the cage and a bounty that ran out after 20 h). Of crime and
+law only these do: "Alarm raised" ([town alarms](economy.md#town-alarms)), "Got caught stealing.", "Got caught selling stolen item.", "Attempted
+smuggling!", "{1} has been discovered smuggling {2}", "{1} has been released from prison.", "{1} has been enslaved" and "Received c.{1} reward.". The
+crime and the bounty show in the HUD's bounty panel and its tooltip; the guard says his own line.
 
 ### Dialogue log
 

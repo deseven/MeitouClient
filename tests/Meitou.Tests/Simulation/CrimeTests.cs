@@ -214,7 +214,6 @@ public class CrimeTests
 
         Assert.Equal(1 << (int)CrimeCode.Assault, entry.Crimes);
         Assert.Equal("city", entry.FactionName);
-        Assert.Contains(t.World.TakeMessages(), m => m.Contains("wanted by city for Assault: bounty c.500"));
 
         // Booked once: more sweeps while the same crime is pending add nothing.
         t.World.RunTicks(60);
