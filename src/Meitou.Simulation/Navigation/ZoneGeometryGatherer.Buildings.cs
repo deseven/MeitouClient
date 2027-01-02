@@ -156,7 +156,7 @@ internal sealed partial class ZoneGeometryGatherer
             hash = Combine(hash, (uint)(int)MathF.Round(t.At.X) ^ 0x70747774u);
             hash = Combine(hash, (uint)(int)MathF.Round(t.At.Y));
             hash = Combine(hash, (uint)BitConverter.SingleToInt32Bits(t.Range));
-            hash = Combine(hash, t.Owned ? 1u : 0u);
+            hash = Combine(hash, (t.Owned ? 1u : 0u) | (t.BuiltOver ? 2u : 0u));
         }
         return hash;
     }

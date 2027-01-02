@@ -619,6 +619,7 @@ sealed class GameSaves(GameHost host)
         string summary = "";
         host.Sound.AudioGameStarts();
         PreparedSystems? prepared = null;
+        PreparedNavSeed? navSeed = null;
         NavRollback? rollback = null;
         host.Transitions.StartSceneLoad(host.Player.TitleOpen, null,
             SceneTransitions.Stage("read", () => read = Task.Run(() =>
@@ -632,12 +633,17 @@ sealed class GameSaves(GameHost host)
                 prepared = PrepareSystems(read!, interactive: true);
                 return null;
             }, duringAscent: true),
+            SceneTransitions.Stage("rocks", () =>
+            {
+                var target = resetAt ?? FirstPlayerPosition(read!);
+                return Task.Run(() => navSeed = ExtractSaveNavSeed(read!, prepared!.Data, target));
+            }),
             // Seed the save's runtime buildings, player towns, ruins, bought houses and terrain patches before loading zones so the initial load hits
             // the on-disk cache with the final BuildingHash and seats characters on the real mesh.
             SceneTransitions.Stage("navmesh", () =>
             {
                 var target = resetAt ?? FirstPlayerPosition(read!);
-                var task = PrepareSaveNavmesh(read!, prepared!.Data, target, out rollback);
+                var task = PrepareSaveNavmesh(read!, prepared!.Data, target, out rollback, navSeed);
                 if (host.Transitions.ActiveSceneLoad is { } load) load.Rollback = () => RestoreNavmesh(rollback);
                 return task;
             }),
@@ -707,6 +713,7 @@ sealed class GameSaves(GameHost host)
         var data = host.LevelEditorHost.ForNextWorld(host.PopData!, save: null);
         Task<SaveGame>? read = null;
         PreparedSystems? prepared = null;
+        PreparedNavSeed? navSeed = null;
         NavRollback? rollback = null;
         string summary = "";
         host.Sound.AudioGameStarts();
@@ -725,11 +732,16 @@ sealed class GameSaves(GameHost host)
                 prepared = PrepareSystems(read!, interactive: true);
                 return null;
             }, duringAscent: true),
+            SceneTransitions.Stage("rocks", () =>
+            {
+                var target = ImportTarget(read!, options);
+                return Task.Run(() => navSeed = ExtractSaveNavSeed(read!, prepared!.Data, target));
+            }),
             // Seed the imported save's runtime buildings, player towns, ruins, bought houses and terrain patches before loading zones.
             SceneTransitions.Stage("navmesh", () =>
             {
                 var target = ImportTarget(read!, options);
-                var task = PrepareSaveNavmesh(read!, prepared!.Data, target, out rollback);
+                var task = PrepareSaveNavmesh(read!, prepared!.Data, target, out rollback, navSeed);
                 if (host.Transitions.ActiveSceneLoad is { } load) load.Rollback = () => RestoreNavmesh(rollback);
                 return task;
             }),
@@ -979,24 +991,62 @@ sealed class GameSaves(GameHost host)
     internal sealed record NavRollback(Simulation.Navigation.NavRuntimeSnapshot? Runtime, TerrainPatches Terrain, GroundMaps Maps);
 
     /// <summary>
-    /// Seeds <see cref="GameHost.Nav"/> and <see cref="TerrainEditLayer.Shared"/> with the runtime buildings, player foliage towns, town overlays and
-    /// terrain patches of <paramref name="read"/> before loading the zones round <paramref name="target"/>, so the initial zone load computes the
-    /// final <c>BuildingHash</c> and hits the on-disk cache without rebuilding twice. Loaded zones whose runtime state changed are unloaded first so
-    /// switching worlds never rebuilds or overwrites the old world's cached zones on disk.
+    /// Pre-extracted save navmesh seed data (including rocks under buildings) computed off the main thread before <see cref="PrepareSaveNavmesh"/>.
     /// </summary>
-    internal Task PrepareSaveNavmesh(Task<SaveGame> read, PopulationData data, Vector3? target, out NavRollback? rollback)
+    sealed record PreparedNavSeed(SaveNavState Seed, IReadOnlyList<FoliageTown> Rocks, TerrainPatches Terrain, GroundMaps Maps);
+
+    /// <summary>
+    /// Extracts the save's terrain patches, map patches, navmesh seed and initial built-over rocks off the main thread so macOS stays responsive.
+    /// </summary>
+    PreparedNavSeed? ExtractSaveNavSeed(Task<SaveGame> read, PopulationData data, Vector3? target)
     {
-        rollback = null;
-        if (!read.IsCompletedSuccessfully) return Task.CompletedTask;
+        if (!read.IsCompletedSuccessfully) return null;
 
         var save = read.Result;
         var terrain = SaveTerrainPatches.Read(save.TerrainPatches) ?? TerrainPatches.Empty;
         var maps = SaveMapPatches.Read(save.MapPatches) ?? GroundMaps.Empty;
         var seed = SaveNavSeed.Extract(save, data, host.Scene.Objects?.Levels);
-        var aroundTarget = ApplyPreparedNavmesh(seed.Buildings, seed.Towns, terrain, maps, target, out rollback);
+        var rocks = RocksBuiltOver(save, seed, target, terrain, maps);
+        return new PreparedNavSeed(seed, rocks, terrain, maps);
+    }
+
+    /// <summary>
+    /// Seeds <see cref="GameHost.Nav"/> and <see cref="TerrainEditLayer.Shared"/> with the runtime buildings, player foliage towns, town overlays and
+    /// terrain patches of <paramref name="read"/> before loading the zones round <paramref name="target"/>, so the initial zone load computes the
+    /// final <c>BuildingHash</c> and hits the on-disk cache without rebuilding twice. Loaded zones whose runtime state changed are unloaded first so
+    /// switching worlds never rebuilds or overwrites the old world's cached zones on disk.
+    /// </summary>
+    internal Task PrepareSaveNavmesh(
+        Task<SaveGame> read, PopulationData data, Vector3? target, out NavRollback? rollback, PreparedNavSeed? precomputed = null)
+    {
+        rollback = null;
+        if (!read.IsCompletedSuccessfully) return Task.CompletedTask;
+
+        var save = read.Result;
+        var pre = precomputed ?? ExtractSaveNavSeed(read, data, target)!;
+        var aroundTarget = ApplyPreparedNavmesh(pre.Seed.Buildings, [.. pre.Seed.Towns, .. pre.Rocks], pre.Terrain, pre.Maps, target, out rollback);
 
         // A server's world starts with every human faction's characters standing in their zones, not only the first player's.
         return host.GameOptions.Server ? Task.WhenAll(aroundTarget, NavmeshAround(HumanPositions(save))) : aroundTarget;
+    }
+
+    /// <summary>
+    /// The rocks the save's buildings round <paramref name="target"/> (and every human faction on a server) stand in, placed on the save's own
+    /// <paramref name="terrain"/> and <paramref name="maps"/> patches so the zones loaded first are built without them at once.
+    /// </summary>
+    IReadOnlyList<FoliageTown> RocksBuiltOver(SaveGame save, SaveNavState seed, Vector3? target, TerrainPatches terrain, GroundMaps maps)
+    {
+        if (host.Nav is not { } nav || !WorldSwitch.BuiltRocks.Setting(host.Config)) return [];
+
+        const float reach = WorldLayout.ZoneSize * 2;
+        const float reachSq = reach * reach;
+        List<Vector3> centres = [];
+        if (target is { } at) centres.Add(at);
+        if (host.GameOptions.Server) centres.AddRange(HumanPositions(save));
+        if (centres.Count == 0) return [];
+
+        return nav.BuiltOver.Of(
+            seed.Built.Where(b => centres.Exists(c => Vector3.DistanceSquared(b.Position, c) < reachSq)), terrain, maps);
     }
 
     /// <summary>
