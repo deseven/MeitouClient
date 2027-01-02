@@ -414,7 +414,9 @@ static class BuildingLodShaders
             atmoStreet = false;
             if (shell > 0.25)
             {
-                vec3 shellFace = cross(dFdx(vWorld), dFdy(vWorld));
+                // From the position relative to the instance: the world position steps by 0.004 far from the origin, 5 to 10 % of a pixel close up, so
+                // the plane turned from pixel to pixel and with the frame's jitter, and sun and shadow flickered on a doorway's side (#4874).
+                vec3 shellFace = cross(dFdx(vWetPos), dFdy(vWetPos));
                 if (dot(shellFace, uEye - vWorld) < 0.0) shellFace = -shellFace;
                 shellFace /= max(length(shellFace), 1e-20);
                 // The triangle's own plane, not the shading normal: a bevel shaded smooth and a rough stone's normal map left lines and speckles in the room.

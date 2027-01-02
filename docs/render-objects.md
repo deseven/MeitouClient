@@ -258,6 +258,11 @@ whole-world transform the layers of one mesh a hair apart can fight for depth; t
 Shading still uses the absolute world position. **Observed** (The Hub, offscreen, three views): the picture within 0.15/255 mean of the
 whole-world transform.
 
+A plane from screen derivatives takes the position relative to the instance (`vWetPos`), never `vWorld`: close up that 0.004 is 5 to 10 % of a
+pixel and turns the plane from pixel to pixel. **Observed** (Squin's two-storey shop, interior view, its door open, 15:02, traced sun, the camera
+42 units from the doorway, RX 9070 XT, 1280x720 at 0.67, 20 frames paused): `atmoStreet` from `vWorld` speckled the doorway's side with sun and
+shade, still with SMAA, flickering with the jitter of TAA and FSR (1126 and 1401 pixels over 20/255 apart); from `vWetPos` 2 and 22.
+
 ## See-through items (Meitou, issue #562)
 
 For mods and Meitou's glass bottles (below); no base-game record has the field. A `MATERIAL_SPECS_CLOTHING` record with the file field `opacity map` (`OpacityDither.MapField`) is partly
