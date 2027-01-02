@@ -10423,8 +10423,8 @@ msgstr "На ноутбуці з двома графічними чипами о
 msgid "Research town buildings"
 msgstr "Дослідження міських будівель"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "Будівлі й меблі самої гри, яких не відкриває жодне дослідження, як-от болотяні й лагунні будинки, сховища, клітки, смолоскипи й стіни рівня V, відкриваються дослідженням будівель гравця такого ж розміру чи призначення, за цінами, співмірними з цінами гри. Ті, що вже відкриває мод, лишаються тому моду. Якщо вимкнено, їх не пропонують, як у грі; уже збудовані лишаються."
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "Будівлі й меблі самої гри, яких не відкриває жодне дослідження, як-от болотяні й лагунні будинки, сховища, клітки й смолоскипи, відкриваються дослідженням будівель гравця такого ж розміру чи призначення, за цінами, співмірними з цінами гри. Ті, що вже відкриває мод, лишаються тому моду. Якщо вимкнено, їх не пропонують, як у грі; уже збудовані лишаються."
 
 msgid "Swamp High Walkway Long"
 msgstr "Висока болотяна кладка, довга"

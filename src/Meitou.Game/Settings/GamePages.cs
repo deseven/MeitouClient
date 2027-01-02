@@ -1786,7 +1786,7 @@ sealed class GamePages(SettingsMenu menu)
             Toggle: new("Copper drills", () => menu.WorldConfig.CopperDrills,
                 v => menu.SetWorldSwitch(WorldSwitch.CopperDrills, v), Remaster: true, OnOff: true)));
         result.Add(new("Research town buildings",
-            "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable "
+            "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable "
                 + "via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off.",
             Toggle: new("Research town buildings", () => menu.WorldConfig.StockBuildings,
                 v => menu.SetWorldSwitch(WorldSwitch.StockBuildings, v), OnOff: true)));

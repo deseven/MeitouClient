@@ -10880,8 +10880,8 @@ msgstr "Em um notebook com dois chips gráficos, atualize também o driver do qu
 msgid "Research town buildings"
 msgstr "Edifícios de cidade pesquisáveis"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "Construções e móveis do próprio jogo que nenhuma pesquisa desbloqueia, como as casas do pântano e da lagoa, os armazenamentos, as jaulas, as tochas e os muros de nível V, são desbloqueados com a pesquisa das construções do jogador do mesmo tamanho ou uso, a preços em linha com os do jogo. Uma que um mod já desbloqueia fica com esse mod. Desligado, não são oferecidos, como no jogo; os já construídos permanecem."
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "Construções e móveis do próprio jogo que nenhuma pesquisa desbloqueia, como as casas do pântano e da lagoa, os armazenamentos, as jaulas e as tochas, são desbloqueados com a pesquisa das construções do jogador do mesmo tamanho ou uso, a preços em linha com os do jogo. Uma que um mod já desbloqueia fica com esse mod. Desligado, não são oferecidos, como no jogo; os já construídos permanecem."
 
 msgid "Swamp High Walkway Long"
 msgstr "Passarela alta longa do pântano"

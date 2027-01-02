@@ -11270,8 +11270,8 @@ msgstr "如果是有两个显示芯片的笔记本电脑，也请更新处理器
 msgid "Research town buildings"
 msgstr "城镇建筑可研究"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "游戏自带但没有任何研究能解锁的建筑和家具（如沼泽与泻湖的房屋、储物箱、笼子、火把和第五级城墙）会随同等大小或用途的玩家建筑研究解锁，价格与游戏本身相符。已被模组解锁的交由该模组处理。关闭时，与游戏一样不提供；已建成的保留。"
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "游戏自带但没有任何研究能解锁的建筑和家具（如沼泽与泻湖的房屋、储物箱、笼子和火把）会随同等大小或用途的玩家建筑研究解锁，价格与游戏本身相符。已被模组解锁的交由该模组处理。关闭时，与游戏一样不提供；已建成的保留。"
 
 msgid "Swamp High Walkway Long"
 msgstr "沼泽长高架走道"

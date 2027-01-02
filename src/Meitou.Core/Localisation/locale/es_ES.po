@@ -10464,8 +10464,8 @@ msgstr "En un portátil con dos chips gráficos, actualiza también el controlad
 msgid "Research town buildings"
 msgstr "Edificios de ciudad investigables"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "Los edificios y muebles del propio juego que ninguna investigación desbloquea, como las casas del pantano y de la laguna, los almacenes, las jaulas, las antorchas y los muros de nivel V, se desbloquean con la investigación de los edificios del jugador de su tamaño o uso, a precios acordes con los del juego. Uno que un mod ya desbloquea queda en manos de ese mod. Desactivado, no se ofrecen, como en el juego; los ya construidos se quedan."
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "Los edificios y muebles del propio juego que ninguna investigación desbloquea, como las casas del pantano y de la laguna, los almacenes, las jaulas y las antorchas, se desbloquean con la investigación de los edificios del jugador de su tamaño o uso, a precios acordes con los del juego. Uno que un mod ya desbloquea queda en manos de ese mod. Desactivado, no se ofrecen, como en el juego; los ya construidos se quedan."
 
 msgid "Swamp High Walkway Long"
 msgstr "Pasarela alta larga del pantano"

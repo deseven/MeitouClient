@@ -10457,8 +10457,8 @@ msgstr "Aktualisiere auf einem Laptop mit zwei Grafikchips auch den Treiber des 
 msgid "Research town buildings"
 msgstr "Stadtgebäude erforschbar"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "Gebäude und Möbel aus dem Spiel selbst, die keine Forschung freischaltet, etwa die Sumpf- und Lagunenhäuser, Lager, Käfige, Fackeln und Mauern der Stufe V, werden mit der Forschung für die Gebäude des Spielers ihrer Größe oder ihres Zwecks freigeschaltet, zu Preisen im Rahmen der spieleigenen. Eines, das eine Mod bereits freischaltet, bleibt dieser Mod überlassen. Aus werden sie nicht angeboten, wie im Spiel; bereits gebaute bleiben."
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "Gebäude und Möbel aus dem Spiel selbst, die keine Forschung freischaltet, etwa die Sumpf- und Lagunenhäuser, Lager, Käfige und Fackeln, werden mit der Forschung für die Gebäude des Spielers ihrer Größe oder ihres Zwecks freigeschaltet, zu Preisen im Rahmen der spieleigenen. Eines, das eine Mod bereits freischaltet, bleibt dieser Mod überlassen. Aus werden sie nicht angeboten, wie im Spiel; bereits gebaute bleiben."
 
 msgid "Swamp High Walkway Long"
 msgstr "Langer hoher Sumpfsteg"

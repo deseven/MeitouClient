@@ -10460,8 +10460,8 @@ msgstr "グラフィックチップを2つ搭載したノートパソコンで�
 msgid "Research town buildings"
 msgstr "町の建物を研究可能に"
 
-msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches, tier V walls) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
-msgstr "どの研究でも解放されないゲーム本来の建物や家具（沼地やラグーンの家、収納、檻、松明、ティアVの防壁など）が、同じ大きさや用途のプレイヤー建物の研究で、ゲーム本来に沿った価格で解放されます。既にModが解放しているものはそのModに任せます。オフにすると、ゲームと同じく提供されません。建設済みのものは残ります。"
+msgid "Makes unresearchable vanilla buildings and furniture (swamp and Lagoon houses, extra storage, cages, torches) unlockable via matching research. Mods that already unlock an item take priority. Existing buildings stay if turned off."
+msgstr "どの研究でも解放されないゲーム本来の建物や家具（沼地やラグーンの家、収納、檻、松明など）が、同じ大きさや用途のプレイヤー建物の研究で、ゲーム本来に沿った価格で解放されます。既にModが解放しているものはそのModに任せます。オフにすると、ゲームと同じく提供されません。建設済みのものは残ります。"
 
 msgid "Swamp High Walkway Long"
 msgstr "沼地の長い高架通路"

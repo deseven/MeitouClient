@@ -5,7 +5,7 @@ namespace Meitou.Data.Gameplay.Construction;
 
 /// <summary>
 /// Town buildings made researchable (docs/game/buildings-production.md "Stock town buildings"): the base game's complete buildings and furniture
-/// that no research unlocks (the swamp towns' buildings, the Lagoon houses, the Metal Wallhouse and Warehouse, tier V walls, storage, lights, cages
+/// that no research unlocks (the swamp towns' buildings, the Lagoon houses, the Metal Wallhouse and Warehouse, storage, lights, cages
 /// and more), each listed in a research of the game's own tree that unlocks the player's buildings of its size or use. Where the game's record carries
 /// a price in line with the player's buildings, the record itself is listed, so its upgrade chain still works; where its price is a placeholder no player
 /// ever paid (50 Building Material on a hut, 300 on a partition) or it needs a name, a built-in copy with a new price is listed instead. The game's
@@ -108,11 +108,6 @@ public static class StockBuildings
     /// Defensive Walls (gamedata.base): Defensive Wall, Gate and Ramp II.
     /// </summary>
     const string DefensiveWalls = "2915-gamedata.base";
-
-    /// <summary>
-    /// Strong Defensive Walls (gamedata.base): Defensive Wall, Gate and Ramp IV, the game's last wall research.
-    /// </summary>
-    const string StrongWalls = "2996-gamedata.base";
 
     /// <summary>
     /// Item Storage (gamedata.base).
@@ -270,9 +265,6 @@ public static class StockBuildings
         new("47948-Newwworld.mod", BuildingMaterials),                                                 // Quarry Mine B
 
         // Walls.
-        new("2940-Walls2.mod", StrongWalls),                                                           // Defensive Wall V, 5; IV upgrades to it
-        new("2993-gamedata.base", StrongWalls),                                                        // Defensive Wall Ramp V, 3
-        new("2935-Walls2.mod", StrongWalls),                                                           // Defensive Gate V, 10; IV upgrades to it
         new("2039-gamedata.base", MakeshiftWalls),                                                     // Basic Wall, 1; upgrades to the Concrete Wall
         new("2041-gamedata.base", DefensiveWalls),                                                     // Concrete Wall, 2
         new("2045-gamedata.base", DefensiveWalls),                                                     // Concrete Gate, 5
@@ -389,28 +381,28 @@ public static class StockBuildings
             if (!claimed.Contains(record.StringId)) db.MarkBuiltIn(record.StringId);
         }
 
-        FixTierFiveWalls(db, listed);
+        FixTierFiveWalls(db, claimed);
     }
 
     /// <summary>
-    /// Sets <c>scale</c> to <see cref="TierFiveWallScale"/> on the listed tier V defensive wall (with its subsections: Short, Connector, Wedge) and
-    /// gate when they still carry the unfinished stock value 1. Tiers III, IV and Ramp V all use 0.85 with the same <c>link length</c> (300, 47, 255)
-    /// and unscaled mesh length, so upgrading IV to V at scale 1 stretches each segment 45 units past its slot and overlaps the next segment (#4050).
-    /// No vanilla zone file places these records; records claimed by a mod's research, and any whose <c>scale</c> a mod set, are untouched. Each
-    /// changed record keeps a copy at scale 1, listed nowhere, for the walls already built at that size (#4113). Their meshes' vertex colours, left
-    /// black as unfinished, are not drawn (<see cref="LeaveOutVertexColours"/>).
+    /// Sets <c>scale</c> to <see cref="TierFiveWallScale"/> on the unclaimed tier V defensive wall (with its subsections: Short, Connector, Wedge)
+    /// and gate when they still carry the unfinished stock value 1. Tiers III, IV and Ramp V all use 0.85 with the same <c>link length</c> (300,
+    /// 47, 255) and unscaled mesh length, so upgrading IV to V at scale 1 stretches each segment 45 units past its slot and overlaps the next
+    /// segment (#4050). No vanilla zone file places these records; records claimed by a mod's research, and any whose <c>scale</c> a mod set, are
+    /// untouched. Each changed record keeps a copy at scale 1, listed nowhere, for the walls already built at that size (#4113). Their meshes'
+    /// vertex colours, left black as unfinished, are not drawn (<see cref="LeaveOutVertexColours"/>).
     /// </summary>
-    static void FixTierFiveWalls(GameDatabase db, HashSet<string> listed)
+    static void FixTierFiveWalls(GameDatabase db, HashSet<string> claimed)
     {
         var records = new HashSet<GameRecord>(ReferenceEqualityComparer.Instance);
-        if (listed.Contains(DefensiveWallV) && db.Find(DefensiveWallV) is { Type: FcsRecordType.Building } wall)
+        if (!claimed.Contains(DefensiveWallV) && db.Find(DefensiveWallV) is { Type: FcsRecordType.Building } wall)
         {
             records.Add(wall);
             foreach (var sub in wall.GetReferences("wall subsections"))
                 if (db.Find(sub.TargetStringId) is { Type: FcsRecordType.Building } piece) records.Add(piece);
         }
 
-        if (listed.Contains(DefensiveGateV) && db.Find(DefensiveGateV) is { Type: FcsRecordType.Building } gate) records.Add(gate);
+        if (!claimed.Contains(DefensiveGateV) && db.Find(DefensiveGateV) is { Type: FcsRecordType.Building } gate) records.Add(gate);
 
         LeaveOutVertexColours(db, records);
         records.RemoveWhere(r => MathF.Abs(r.GetFloat("scale") - 1f) >= 1e-4f);
