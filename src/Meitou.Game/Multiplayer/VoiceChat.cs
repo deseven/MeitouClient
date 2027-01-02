@@ -338,9 +338,9 @@ sealed class VoiceChat(PlayerInterface player) : IDisposable
 
         int connected = 0;
         bool allSelfMuted = true;
-        foreach (var seat in player.Session.CurrentSnapshot.Players)
+        foreach (var seat in player.RemoteSeats(c.Faction))
         {
-            if (seat.Seat == 0 || seat.Away || seat.Faction != c.Faction) continue;
+            if (seat.Away) continue;
 
             connected++;
             if (_mutedSeats.Contains(seat.Seat))

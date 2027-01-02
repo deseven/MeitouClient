@@ -90,6 +90,11 @@ sealed class WorldPicking(PlayerInterface player)
     const float FaceMargin = 1;
 
     /// <summary>
+    /// Extra reach for rounding at large world coordinates, shared by the grid and the individual ray checks.
+    /// </summary>
+    internal const float RayPadding = 1;
+
+    /// <summary>
     /// The open amount from which a door's leaf no longer ends a move click's ray: half open (engine choice).
     /// </summary>
     const float DoorOpenPast = 0.5f;
@@ -178,8 +183,8 @@ sealed class WorldPicking(PlayerInterface player)
     /// The first hit of the ray within <paramref name="limit"/> on the collision of each building without rooms it meets: the level ones
     /// (<see cref="LevelHits"/>) and the player's sites (<see cref="SiteHits"/>).
     /// </summary>
-    IEnumerable<StaticHit> StaticHits(BuildServices host, Vector3 origin, Vector3 direction, float limit) =>
-        LevelHits(host, origin, direction, limit).Concat(SiteHits(host, origin, direction, limit));
+    IEnumerable<StaticHit> StaticHits(BuildServices host, Vector3 origin, Vector3 direction, float limit, bool sightLine = false) =>
+        LevelHits(host, origin, direction, limit).Concat(SiteHits(host, origin, direction, limit, sightLine));
 
     /// <summary>
     /// The first hit of the ray within <paramref name="limit"/> on the collision of each level building without rooms it meets.
@@ -195,12 +200,12 @@ sealed class WorldPicking(PlayerInterface player)
             // inside, and a click on a closed house's wall goes in.
             if (candidate.Plot || HasRooms?.Invoke(b.Key) == true || player.LevelEditorPanel.Services?.IsCleared(b.Key) == true) continue;
 
-            var mesh = ClosedMeshOf(b.BuildingId, b.Key, host.Placement.LevelDestroyed(b));
             float y = b.WorldY ?? player.Ground(b.Position.X, b.Position.Z) + b.Position.Y;
             var hull = candidate.Footprint.Place(b.Position, b.Rotation);
-            if (mesh.Count == 0 || BuildMode.RayPrism(origin, direction, hull, y + candidate.Footprint.YMin, y + candidate.Footprint.YMax) is null)
+            if (BuildMode.RayPrism(origin, direction, hull, y + candidate.Footprint.YMin, y + candidate.Footprint.YMax) is null)
                 continue;
 
+            var mesh = ClosedMeshOf(b.BuildingId, b.Key, host.Placement.LevelDestroyed(b));
             var at = new Vector3(b.Position.X, y, b.Position.Z);
             if (RayMeshHit((origin, direction), mesh, at, b.Rotation) is { } hit && hit.T < limit)
                 yield return new StaticHit(hit.T, hit.Normal, candidate.Footprint, at, b.Rotation);
@@ -211,9 +216,14 @@ sealed class WorldPicking(PlayerInterface player)
     /// The first hit of the ray within <paramref name="limit"/> on the collision of each of the player's sites without rooms it meets (a wall, a
     /// gate, a machine): placed as <see cref="BuildMode.PickSiteAt"/> places it.
     /// </summary>
-    IEnumerable<StaticHit> SiteHits(BuildServices host, Vector3 origin, Vector3 direction, float limit)
+    IEnumerable<StaticHit> SiteHits(BuildServices host, Vector3 origin, Vector3 direction, float limit, bool sightLine)
     {
-        foreach (var site in player.Session.CurrentSnapshot.Buildings)
+        var sites = player.Session.CurrentSnapshot.Buildings;
+
+        // Only a yes/no sight line can take hits in grid order. Keep snapshot order for ties on a click.
+        if (sightLine) sites = _sightSites.Along(this, host, sites, origin, direction, limit);
+
+        foreach (var site in sites)
             if (SiteHit(host, site, origin, direction, limit) is { } hit) yield return hit;
     }
 
@@ -244,14 +254,17 @@ sealed class WorldPicking(PlayerInterface player)
         // Not drawn above the viewed floor of an opened house: no face there.
         if (HasRooms?.Invoke(site.Id) == true || player.Furniture.SiteAboveViewedFloor(site)) return null;
 
-        var mesh = ClosedMeshOf(site.Record, site.Id, site.Destroyed);
         var yaw = Quaternion.CreateFromAxisAngle(Vector3.UnitY, PlacementCheck.YawOf(site.Rotation));
-        var hull = footprint.Place(site.Position, yaw);
-        float y = site.Position.Y;
         bool tilted = Tilted(site.Rotation);
-        if (mesh.Count == 0 || !tilted && BuildMode.RayPrism(origin, direction, hull, y + footprint.YMin, y + footprint.YMax) is null) return null;
+        if (!tilted)
+        {
+            var hull = footprint.Place(site.Position, yaw);
+            float y = site.Position.Y;
+            if (BuildMode.RayPrism(origin, direction, hull, y + footprint.YMin, y + footprint.YMax) is null) return null;
+        }
 
         // A tilted site's collision stands with its whole turn (the original's shapes hang on the building's node).
+        var mesh = ClosedMeshOf(site.Record, site.Id, site.Destroyed);
         if (RayMeshHit((origin, direction), mesh, site.Position, tilted ? site.Rotation : yaw) is not { } hit || hit.T >= limit) return null;
 
         return new StaticHit(hit.T, hit.Normal, footprint, site.Position, yaw);
@@ -366,7 +379,7 @@ sealed class WorldPicking(PlayerInterface player)
 
         // The nearest point to the position of the ray's part up to limit (the origin for a ray straight up or down).
         float s = lengthSquared < 1e-12f ? 0 : Math.Clamp(Vector2.Dot(to, along) / lengthSquared, 0, MathF.Max(limit, 0));
-        float widened = reach + 1;
+        float widened = reach + RayPadding;
         return (to - along * s).LengthSquared() <= widened * widened;
     }
 
@@ -775,22 +788,27 @@ sealed class WorldPicking(PlayerInterface player)
     internal bool RayNearSite(BuildServices host, (Vector3 Origin, Vector3 Direction) ray, BuildingSnapshot site, float limit, bool destroyed,
         out BuildingFootprint? footprint)
     {
+        var bounds = SiteBounds(host, site, destroyed);
+        footprint = bounds?.Footprint;
+        return bounds is null || RayPassesXz(ray, site.Position, bounds.Value.Reach, limit);
+    }
+
+    /// <summary>
+    /// The reach used both to gather possible blockers and to cull a single site, including tilted and ruined collision.
+    /// </summary>
+    internal (BuildingFootprint Footprint, float Reach)? SiteBounds(BuildServices host, BuildingSnapshot site, bool destroyed)
+    {
         var key = (site.Record, destroyed);
-        if (!_siteBounds.TryGetValue(key, out var bounds))
-        {
-            // A plot, a sitting node or a site still loading has no footprint. Leave it to the caller and try again next time.
-            footprint = host.Placement.Footprint(site.Record);
-            if (footprint is null) return true;
+        if (_siteBounds.TryGetValue(key, out var bounds)) return bounds;
 
-            float reach = player.GroundItemPicks.ShapeReach(CollisionMeshOf(site.Record, destroyed));
-            foreach (var point in footprint.Hull) reach = MathF.Max(reach, point.Length());
+        // A plot, a sitting node or a site still loading has no footprint. Leave it to the caller and try again next time.
+        if (host.Placement.Footprint(site.Record) is not { } footprint) return null;
 
-            bounds = (footprint, reach);
-            _siteBounds[key] = bounds;
-        }
+        float reach = player.GroundItemPicks.ShapeReach(CollisionMeshOf(site.Record, destroyed));
+        foreach (var point in footprint.Hull) reach = MathF.Max(reach, point.Length());
 
-        footprint = bounds.Footprint;
-        return RayPassesXz(ray, site.Position, bounds.Reach, limit);
+        _sightSites.Invalidate();
+        return _siteBounds[key] = (footprint, reach);
     }
 
     /// <summary>
@@ -975,6 +993,11 @@ sealed class WorldPicking(PlayerInterface player)
     const float BlockMargin = 1;
 
     /// <summary>
+    /// The player-built sites near the camera-to-head segments for multiplayer name tags.
+    /// </summary>
+    readonly SiteRayIndex _sightSites = new();
+
+    /// <summary>
     /// The blockers of the shared pick's ray: its scope, ray and <see cref="Blockers"/>'s answer.
     /// </summary>
     (int Scope, Vector3 Origin, Vector3 Direction, float Ground, List<StaticHit> Hits) _blockers;
@@ -1033,7 +1056,7 @@ sealed class WorldPicking(PlayerInterface player)
     {
         var terrain = GroundHit(origin, direction, distance);
         float reach = FloorReach(origin, direction, terrain);
-        return (reach, player.Build.Services is { } host ? StaticHits(host, origin, direction, distance) : []);
+        return (reach, player.Build.Services is { } host ? StaticHits(host, origin, direction, distance, sightLine: true) : []);
     }
 
     /// <summary>

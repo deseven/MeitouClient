@@ -18,6 +18,7 @@ using Meitou.Game.Title;
 using Meitou.Game.Tutorials;
 using Meitou.Game.Ui;
 using Meitou.Simulation;
+using Meitou.Simulation.Factions;
 
 namespace Meitou.Game;
 
@@ -32,6 +33,11 @@ namespace Meitou.Game;
 sealed partial class PlayerInterface(ClientSession session, Func<float, float, float> ground, Func<CharacterSnapshot, Vector3> where)
 {
     #region Features
+
+    /// <summary>
+    /// The published player list and its non-host seats grouped in listing order for name tags and voice indicators.
+    /// </summary>
+    (IReadOnlyList<SeatListing> Players, ILookup<int, SeatListing> Groups) _remoteSeats;
 
     /// <summary>
     /// The session whose snapshots the interface reads and whose world takes its commands; replaced when a server is joined or left in this process
@@ -61,6 +67,23 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
     internal Simulation.Player.SeatView Viewer => Session.CurrentSnapshot.Viewer;
 
     /// <summary>
+    /// All remote players of a faction, including those away. The snapshot keeps the list while names, membership and flags are unchanged.
+    /// </summary>
+    internal IEnumerable<SeatListing> RemoteSeats(int faction)
+    {
+        var players = Session.CurrentSnapshot.Players;
+        if (!ReferenceEquals(_remoteSeats.Players, players))
+        {
+            var groups = players
+                .Where(static seat => seat.Seat != 0)
+                .ToLookup(static seat => seat.Faction);
+            _remoteSeats = (players, groups);
+        }
+
+        return _remoteSeats.Groups[faction];
+    }
+
+    /// <summary>
     /// Whether <paramref name="c"/> is one of the viewer's own characters, as <see cref="Simulation.Player.PlayerFaction.Includes"/> rules it: a player
     /// character of the viewer's faction, or of a faction no player plays while the viewer plays the first (the host's). Another clan's characters are
     /// player characters too, but not the viewer's. Allocates nothing: every character's HUD and feed asks it every frame.
@@ -79,7 +102,7 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
     /// <summary>
     /// Whether <paramref name="faction"/> plays the first seat (the host's): no seat 0 of <paramref name="players"/> is of another faction.
     /// </summary>
-    static bool PlaysFirst(IReadOnlyList<Simulation.Factions.SeatListing> players, int faction)
+    static bool PlaysFirst(IReadOnlyList<SeatListing> players, int faction)
     {
         for (int i = 0; i < players.Count; i++)
         {
@@ -92,7 +115,7 @@ sealed partial class PlayerInterface(ClientSession session, Func<float, float, f
     /// <summary>
     /// Whether a seat of <paramref name="players"/> plays <paramref name="faction"/>.
     /// </summary>
-    static bool IsPlayed(IReadOnlyList<Simulation.Factions.SeatListing> players, int faction)
+    static bool IsPlayed(IReadOnlyList<SeatListing> players, int faction)
     {
         for (int i = 0; i < players.Count; i++)
         {

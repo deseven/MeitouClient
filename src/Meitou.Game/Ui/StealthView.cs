@@ -179,6 +179,11 @@ sealed class StealthView(PlayerInterface player)
     bool _clanPositionsGathered;
 
     /// <summary>
+    /// Sight lines already checked this frame, by the character whose head anchors the stack.
+    /// </summary>
+    readonly Dictionary<CharacterId, bool> _obscured = [];
+
+    /// <summary>
     /// The measured width of each name tag text, by font, text, screen height and minimum text pixels, so a tag is not measured every frame.
     /// </summary>
     readonly Dictionary<(string Font, string Text, int Height, float Minimum), float> _textWidths = [];
@@ -265,6 +270,8 @@ sealed class StealthView(PlayerInterface player)
 
         _clanPositions.Clear();
         _clanPositionsGathered = false;
+        _obscured.Clear();
+
         bool hasModTags = player.HasModNameTags;
         int n = 0;
         int onScreenPlayers = 0;
@@ -381,6 +388,17 @@ sealed class StealthView(PlayerInterface player)
     /// Check the carrier's head for the whole stack. The text anchor sits above the head and can clear a wall that hides the character.
     /// </summary>
     bool TagObscured(CharacterSnapshot anchor, Vector3 feet)
+    {
+        if (_multiplayer is null) return HeadObscured(anchor, feet);
+        if (_obscured.TryGetValue(anchor.Id, out bool blocked)) return blocked;
+
+        return _obscured[anchor.Id] = HeadObscured(anchor, feet);
+    }
+
+    /// <summary>
+    /// Whether this head is hidden by the current world view or something between it and the eye.
+    /// </summary>
+    bool HeadObscured(CharacterSnapshot anchor, Vector3 feet)
     {
         if (HiddenInWorld?.Invoke(anchor.Id) == true) return true;
 
@@ -712,10 +730,8 @@ sealed class StealthView(PlayerInterface player)
     {
         List<string>? names = null;
         bool connected = false;
-        foreach (var seat in player.Session.CurrentSnapshot.Players)
+        foreach (var seat in player.RemoteSeats(faction))
         {
-            if (seat.Seat == 0 || seat.Faction != faction) continue;
-
             connected |= !seat.Away;
             if (seat.HideName) continue;
 
@@ -735,9 +751,9 @@ sealed class StealthView(PlayerInterface player)
     /// </summary>
     bool NameHidden(int faction)
     {
-        foreach (var seat in player.Session.CurrentSnapshot.Players)
+        foreach (var seat in player.RemoteSeats(faction))
         {
-            if (seat.Seat != 0 && seat.Faction == faction && seat.HideName) return true;
+            if (seat.HideName) return true;
         }
 
         return false;
