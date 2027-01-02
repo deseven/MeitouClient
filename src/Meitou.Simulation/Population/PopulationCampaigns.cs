@@ -120,6 +120,12 @@ public sealed class CampaignInstance
     /// The characters it gathered (see <see cref="Required"/>).
     /// </summary>
     public int Men { get; set; }
+
+    /// <summary>
+    /// The one elite wave of a city raid. Null for none, <see cref="CityAssault.Pending"/> until dispatched, then its platoon id.
+    /// </summary>
+    internal int? SiegePlatoon { get; set; }
+
     /// <summary>
     /// The game hour its first loaded fight began in the first 4 hours of an assault's phase 1 (<c>FUN_1409c70f0</c>, <b>Verified</b>); -1: none yet,
     /// and at every phase change.
@@ -1132,7 +1138,9 @@ public sealed partial class PopulationSystem : IStateHashed
         }
 
         EnlistDrafted(world);
-        if (LocalRaid(world, c, target)) DeployRaid(world, inst);
+        if (LocalRaid(world, c, target)) DeployRaid(world, inst, inst.Platoons);
+        if (CityAssault.Enabled(world, c) && OutpostRaid(world, c, target) && LevelOf(world, target) == 3)
+            inst.SiegePlatoon = CityAssault.Pending;
 
         m.Actives.Add(inst);
         AnnounceStart(world, m, c, inst, now);
@@ -1176,17 +1184,17 @@ public sealed partial class PopulationSystem : IStateHashed
 
     /// <summary>
     /// Clans can request extra whole squads without raising the minimum to launch. Count holdings when the countdown ends so dismantling an
-    /// outpost before the raid reduces the force. The target's own tier is an alternative to counting holdings.
+    /// outpost before the raid can reduce the force. Combined scaling also counts the target's current tier.
     /// </summary>
     int GatheringGoal(World world, CampaignData campaign, CampaignInstance raid)
     {
         if (RaidStrength.Rule(world) is not { } rule || rule == RaidScaling.Off) return raid.Required;
         if (!OutpostRaid(world, campaign, raid.Target)) return raid.Required;
 
-        int outposts = rule == RaidScaling.Outposts
-            ? Construction.TownLookup.CountOutposts(world, raid.Enemy, RaidStrength.OutpostLimit)
+        int outposts = rule is RaidScaling.Outposts or RaidScaling.Combined
+            ? Construction.TownLookup.CountOutposts(world, raid.Enemy, RaidStrength.CountLimit(rule))
             : 0;
-        int tier = rule == RaidScaling.Tier ? LevelOf(world, raid.Target) : 0;
+        int tier = rule is RaidScaling.Tier or RaidScaling.Combined ? LevelOf(world, raid.Target) : 0;
         float multiplier = RaidStrength.Multiplier(rule, outposts, tier);
 
         return campaign.ForceThreshold(_settings.RaidSizeMult * multiplier);
@@ -1566,7 +1574,14 @@ public sealed partial class PopulationSystem : IStateHashed
         var squadTemplate = SquadTemplate.From(_data.Db.Find(chosen)!);
         if (NewSquad(world, inst, squadTemplate, town, around, next) is not { } p) return;
 
-        // Only new reinforcements, never the special leader or an existing squad drafted from the world.
+        JoinReinforcement(world, c, inst, p);
+    }
+
+    /// <summary>
+    /// Only newly raised raid reinforcements retire after release. The special leader and squads drafted from the world return normally.
+    /// </summary>
+    void JoinReinforcement(World world, CampaignData c, CampaignInstance inst, Platoon p)
+    {
         if (world.Settings.Server is not null && RaidOperations.IsRaid(world, this, c, inst.Enemy))
             p.Retirement = new CampaignRetirement(Trader: false, Hour: -1);
 
@@ -2094,9 +2109,9 @@ public sealed partial class PopulationSystem : IStateHashed
     }
 
     /// <summary>
-    /// Bring the gathered force to the edge of the outpost only once the start has succeeded. Keep its home for the retreat.
+    /// Bring the gathered force or just its second wave to the edge of the outpost. Keep its home for the retreat.
     /// </summary>
-    void DeployRaid(World world, CampaignInstance raid)
+    void DeployRaid(World world, CampaignInstance raid, List<int> platoons)
     {
         var centre = CentreOf(world, raid.Target);
         var regions = world.SystemOf<Locks.LockSystem>()?.Regions;
@@ -2104,7 +2119,7 @@ public sealed partial class PopulationSystem : IStateHashed
         var walls = OutpostWalls(world);
         var rally = RaidRally(world, regions, raid.Target, centre, approach, walls);
 
-        foreach (int id in raid.Platoons)
+        foreach (int id in platoons)
         {
             if (world.Platoons.Find(id) is not { Captive: false } p) continue;
 
@@ -2277,12 +2292,73 @@ public sealed partial class PopulationSystem : IStateHashed
 
     #endregion
 
+    #region City assaults
+
+    /// <summary>
+    /// Dispatch the reserved squad once, during the assault. It can take over from a fallen leader without a second campaign, budget slot or script.
+    /// </summary>
+    Platoon? AssaultLeader(World world, CampaignData campaign, CampaignInstance raid, Platoon? leader, double hours)
+    {
+        bool fallen = leader is null || leader.Dead || leader.State == PlatoonState.Loaded && AllDown(world, leader);
+        if (raid.SiegePlatoon == CityAssault.Pending && (fallen || hours >= CityAssault.DelayHours || !ForceHolds(world, raid)))
+            SendSiegePlatoon(world, campaign, raid);
+
+        if (!fallen || IntactSiege(world, raid) is not { } replacement || replacement == leader) return leader;
+
+        raid.Leader = replacement.Id;
+        raid.Trail.Clear();
+        return replacement;
+    }
+
+    /// <summary>
+    /// The siege platoon can keep the assault going only while it is still fighting in this campaign.
+    /// </summary>
+    Platoon? IntactSiege(World world, CampaignInstance raid)
+    {
+        if (raid.SiegePlatoon is not (>= 0 and var id) || world.Platoons.Find(id) is not { } wave) return null;
+
+        return wave.Campaign == raid && Intact(world, wave) ? wave : null;
+    }
+
+    /// <summary>
+    /// A siege squad uses the campaign's faction, templates, world states, retirement and rally rules. Never move the first wave back outside.
+    /// </summary>
+    void SendSiegePlatoon(World world, CampaignData campaign, CampaignInstance raid)
+    {
+        raid.SiegePlatoon = null;
+        if (!OutpostRaid(world, campaign, raid.Target) || !TownActive(world, raid.Target) || LevelOf(world, raid.Target) != 3)
+            return;
+
+        var target = CentreOf(world, raid.Target);
+        var home = raid.Home.Site >= 0 && Exists(world, raid.Home) ? raid.Home : NearestOwnTown(raid.Faction, target);
+        if (home.Site < 0) return;
+
+        foreach (var template in CityAssault.Templates(world, _data.Db, campaign, raid))
+        {
+            if (!UsesTemplate(campaign, template.Id)) continue;
+            if (NewSquad(world, raid, template, home.Site, target) is not { } wave) continue;
+
+            raid.SiegePlatoon = wave.Id;
+            JoinReinforcement(world, campaign, raid, wave);
+            DeployRaid(world, raid, [wave.Id]);
+            PostCampaign(world, raid, Loc.Tr("Elite reinforcements are attacking {1}!", ShownNameOf(world, raid.Target)));
+            return;
+        }
+    }
+
+    #endregion
+
     #region Running campaigns
 
     /// <summary>
     /// The redirect timer's period in game hours (<b>Verified</b>, 0.2 in <c>FUN_1409d62f0</c>).
     /// </summary>
     const double RedirectHours = 0.2;
+
+    /// <summary>
+    /// Total game hours allowed for a town assault, including any reinforcements.
+    /// </summary>
+    const double AssaultHours = 4;
 
     /// <summary>
     /// The redirect (<c>FUN_1409d62f0</c>, docs/game/factions-squads-towns.md "Campaigns"): a running campaign whose target town is gone, or is a
@@ -2303,6 +2379,7 @@ public sealed partial class PopulationSystem : IStateHashed
         if (FindTarget(world, inst.Faction, c, inst.Enemy, out var target, out _) && target != inst.Target)
         {
             inst.Target = target;
+            inst.SiegePlatoon = null;
             PostCampaign(world, inst, Loc.Tr("{1} has redirected to {2}", Shown(c), ShownNameOf(world, target)));
         }
 
@@ -2353,7 +2430,17 @@ public sealed partial class PopulationSystem : IStateHashed
             return false;
         }
 
+        return AdvanceCampaign(world, m, c, inst, hours, now);
+    }
+
+    /// <summary>
+    /// Resolve leadership and run the approach or assault after checking recalls and redirects.
+    /// </summary>
+    bool AdvanceCampaign(World world, WarManager m, CampaignData c, CampaignInstance inst, double hours, double now)
+    {
         var leader = inst.Leader >= 0 ? world.Platoons.Find(inst.Leader) : null;
+        if (inst.Phase == 1 && inst.SiegePlatoon.HasValue && hours <= AssaultHours)
+            leader = AssaultLeader(world, c, inst, leader, hours);
 
         // Engine choice: a campaign with no platoon left is defeated (the original keeps it waiting for a leader that cannot come).
         if (leader is null)
@@ -2491,7 +2578,7 @@ public sealed partial class PopulationSystem : IStateHashed
         switch (c.Key)
         {
             case CampaignKey.AssaultTown:
-                if (hours > 4) victory = RaidOutcome.AssaultTimedOut;
+                if (hours > AssaultHours) victory = RaidOutcome.AssaultTimedOut;
                 else if (PlayersHold(world, inst.Target)) return false;
                 else if (inst.FightStart < 0)
                 {
@@ -2514,9 +2601,19 @@ public sealed partial class PopulationSystem : IStateHashed
             return false;
         }
 
-        int intact = inst.Platoons.Count(id => world.Platoons.Find(id) is { } p && Intact(world, p));
-        if (inst.Platoons.Count == 0 || intact < 0.2f * inst.Platoons.Count) Defeat(world, m, c, inst, now);
+        if (!ForceHolds(world, inst)) Defeat(world, m, c, inst, now);
         return false;
+    }
+
+    /// <summary>
+    /// At least a fifth of the force must still be intact. A routed vanguard can be relieved by the siege platoon.
+    /// </summary>
+    bool ForceHolds(World world, CampaignInstance raid)
+    {
+        int intact = raid.Platoons.Count(id => world.Platoons.Find(id) is { } p && Intact(world, p));
+        if (raid.Platoons.Count > 0 && intact >= 0.2f * raid.Platoons.Count) return true;
+
+        return IntactSiege(world, raid) is not null;
     }
 
     /// <summary>
@@ -3323,6 +3420,7 @@ public sealed partial class PopulationSystem : IStateHashed
                 h.Add(a.Trig);
                 h.Add(a.Leader);
                 h.Add(a.Men);
+                if (a.SiegePlatoon is { } siege) h.Add(siege);
                 h.Add(a.Announcer);
                 h.Add(a.AnnouncedAt);
                 h.Add(a.ArrivedAt);

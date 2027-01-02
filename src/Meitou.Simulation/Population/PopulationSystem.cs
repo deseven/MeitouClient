@@ -3444,6 +3444,8 @@ public sealed partial class PopulationSystem : ITickSystem, Bodies.ICharacterDea
         }
 
         squad.SpawnSize = squad.Members.Count;
+        CityAssault.Train(world, squad);
+
         if (squad.Leader.IsNone)
         {
             squad.Leader = SquadRegistry.Successor(squad.Members, table);

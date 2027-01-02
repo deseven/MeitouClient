@@ -11442,8 +11442,14 @@ msgstr "Überfälle bei Außenposten starten"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Nach Ablauf des Countdowns erscheinen die Angreifer vor dem Zielaußenposten und nähern sich zu Fuß."
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Elitetruppen verstärken den Angriff auf {1}!"
+
 msgid "Raid strength"
 msgstr "Angriffsstärke"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "Die Angriffsstärke steigt pro Stufe und pro zusätzlichem Außenposten um {1} % auf bis zu {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Jeder weitere Außenposten erhöht die Angriffsstärke um {1} % auf bis zu {2}."
@@ -17057,8 +17063,17 @@ msgstr "Feindliche Überfälle richten sich nicht gegen eine Fraktion ohne Spiel
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPCs schlagen keine Türen, Tore oder Mauern ein und knacken keine Schlösser, um die Basis einer Offline-Fraktion zu betreten."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Überfälle suchen 50 % mehr Kämpfer pro zusätzlichem Außenposten der Fraktion oder pro Stufe des Ziels, bis zur dreifachen Stärke."
+msgid "Combined"
+msgstr "Kombiniert"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "Bei „Kombiniert“ steigt die Zahl der Angreifer pro zusätzlichem Außenposten und pro Stufe des Ziels um 50 %, höchstens auf das Fünffache."
+
+msgid "City raids"
+msgstr "Stadtangriffe"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Außenposten der Stufe 3 müssen sich gegen Elitetruppen, stärkere Angriffe und eine zweite Welle verteidigen."
 
 msgid "No war on offline factions"
 msgstr "Kein Krieg gegen Offline-Fraktionen"

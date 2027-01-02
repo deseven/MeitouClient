@@ -18,20 +18,32 @@ internal static class RaidStrength
     internal const int OutpostLimit = 5;
 
     /// <summary>
+    /// Combined scaling stops after eight steps, even when the clan has enough outposts to reach the cap at tier zero.
+    /// </summary>
+    const int CombinedSteps = 8;
+
+    /// <summary>
+    /// Stop counting once further outposts cannot affect any target, including an undeveloped one.
+    /// </summary>
+    internal static int CountLimit(RaidScaling rule) => rule == RaidScaling.Combined ? CombinedSteps + 1 : OutpostLimit;
+
+    /// <summary>
     /// The active rule, including an explicit Off. Other modes have no Clans raid rule.
     /// </summary>
     internal static RaidScaling? Rule(World world) =>
         world.Players.Mode == PlayerMode.FreeClans ? world.Settings.Server?.RaidScaling : null;
 
     /// <summary>
-    /// Scale the normal recruitment target by the clan's holdings or by the target's tier.
+    /// Scale the normal recruitment target by the clan's holdings, the target's tier or both.
     /// </summary>
     internal static float Multiplier(RaidScaling rule, int outposts, int tier)
     {
+        int extra = Math.Clamp(outposts, 1, CountLimit(rule)) - 1;
         int steps = rule switch
         {
-            RaidScaling.Outposts => Math.Clamp(outposts, 1, OutpostLimit) - 1,
+            RaidScaling.Outposts => extra,
             RaidScaling.Tier => tier,
+            RaidScaling.Combined => Math.Min(CombinedSteps, extra + tier),
             _ => 0,
         };
 

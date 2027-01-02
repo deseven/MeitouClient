@@ -1543,6 +1543,9 @@ A PLATOON bool `meitou mod split` (true) marks an unloaded platoon created by a 
 For campaign `poss sid<i>`, `poss time<i>` remains the first player's repeat clock. Additional clocks pair `meitou poss clan <i> <j>`
 (faction id) with `meitou poss time <i> <j>` (float game hour), numbered from zero per campaign. Older saves start other clans without a cooldown.
 
+**Observed** in `WarSave`. Meitou bool `meitou siege pending c<i>` reserves an elite wave for active campaign i. After dispatch,
+`meitou siege p<i>` identifies the siege platoon by its entry in the platoon list. Missing keys mean no reserve or siege bonus.
+
 Campaign platoons the game has not made yet: the original's saver (`FUN_140372ef0`) writes a platoon that was never active with no file (content
 file `platoon/`), `never been activated` and its size as `char count`, and every platoon its faction's war manager holds with bool `campaign` true; its
 platoon load (`FUN_1407f85f0`) files a `campaign` platoon as a kept one without its keep test (`FUN_1407ec570`: persistent, or held by a campaign

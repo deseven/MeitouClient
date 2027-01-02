@@ -12255,8 +12255,14 @@ msgstr "让袭击者在哨站附近出现"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "倒计时结束后，袭击者会出现在目标哨站外围，步行靠近哨站。"
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "精锐援军正在进攻{1}！"
+
 msgid "Raid strength"
 msgstr "袭击强度"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "哨站每升一级或每多一个哨站，袭击强度就增加 {1}%，最高为 {2}。"
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "每多一个哨站，袭击强度就增加 {1}%，最高为 {2}。"
@@ -17853,8 +17859,17 @@ msgstr "敌对袭击不会以没有玩家在线的派系为目标。"
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPC 不会破坏门、城门或城墙，也不会撬锁进入离线派系的基地。"
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "派系每多拥有一个据点或目标每提升一级，袭击就会多召集 50% 战力，最高可达三倍。"
+msgid "Combined"
+msgstr "综合"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "综合模式下，每多一个哨站或目标哨站每升一级，袭击规模就增加 50%，最高为平时的五倍。"
+
+msgid "City raids"
+msgstr "城市袭击"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "3 级哨站会遭遇精锐部队、更猛烈的进攻和第二波袭击。"
 
 msgid "No war on offline factions"
 msgstr "禁止对离线派系宣战"

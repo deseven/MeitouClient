@@ -11445,8 +11445,14 @@ msgstr "전초기지 근처에 습격대 생성"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "초읽기가 끝나면 습격대가 목표 전초기지 외곽에 나타나 걸어서 접근합니다."
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "정예 지원군이 {1}에 공격을 가하고 있습니다!"
+
 msgid "Raid strength"
 msgstr "습격 강도"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "전초기지 등급이 한 단계 오르거나 전초기지가 하나 늘 때마다 습격 강도가 {1}%씩 증가합니다. 최대 {2}까지 증가합니다."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "전초기지가 하나 늘 때마다 습격 강도가 {1}%씩 증가합니다. 최대 {2}까지 증가합니다."
@@ -17055,8 +17061,17 @@ msgstr "적대적 습격이 접속 중인 플레이어가 없는 세력을 표�
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPC가 오프라인 세력의 거점에 침입하기 위해 문, 성문, 성벽을 부수거나 자물쇠를 따지 않습니다."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "습격대는 세력이 보유한 추가 전초기지당 또는 대상 등급당 전투원을 50% 더 모아 최대 3배 규모까지 커집니다."
+msgid "Combined"
+msgstr "혼합"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "혼합 모드에서는 추가 전초기지 한 곳당, 목표 전초기지 등급 한 단계당 습격 규모가 50%씩 증가합니다. 최대 평소의 5배까지 증가합니다."
+
+msgid "City raids"
+msgstr "도시 습격"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "3등급 전초기지에는 정예 병력이 투입되고 공격이 거세지며 2차 습격이 이어집니다."
 
 msgid "No war on offline factions"
 msgstr "오프라인 세력 선전포고 금지"

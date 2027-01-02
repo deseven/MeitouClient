@@ -11865,8 +11865,14 @@ msgstr "Gerar invasores perto dos postos avançados"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Ao fim da contagem regressiva, os invasores aparecem nos arredores do posto avançado alvo e se aproximam a pé."
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Reforços de elite estão atacando {1}!"
+
 msgid "Raid strength"
 msgstr "Força da invasão"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "A força das invasões aumenta em {1}% por nível e por posto avançado extra, até {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Cada posto avançado extra aumenta a força das invasões em {1}%, até {2}."
@@ -17464,8 +17470,17 @@ msgstr "Invasões hostis não miram em uma facção sem jogadores online."
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "NPCs não arrombam portas, portões ou muros, nem abrem fechaduras, para invadir a base de uma facção offline."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Invasões buscam 50% mais combatentes por posto avançado extra da facção ou por nível do alvo, até o triplo da força."
+msgid "Combined"
+msgstr "Combinado"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "No modo combinado, o número de invasores aumenta em 50% por posto avançado extra e por nível do alvo, até cinco vezes o normal."
+
+msgid "City raids"
+msgstr "Invasões a cidades"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Postos avançados de nível 3 enfrentam tropas de elite, ataques mais intensos e uma segunda onda de invasores."
 
 msgid "No war on offline factions"
 msgstr "Sem guerra contra facções offline"

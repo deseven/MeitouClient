@@ -148,6 +148,21 @@ public static class SquadFactory
     public static bool IsTemplate(GameRecord? record) => record is { Type: FcsRecordType.SquadTemplate or FcsRecordType.UniqueSquadTemplate };
 
     /// <summary>
+    /// Whether a squad names a unique leader, fighter or animal. A refill that rolls its own non-unique recruit can skip the weighted picks.
+    /// </summary>
+    internal static bool HasUnique(GameDatabase db, SquadTemplate template, bool includeChoices = true)
+    {
+        bool Unique(RecordLink member) => UniqueCharacters.IsUnique(db.Find(member.Id));
+
+        return template.Leader is { } leader && Unique(leader)
+            || template.Squad.Any(Unique)
+            || template.Squad2.Any(Unique)
+            || template.Animals.Any(Unique)
+            || template.Animals2.Any(Unique)
+            || includeChoices && template.ChooseFrom.Any(Unique);
+    }
+
+    /// <summary>
     /// The count of one member list entry (section 5.1): the range rule, then the multiplier.
     /// </summary>
     public static int Count(int v0, int v1, float multiplier, bool dontMultiply, ulong roll)

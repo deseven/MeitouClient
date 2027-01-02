@@ -1791,12 +1791,19 @@ Whatever the rules, the characters of players who are not there leave the world 
   setting stays as it was. What it still has to do is kept until it is shut, in a save too (`Fixture.ShutBehind`, `CloseBehindDoors`). Known
   limits: a gate lets nobody but tenants out of a walled yard, an animal alone in a house opens no door, and somebody waiting right outside can
   slip in while the door is open for another.
-- `raidScaling` (Clans only) raises the number of fighters a hostile raid tries to gather at launch. `outposts` (default) adds 50% of the
-  usual force per additional player-built outpost the defending clan owns, up to 3x at five. An unattended shack counts. Hibernated outposts
-  and pre-existing towns do not. `tier` adds 50% per [town level](game/factions-squads-towns.md#campaigns) of the target (1x to 2.5x).
+- **Observed** in `RaidStrength` and `GatheringGoal`. `raidScaling` (Clans only) sets a hostile raid's initial recruitment goal. `combined`
+  (default) adds 50% of base per extra outpost and per target [town level](game/factions-squads-towns.md#campaigns), capped at 5x.
+  One tier 3 city calls for 2.5x, six for 5x. An unattended shack counts. Hibernated outposts and pre-existing towns do not.
+  `outposts` counts only additional outposts (up to 3x at five). `tier` counts only the target's level (1x to 2.5x).
   `off` keeps the usual size. Whole squads join as available. The minimum needed to launch, target eligibility and raid frequency stay the same.
   Plots shows the clan's outpost count and multiplier relative to the server's base raid size. The summary uses all outposts before filtering
   and spans their lowest to highest multiplier. Selecting an outpost shows its own multiplier. Both use the same rule as recruitment.
+- **Observed** in `CityAssault` and `PopulationCampaigns`. `cityRaids` (default on in Clans) reserves one additional elite squad for a hostile
+  town assault with an assault phase against a tier 3 outpost. It arrives outside the city after half a game hour of assault, sooner if the
+  lead squad falls or fewer than 20% of platoons remain intact. The original raid shares its budget slot, timer and retreat. Redirection
+  cancels the reserve. Deployment needs an active tier 3 target and a suitable non-unique squad from the raid or its permitted templates.
+  Fresh reinforcements gain 15 levels in melee attack, defence, strength and toughness up to the training cap. They deal double bash
+  damage to the target's gates and walls during the assault. Offline protections still apply.
 - `noOfflineWar` (`--no-offline-war`): prevents declaring war on (or starting unprovoked fights against) offline human factions and excludes offline allies from auto-joining as defenders ([war and peace](simulation.md#war-and-peace)).
 - `offlineCagesOpen` (`--offline-cages-open`): an offline faction's locked cages, poles and peelers do not hold other factions' player characters
   ([offline cages](simulation.md#server-scaling)); server only: clients see the cage unlocked.
@@ -1956,7 +1963,7 @@ default). The keys older builds kept directly under `multiplayer` (`freezeOfflin
   `bossRespawn`, `bossLeash`, `bossGuards`, `bossGuardRespawn`, `nestRespawn`, `lootRespawn`, `uniqueRespawn`, `barRecruitRespawn`, `barRecruitDespawn`, `npcRedress`, `blueprintRecovery`, `noTakeovers`, `npcRelationsChange`, `noBossAssassination`, `noRoadBuilding`, `releaseNormalSpeed`, `releaseNormalSeconds`, `noVoice`, `voiceRadius`,
   `noMeitouChatHighlight`, `noFeedbackSaves`, `localRaidSpawns`, `outpostUpkeep` (0 by default in Co-op), [`logoutNearEnemies`](simulation.md#logging-off).
 - **Clans only** (they act between factions of different players, of which co-op has one): `freezeOffline`, `noOfflineRaids`, `noOfflineBreakIns`, `raidScaling`, `noOfflineWar`, `offlineCagesOpen`,
-  `mutualWar`, `pvpZone`, `noSparring`, `sparringXp`, `warOpenReinforcements`, `maxCoalitionFactions`, `bossLootClaimSeconds`, `perPlayerVendorCats`, `noLandlords`,
+  `cityRaids`, `mutualWar`, `pvpZone`, `noSparring`, `sparringXp`, `warOpenReinforcements`, `maxCoalitionFactions`, `bossLootClaimSeconds`, `perPlayerVendorCats`, `noLandlords`,
   `reclaimNotice`, `maxHousesPerTown`, `offlineUpkeep`, `noPlayerShops`, `hideSpeedVoters`, `localHiddenSlots`, `sharedHiddenSlots`, `chatLocalRadius`, `learnInPlace`, `clanProgression`, `hubRestoration`, `adminHubTier`, `chatTitles`, `hubCosts`. While the Host page's mode is
   Co-op these are greyed, read "Clans only", keep their values and are not passed to the server. With a clans game's save selected (its clans
   file's mode, `MultiplayerDialog.SaveIsClans`) the Host page's mode is Clans and Co-op is greyed, as the game stays in clans.

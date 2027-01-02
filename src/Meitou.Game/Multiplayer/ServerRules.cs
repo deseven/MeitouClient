@@ -420,8 +420,12 @@ static class ServerRules
             Loc.Mark("NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."))
             with { Category = ServerRuleCategory.Clans },
         Choice("--raid-scaling", ServerRuleScope.Clans, ServerScaling.Default.RaidScaling.ToString().ToLowerInvariant(),
-            [("outposts", Loc.Mark("Outposts")), ("tier", Loc.Mark("Tier")), ("off", Loc.Mark("Off"))], Loc.Mark("Raid size"),
-            Loc.Mark("Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."))
+            [("combined", Loc.Mark("Combined")), ("outposts", Loc.Mark("Outposts")), ("tier", Loc.Mark("Tier")), ("off", Loc.Mark("Off"))],
+            Loc.Mark("Raid size"), Loc.Mark("Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."))
+            with { Category = ServerRuleCategory.Combat, BaseGame = "off" },
+        Choice("--city-raids", ServerRuleScope.Clans, "on",
+            [("on", Loc.Mark("On")), ("off", Loc.Mark("Off"))], Loc.Mark("City raids"),
+            Loc.Mark("Tier 3 outposts face elite troops, heavier assaults and a second wave."))
             with { Category = ServerRuleCategory.Combat, BaseGame = "off" },
         Switch("--no-offline-war", ServerRuleScope.Clans, Loc.Mark("No war on offline factions"),
             Loc.Mark("Wars cannot be declared on a faction with no player online.")) with { Category = ServerRuleCategory.Clans },

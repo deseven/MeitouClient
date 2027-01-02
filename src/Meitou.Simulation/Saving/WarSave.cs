@@ -20,7 +20,7 @@ internal static class WarSave
     /// <summary>
     /// The original's keys of an active campaign <c>i</c> (each followed by its number), by kind: strings, ints, bools and handles.
     /// </summary>
-    static readonly string[] ActiveStrings = ["dat c", "enemy c"], ActiveInts = ["phase c", "id c"], ActiveBools = ["rd c", "trig c"],
+    static readonly string[] ActiveStrings = ["dat c", "enemy c"], ActiveInts = ["phase c", "id c"], ActiveBools = ["rd c", "trig c", ReserveKey],
         ActiveHands = ["target c", "leader c", "home c"];
     /// <summary>
     /// Meitou's timer keys of a campaign <c>i</c> (absolute game hours) and the per-platoon carry start.
@@ -31,6 +31,10 @@ internal static class WarSave
     /// Meitou's bool of campaign platoon <c>i</c>: it was made for the campaign (<see cref="Platoon.PlannedAgainst"/>), not drafted into it.
     /// </summary>
     const string MadeForKey = "meitou made for p";
+    /// <summary>
+    /// A city assault's pending wave by campaign, or its deployed siege platoon by saved handle. Runtime platoon ids change on load.
+    /// </summary>
+    const string ReserveKey = "meitou siege pending c", SiegeKey = "meitou siege p";
     /// <summary>
     /// Extra repeat clocks per known campaign, paired with the stable faction id of each additional clan.
     /// </summary>
@@ -161,6 +165,9 @@ internal static class WarSave
                 ArrivedAt = Clock(war, ArrivedKey + i, kept) ?? -1,
                 AnnouncedAt = Clock(war, AnnouncedKey + i, kept) ?? -1,
             };
+            if (war.Bools.GetValueOrDefault(ReserveKey + i) && CityAssault.Enabled(world, c))
+                inst.SiegePlatoon = CityAssault.Pending;
+
             if (Clock(war, CarryStartKey + i, kept) is double carry) legacyCarry[inst] = carry;
             if (inst.Phase == 1 && !c.HasPt2) inst.Phase = 2;
 
@@ -227,6 +234,10 @@ internal static class WarSave
 
             p.Campaign = inst;
             p.PlannedAgainst = war.Bools.GetValueOrDefault(MadeForKey + i) ? inst.Enemy : -1;
+            if (war.Bools.GetValueOrDefault(SiegeKey + i) && population.CampaignOf(inst.CampaignId) is { } campaign
+                && CityAssault.Enabled(world, campaign))
+                inst.SiegePlatoon = p.Id;
+
             inst.Platoons.Add(p.Id);
             inst.Men += population.LivingOf(world, p);
             double? carry = Clock(war, CarryPlatoonKey + i, population.KeepCampaignClocks);
@@ -349,6 +360,9 @@ internal static class WarSave
                 war.Ints[$"id c{i}"] = a.Id;
                 war.Bools[$"rd c{i}"] = a.Reached;
                 war.Bools[$"trig c{i}"] = a.Trig;
+                if (a.SiegePlatoon == CityAssault.Pending) war.Bools[ReserveKey + i] = true;
+                else war.Bools.Remove(ReserveKey + i);
+
                 Hour(war, PhaseStartKey + i, a.PhaseStart);
                 Hour(war, FightStartKey + i, a.FightStart);
                 Hour(war, ArrivedKey + i, a.ArrivedAt);
@@ -439,12 +453,16 @@ internal static class WarSave
                     Hour(war, CarryPlatoonKey + k, a.CarryStarts.GetValueOrDefault(id, -1));
                     if (world.Platoons.Find(id) is { PlannedAgainst: >= 0 }) war.Bools[MadeForKey + k] = true;
                     else war.Bools.Remove(MadeForKey + k);
+
+                    if (a.SiegePlatoon == id) war.Bools[SiegeKey + k] = true;
+                    else war.Bools.Remove(SiegeKey + k);
+
                     k++;
                 }
             }
 
             war.Ints["num plats"] = k;
-            for (int i = k; i < old; i++) Remove(war, i, [], ["forces"], [MadeForKey], ["p"], [CarryPlatoonKey]);
+            for (int i = k; i < old; i++) Remove(war, i, [], ["forces"], [MadeForKey, SiegeKey], ["p"], [CarryPlatoonKey]);
         }
 
         /// <summary>

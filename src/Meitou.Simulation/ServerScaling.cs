@@ -22,6 +22,11 @@ public enum RaidScaling
     /// Use the targeted settlement's town tier.
     /// </summary>
     Tier,
+
+    /// <summary>
+    /// Add the target tier and the defending clan's extra outposts together.
+    /// </summary>
+    Combined,
 }
 
 /// <summary>
@@ -1029,7 +1034,12 @@ public sealed record ServerScaling
     /// <summary>
     /// What increases the number of raiders sent against a player outpost in Clans.
     /// </summary>
-    public RaidScaling RaidScaling { get; init; } = RaidScaling.Outposts;
+    public RaidScaling RaidScaling { get; init; } = RaidScaling.Combined;
+
+    /// <summary>
+    /// Strengthen raids on tier 3 player outposts in Clans with elite troops, heavier assaults and a second wave.
+    /// </summary>
+    public bool CityRaids { get; init; } = true;
 
     /// <summary>
     /// Spawn hostile raids outside the target player outpost after the countdown. A saved world can select Clans without a launch flag.

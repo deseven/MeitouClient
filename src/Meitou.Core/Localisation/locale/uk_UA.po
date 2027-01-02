@@ -11405,8 +11405,14 @@ msgstr "Поява нападників біля аванпостів"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Коли відлік закінчиться, нападники з’являться за межами обраного аванпосту й підійдуть до нього пішки."
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "Елітне підкріплення атакує {1}!"
+
 msgid "Raid strength"
 msgstr "Сила нападу"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "Сила нападів зростає на {1}% за кожен рівень і за кожен додатковий аванпост, щонайбільше до {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Кожен додатковий аванпост посилює напади на {1}%, щонайбільше до {2}."
@@ -17059,8 +17065,17 @@ msgstr "Ворожі рейди не нападають на фракцію бе
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "НІП не ламають двері, брами й стіни та не зламують замки, щоб потрапити на базу офлайн-фракції."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Рейди збирають на 50% більше бійців за кожен додатковий аванпост фракції або за рівень цілі, аж до потрійної сили."
+msgid "Combined"
+msgstr "Разом"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "У режимі «Разом» кількість нападників зростає на 50% за кожен додатковий аванпост і за кожен рівень цілі, щонайбільше вп’ятеро."
+
+msgid "City raids"
+msgstr "Напади на міста"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "На аванпости 3-го рівня нападають елітні війська. Штурми стають потужнішими, за першою хвилею йде друга."
 
 msgid "No war on offline factions"
 msgstr "Без воєн проти офлайн-фракцій"

@@ -11449,8 +11449,14 @@ msgstr "Generar asaltantes cerca del puesto"
 msgid "After the countdown, raiders appear outside the targeted outpost and approach on foot."
 msgstr "Al terminar la cuenta atrás, los asaltantes aparecen a las afueras del puesto objetivo y se acercan a pie."
 
+msgid "Elite reinforcements are attacking {1}!"
+msgstr "¡Refuerzos de élite atacan {1}!"
+
 msgid "Raid strength"
 msgstr "Fuerza del asalto"
+
+msgid "Each tier and each extra outpost adds {1}% to raid strength, up to {2}."
+msgstr "La fuerza de los asaltos aumenta un {1}% por nivel y por cada puesto adicional, hasta {2}."
 
 msgid "Each extra outpost adds {1}% to raid strength, up to {2}."
 msgstr "Cada puesto adicional aumenta la fuerza de los asaltos un {1}%, hasta {2}."
@@ -17057,8 +17063,17 @@ msgstr "Los asaltos hostiles no atacan a facciones sin jugadores conectados."
 msgid "NPCs do not bash doors, gates or walls, or pick locks, to enter an offline faction's base."
 msgstr "Los PNJ no golpean puertas, portones ni muros, ni fuerzan cerraduras, para entrar en la base de una facción desconectada."
 
-msgid "Raids seek 50% more fighters per extra outpost the faction owns or per tier of the target, up to triple strength."
-msgstr "Los asaltos reúnen un 50 % más de combatientes por cada puesto adicional de la facción o por nivel del objetivo, hasta el triple de fuerza."
+msgid "Combined"
+msgstr "Combinado"
+
+msgid "Combined adds 50% per extra outpost and per target tier, up to five times the normal raid size."
+msgstr "El modo combinado aumenta el número de atacantes un 50 % por cada puesto adicional y por cada nivel del objetivo, hasta quintuplicarlo."
+
+msgid "City raids"
+msgstr "Asaltos a ciudades"
+
+msgid "Tier 3 outposts face elite troops, heavier assaults and a second wave."
+msgstr "Los puestos de nivel 3 se enfrentan a tropas de élite, ataques más intensos y una segunda oleada."
 
 msgid "No war on offline factions"
 msgstr "Sin guerras contra facciones desconectadas"
