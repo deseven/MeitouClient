@@ -249,7 +249,20 @@ jobs:
           $bytes = [Text.Encoding]::UTF8.GetBytes($body)
           if ($bot) {
             # Discord's Cloudflare answers a bot call with a browser-like User-Agent (pwsh's default) with 40333 "internal network error".
-            Invoke-RestMethod -Uri "https://discord.com/api/v10/channels/$env:CHANNEL/messages" -Method Post -Headers @{ Authorization = "Bot $env:BOT_TOKEN" } -UserAgent 'DiscordBot (https://github.com/VlcekM/MeitouClient, 1.0)' -ContentType 'application/json; charset=utf-8' -Body $bytes
+            $headers = @{ Authorization = "Bot $env:BOT_TOKEN" }
+            $userAgent = 'DiscordBot (https://github.com/VlcekM/MeitouClient, 1.0)'
+            $msg = Invoke-RestMethod -Uri "https://discord.com/api/v10/channels/$env:CHANNEL/messages" -Method Post -Headers $headers -UserAgent $userAgent -ContentType 'application/json; charset=utf-8' -Body $bytes
+            # Publish announcement-channel messages so following servers receive them; never fail the release job if crossposting is rejected.
+            if ($msg.id) {
+              try {
+                Invoke-RestMethod -Uri "https://discord.com/api/v10/channels/$env:CHANNEL/messages/$($msg.id)/crosspost" -Method Post -Headers $headers -UserAgent $userAgent | Out-Null
+              } catch {
+                $detail = if ($_.ErrorDetails.Message) { " ($($_.ErrorDetails.Message))" } else { '' }
+                $err = "Discord crosspost failed for message $($msg.id): $($_.Exception.Message)$detail"
+                Write-Output "::warning::$err"
+                $err >> $env:GITHUB_STEP_SUMMARY
+              }
+            }
           } else {
             Invoke-RestMethod -Uri $env:WEBHOOK -Method Post -ContentType 'application/json; charset=utf-8' -Body $bytes
           }
