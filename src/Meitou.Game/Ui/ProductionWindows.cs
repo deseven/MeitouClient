@@ -808,9 +808,16 @@ sealed class ProductionWindows(PlayerInterface player)
         bool inspected = detail is not null && m.Site == ProductionSystem.TownWorkPrefix + detail.Instance;
         var rows = new List<PlayerInterface.HudLine>(2);
 
-        AddFurnaceLines(burn, rows, ButtonsAct(m.Site, inspected ? detail : null));
+        AddFurnaceLines(burn, rows, CanIncinerate(m.Site, inspected ? detail : null));
         DatapanelLines(controls, "OutputDataPanel", rows);
     }
+
+    /// <summary>
+    /// Whether the viewer may toggle a furnace's Active button: the owner (or owned town building) or a faction permitted by
+    /// <see cref="Simulation.Construction.BuildSite.UseAccess"/> (and not excluded by an active inn rental).
+    /// </summary>
+    bool CanIncinerate(string site, Simulation.Locks.BuildingDetail? detail) =>
+        ButtonsAct(site, detail) || (!RentedToOther(site) && IsPublicUse(site));
 
     /// <summary>
     /// Whether a machine's panel and window buttons act on its site: the player's own site (not a rock's natural site nor a town machine's), or
@@ -1344,7 +1351,7 @@ sealed class ProductionWindows(PlayerInterface player)
         if (m.TechLevel > 0) stats.Add(new("Tech level:", Whole(m.TechLevel), PlayerInterface.MainColour));
 
         // FurnaceBuilding::getGUIData section 0xf (FUN_14030b750): Total Metals (one decimal, Good from 1), then the Active button with its warning.
-        if (m.Furnace is { } furnace) AddFurnaceLines(furnace, stats, own);
+        if (m.Furnace is { } furnace) AddFurnaceLines(furnace, stats, own || (!RentedToOther(m.Site) && IsPublicUse(m.Site)));
     }
 
     /// <summary>

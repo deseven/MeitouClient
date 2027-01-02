@@ -804,7 +804,9 @@ public sealed partial class ProductionSystem : ITickSystem, ITaskOwner, ITaskHan
                     SetStorageShopStock(world, set);
                     break;
                 case IncinerateFurnace burn when world.Machines.Find(burn.Site) is { Data.IsFurnace: true } furnace
-                    && Site(world, burn.Site) is { Complete: true } lit && lit.Owner == world.Players.FactionIndexOf(burn):
+                    && Site(world, burn.Site) is { Complete: true } lit
+                    && world.Players.MayUseSite(world.Players.FactionIndexOf(burn), lit)
+                    && !RefusedFrozen(world, burn, burn.Site):
                     Incinerate(furnace);
                     world.Machines.Touch();
                     inventoryChanged = true;
