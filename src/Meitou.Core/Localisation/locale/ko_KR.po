@@ -2574,12 +2574,6 @@ msgstr "아직 나이틀리 빌드만 있습니다: 플레이 옆의 나이틀�
 msgid "Open Doors"
 msgstr "문 열기"
 
-msgid "Open containers after lockpicking"
-msgstr "자물쇠 해제 후 보관함 열기"
-
-msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
-msgstr "선택한 캐릭터가 보관함의 자물쇠를 해제하면 곧바로 내용물을 엽니다. 전투 중에는 열지 않습니다. 원작에서는 직접 열어야 합니다."
-
 msgid "Open bags at once"
 msgstr "가방 바로 열기"
 
@@ -3801,9 +3795,6 @@ msgstr "회전"
 
 msgid "Rotates the held or hovered inventory item 90 degrees. Needs Item rotation turned on in Advanced settings."
 msgstr "마우스에 든 인벤토리 아이템, 또는 포인터 아래의 아이템을 90도 돌립니다(고급 페이지의 아이템 회전 필요)."
-
-msgid "Pans the map or tech tree."
-msgstr "맵 또는 기술 트리를 이동합니다."
 
 msgid "Turret gunners turn"
 msgstr "포탑 사수 회전"
@@ -6301,12 +6292,6 @@ msgstr "의무병이 환자를 나눠 맡음"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "한 부상자를 동시에 치료하는 NPC 의무병은 최대 두 명이므로, 경비병들이 한 죄수 주위로 몰려들지 않습니다. 원래 게임에서는 경비 분대 전체가 같은 우리 주위에 무릎을 꿇을 수 있습니다."
 
-msgid "No wars with wildlife"
-msgstr "야생 동물과 전쟁하지 않음"
-
-msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
-msgstr "도적, 마을 등의 세력이 일부가 야생 동물과 싸웠다는 이유로 전쟁을 벌이지 않으며, 세이브에 있던 그런 전쟁도 끝납니다."
-
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "잠든 사람은 침대에 머묾"
@@ -6466,24 +6451,6 @@ msgstr "동물이 잘린 팔다리를 먹음"
 #. machine-translated
 msgid "Lets all of your hungry animals eat nearby severed limbs when no other food is around. In vanilla only bonedogs and boneyard wolves pick them up."
 msgstr "배고픈 동물은 다른 음식이 없을 때 근처에 떨어진 잘린 팔다리를 날고기처럼 먹습니다. 게임에서는 본독과 본야드 울프만 팔다리를 줍고, 다른 동물은 그대로 둡니다."
-
-msgid "Generous food sharing"
-msgstr "관대한 음식 공유"
-
-msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
-msgstr "분대원은 메인 인벤토리와 착용 중인 배낭 모두에서 음식을 공유하며, 공유된 음식을 허기 250 이하 (자신의 경우와 동일) 에서 먹기 시작합니다. 225가 아닙니다. 해제: 게임 규칙."
-
-msgid "Fuel generators cover load"
-msgstr "연료 발전기가 부하를 커버"
-
-msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
-msgstr "페이스풀 모드는 풍력이 이미 수요를 커버하는 경우에도 모든 실행 중 발전기에 출력에 비례하여 연료를 태웁니다. Meitou는 풍력 및 기타 무연료 발전기가 먼저 부하를 커버하게 하여, 연료 발전기는 남은 것만 태우게 합니다."
-
-msgid "Friendly factions spare hires"
-msgstr "우호 세력, 고용된 용병을 살려둠"
-
-msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
-msgstr "페이스풀 모드는 플레이어와 동맹을 맺은 파벌이 플레이어에게 고용된 캐릭터를 공격할 수 있게 합니다. 이들은 자신의 파벌 구성원으로 간주되기 때문입니다. Meitou는 동맹 파벌이 고용된 캐릭터를 살려두게 합니다."
 
 #. machine-translated
 msgid "Downloaded {1}"
@@ -8129,6 +8096,12 @@ msgstr "기술 레벨"
 
 msgid "Hold Shift while clicking to keep open"
 msgstr "Shift를 누른 채 클릭하면 열린 상태 유지"
+
+msgid "Dark inventory slots"
+msgstr "어두운 인벤토리 슬롯"
+
+msgid "Uses darker recessed slot tiles in inventory and container windows."
+msgstr "인벤토리 및 보관함 창에서 더 어두운 음각 슬롯 타일을 사용합니다."
 
 msgid "Item quality borders"
 msgstr "아이템 품질 테두리"
@@ -10145,21 +10118,6 @@ msgstr "게임은 태양과 램프의 하이라이트를 자체 확산광이 뜻
 
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "레이 트레이싱 풀 그림자에서는 풀 카드마다 스프라이트 가장자리에서 햇빛을 완전히 막거나 전혀 막지 않습니다. Meitou는 그림자 광선이 덮는 범위 중 카드의 스프라이트가 차지하는 비율을 읽어, 얇은 풀은 햇빛을 조금 통과시키고 빽빽한 덤불은 여전히 그림자를 드리웁니다(docs/render-shadows.md \"Grass coverage\")"
-
-msgid "Foundations to the ground"
-msgstr "지면까지 이어지는 기초"
-
-msgid "as modelled"
-msgstr "모델 그대로"
-
-msgid "down to the ground"
-msgstr "지면까지"
-
-msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
-msgstr "게임은 건물을 모델 그대로 그리기 때문에 고르지 않은 지면에서는 기초가 공중에서 끝날 수 있습니다. Meitou는 벽, 기둥, 다리를 원래 텍스처로 땅속까지 이어서 그립니다(시각 효과일 뿐이며 캐릭터, 사격, 배치 규칙에는 영향을 주지 않습니다. docs/render-objects.md \"Ground skirts\")"
-
-msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
-msgstr "고르지 않은 지면에서 건물의 벽과 기둥을 지면까지 이어 그려 아래에 틈이 보이지 않게 합니다."
 
 msgid "Ground blend"
 msgstr "지면 블렌드"
@@ -13387,12 +13345,6 @@ msgstr "안개인이 죄수 기둥 공유"
 
 msgid "Lets Fogmen use prisoner poles in any nest of their faction instead of carrying captives back and forth between nests."
 msgstr "안개인이 자기 세력의 모든 둥지에서 죄수 기둥을 사용할 수 있습니다. 끄면 포로를 멘 채 둥지 사이를 계속 오갈 수 있습니다."
-
-msgid "Rocks stay out of buildings"
-msgstr "건물에 바위가 겹치지 않음"
-
-msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
-msgstr "내 건물이 서 있는 자리에는 맵의 바위가 나타나지 않습니다. 원작에서는 전초기지의 중심이 옮겨지면 보관함 위로 바위가 다시 나타날 수 있습니다."
 
 msgid "Hide robot replies from organics"
 msgstr "유기체에게 로봇 전용 대사 숨기기"
@@ -18123,9 +18075,6 @@ msgstr "분대 경험치: {1}"
 msgid "Toggle Replay Mode"
 msgstr "리플레이 모드 전환"
 
-msgid "Pan Map"
-msgstr "맵 이동"
-
 msgid "The server could not be started."
 msgstr "서버를 시작할 수 없습니다."
 
@@ -18772,11 +18721,44 @@ msgstr "0~3단계: 하루 {1,num}/{2,num}/{3,num}/{4,num}캣에 기존 전초기
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "건설 비용(첫 번째/두 번째/세 번째/네 번째부터): {1,num}/{2,num}/{3,num}/{4,num}캣."
 
+msgid "No wars with wildlife"
+msgstr "야생 동물과 전쟁하지 않음"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "도적, 마을 등의 세력이 일부가 야생 동물과 싸웠다는 이유로 전쟁을 벌이지 않으며, 세이브에 있던 그런 전쟁도 끝납니다."
+
+msgid "Open containers after lockpicking"
+msgstr "자물쇠 해제 후 보관함 열기"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "선택한 캐릭터가 보관함의 자물쇠를 해제하면 곧바로 내용물을 엽니다. 전투 중에는 열지 않습니다. 원작에서는 직접 열어야 합니다."
+
 msgid "IME only in text fields"
 msgstr "텍스트 입력란에서만 IME 사용"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "게임 중 Windows 입력기가 이동 키와 단축키 입력을 가로채지 않도록 합니다."
+
+msgid "Rocks stay out of buildings"
+msgstr "건물에 바위가 겹치지 않음"
+
+msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
+msgstr "내 건물이 서 있는 자리에는 맵의 바위가 나타나지 않습니다. 원작에서는 전초기지의 중심이 옮겨지면 보관함 위로 바위가 다시 나타날 수 있습니다."
+
+msgid "Foundations to the ground"
+msgstr "지면까지 이어지는 기초"
+
+msgid "as modelled"
+msgstr "모델 그대로"
+
+msgid "down to the ground"
+msgstr "지면까지"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "게임은 건물을 모델 그대로 그리기 때문에 고르지 않은 지면에서는 기초가 공중에서 끝날 수 있습니다. Meitou는 벽, 기둥, 다리를 원래 텍스처로 땅속까지 이어서 그립니다(시각 효과일 뿐이며 캐릭터, 사격, 배치 규칙에는 영향을 주지 않습니다. docs/render-objects.md \"Ground skirts\")"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "고르지 않은 지면에서 건물의 벽과 기둥을 지면까지 이어 그려 아래에 틈이 보이지 않게 합니다."
 
 msgid "Grass clumps"
 msgstr "입체 풀더미"
@@ -18793,17 +18775,29 @@ msgstr "납작한 1면·2면 풀 카드를 중심을 어긋나게 배치하고 �
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "원작은 각 풀 포기를 정중앙에서 교차하는 수직의 동일한 카드 1장 또는 2장으로 그립니다. Meitou는 모든 포기를 중심이 어긋나고 면마다 크기가 다르며 바깥으로 휘어지고 부드러운 밑동 페이드, 방사형 돔 음영, 유사한 텍스처 혼합을 적용한 다면 3D 풀더미로 바꿉니다 (docs/render-foliage.md \"Grass clumps\")"
 
-msgid "Clamp XP gains over 20"
-msgstr "20 초과 경험치 획득을 20으로 제한"
+msgid "Generous food sharing"
+msgstr "관대한 음식 공유"
 
-msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
-msgstr "한 번에 20을 넘는 경험치 획득을 버리지 않고 20으로 제한해 큰 피해나 높은 강인함에서도 경험치를 얻습니다. 원작에서는 20을 넘으면 버려집니다."
+msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
+msgstr "분대원은 메인 인벤토리와 착용 중인 배낭 모두에서 음식을 공유하며, 공유된 음식을 허기 250 이하 (자신의 경우와 동일) 에서 먹기 시작합니다. 225가 아닙니다. 해제: 게임 규칙."
 
-msgid "Unstarted ghosts don't claim land"
-msgstr "미착공 설계도는 영토를 점유하지 않음"
+msgid "Fuel generators cover load"
+msgstr "연료 발전기가 부하를 커버"
 
-msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
-msgstr "건물과 성벽 설계도는 완공된 뒤에야 새 전초기지를 세워, 짓지 않은 오두막으로 땅을 점유하지 못하게 합니다. 원작에서는 설계도를 놓자마자 영토를 점유합니다."
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "페이스풀 모드는 풍력이 이미 수요를 커버하는 경우에도 모든 실행 중 발전기에 출력에 비례하여 연료를 태웁니다. Meitou는 풍력 및 기타 무연료 발전기가 먼저 부하를 커버하게 하여, 연료 발전기는 남은 것만 태우게 합니다."
+
+msgid "Friendly factions spare hires"
+msgstr "우호 세력, 고용된 용병을 살려둠"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "페이스풀 모드는 플레이어와 동맹을 맺은 파벌이 플레이어에게 고용된 캐릭터를 공격할 수 있게 합니다. 이들은 자신의 파벌 구성원으로 간주되기 때문입니다. Meitou는 동맹 파벌이 고용된 캐릭터를 살려두게 합니다."
+
+msgid "Pans the map or tech tree."
+msgstr "맵 또는 기술 트리를 이동합니다."
+
+msgid "Pan Map"
+msgstr "맵 이동"
 
 msgid "Remember window positions"
 msgstr "창 위치 기억"
@@ -18883,3 +18877,14 @@ msgstr "건설 모드에서만"
 msgid "Use the selected interior views only while building."
 msgstr "건설 중에만 선택한 실내 표시 방식을 사용합니다."
 
+msgid "Clamp XP gains over 20"
+msgstr "20 초과 경험치 획득을 20으로 제한"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "한 번에 20을 넘는 경험치 획득을 버리지 않고 20으로 제한해 큰 피해나 높은 강인함에서도 경험치를 얻습니다. 원작에서는 20을 넘으면 버려집니다."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "미착공 설계도는 영토를 점유하지 않음"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "건물과 성벽 설계도는 완공된 뒤에야 새 전초기지를 세워, 짓지 않은 오두막으로 땅을 점유하지 못하게 합니다. 원작에서는 설계도를 놓자마자 영토를 점유합니다."

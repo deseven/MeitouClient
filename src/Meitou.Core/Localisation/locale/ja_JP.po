@@ -1555,7 +1555,7 @@ msgid "Ground-truth occlusion"
 msgstr "グラウンドトゥルースオクルージョン"
 
 msgid "Guards checking for contraband or stolen goods and bandits looting food also search backpacks stored inside inventories, plus worn backpacks when confiscating stolen items."
-msgstr "密輸品や盗品を捜す衛兵や、べ料や略奪品を狙う盗賊は、インベントリで運ばれているバッグの中も調べ、盗品を没収する衛兵は背負ったバックパックの中も調べます。ゲームではこれらのバッグを見逃すため、中に隠した品は決して見つかりません。"
+msgstr "密輸品や盗品を捜す衛兵や、食料や略奪品を狙う盗賊は、インベントリで運ばれているバッグの中も調べ、盗品を没収する衛兵は背負ったバックパックの中も調べます。ゲームではこれらのバッグを見逃すため、中に隠した品は決して見つかりません。"
 
 msgid "Guards spare their own"
 msgstr "衛兵は身内を見逃す"
@@ -2573,12 +2573,6 @@ msgstr "今のところナイトリービルドのみ：「プレイ」の横の
 
 msgid "Open Doors"
 msgstr "扉を開ける"
-
-msgid "Open containers after lockpicking"
-msgstr "ピッキング後にコンテナを開く"
-
-msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
-msgstr "選択中のキャラクターがコンテナの鍵のピッキングに成功すると、すぐにその中身を開きます。戦闘中は開きません。オリジナルでは自分で開く必要があります。"
 
 msgid "Open bags at once"
 msgstr "バッグをすぐ開く"
@@ -3801,9 +3795,6 @@ msgstr "回転"
 
 msgid "Rotates the held or hovered inventory item 90 degrees. Needs Item rotation turned on in Advanced settings."
 msgstr "マウスで持っているインベントリのアイテム、またはポインター下のアイテムを 90 度回転させます（詳細ページのアイテムの回転が必要）。"
-
-msgid "Pans the map or tech tree."
-msgstr "マップまたはテックツリーをパンします。"
 
 msgid "Turret gunners turn"
 msgstr "砲塔の射手が回転する"
@@ -5247,7 +5238,7 @@ msgstr "稲用の貯蔵樽。"
 
 #. machine-translated
 msgid "A low, crude wall that won't keep enemies out for long."
-msgstr "敵を長くはべい止められない、低く粗末な壁。"
+msgstr "敵を長くは食い止められない、低く粗末な壁。"
 
 #. machine-translated
 msgid "A proper defensive wall, taller than a makeshift one."
@@ -6301,12 +6292,6 @@ msgstr "衛生兵が患者を分担する"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "1人の負傷者を同時に手当てするNPCの衛生兵は最大2人までになり、看守が全員1人の囚人の周りに群がらなくなります。元のゲームでは、看守の部隊全員が同じ檻の周りにひざまずくことがあります。"
 
-msgid "No wars with wildlife"
-msgstr "野生動物と戦争しない"
-
-msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
-msgstr "盗賊や町などの勢力は、一部の者が野生動物と争っただけでは戦争状態にならず、セーブデータにあるそのような戦争も終わります。"
-
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "寝ている者はベッドに留まる"
@@ -6461,29 +6446,11 @@ msgstr "手足を失って血液がゼロを下回り気絶しているキャラ
 
 #. machine-translated
 msgid "Animals eat severed limbs"
-msgstr "動物が切断された手足をべべる"
+msgstr "動物が切断された手足を食べる"
 
 #. machine-translated
 msgid "Lets all of your hungry animals eat nearby severed limbs when no other food is around. In vanilla only bonedogs and boneyard wolves pick them up."
-msgstr "空腹の動物は、ほかにべべ物がないとき、近くに落ちている切断された手足を生肉と同じようにべべます。ゲームでは手足を拾うのはボーンドッグとボーンヤードウルフだけで、ほかの動物は放置します。"
-
-msgid "Generous food sharing"
-msgstr "寛大なべ料共有"
-
-msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
-msgstr "小隊の仲間は、装着したバックパックだけでなくメインインベントリからべ料を共有し、満腹度250（自分自身と同じ）未満で共有されたべ料をべべ始めます。225ではなく。オフ：ゲームのルールです。"
-
-msgid "Fuel generators cover load"
-msgstr "燃料発電機が負荷をカバー"
-
-msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
-msgstr "フェイスフルモードは、風力がすでに需要をカバーしている場合でも、すべての稼働中発電機に出力に比例して燃料を燃やします。Meitouでは、風力などの燃料を必要としない発電機がまず負荷をカバーし、燃料発電機は残りのみを燃やします。"
-
-msgid "Friendly factions spare hires"
-msgstr "友好派閥は傭兵を容赦する"
-
-msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
-msgstr "フェイスフルモードは、プレイヤーによって雇われたキャラクターをプレイヤーに味方する派閥が攻撃できるようにします。それらは自派閥の一員と見なされるためです。Meitouは味方派閥が傭兵を容赦するようにします。"
+msgstr "空腹の動物は、ほかに食べ物がないとき、近くに落ちている切断された手足を生肉と同じように食べます。ゲームでは手足を拾うのはボーンドッグとボーンヤードウルフだけで、ほかの動物は放置します。"
 
 #. machine-translated
 msgid "Downloaded {1}"
@@ -6652,7 +6619,7 @@ msgid "Steady slave hunger"
 msgstr "奴隷の空腹度を安定させる"
 
 msgid "Keeps fed slaves (at 100 hunger) and prisoners (at 200) steady instead of dipping below the threshold every tick and flickering between Starving and Hungry."
-msgstr "空腹度100の奴隷や200の囚人など、ゲームから自動でべ事を与えられるキャラクターが、毎ティックわずかに下回って元に戻るのを防ぎ、その値に保ちます。ゲーム本編では奴隷の状態が餓死寸前と空腹または負傷の間でちらつきます。"
+msgstr "空腹度100の奴隷や200の囚人など、ゲームから自動で食事を与えられるキャラクターが、毎ティックわずかに下回って元に戻るのを防ぎ、その値に保ちます。ゲーム本編では奴隷の状態が餓死寸前と空腹または負傷の間でちらつきます。"
 
 msgid "Formation drag"
 msgstr "隊形ドラッグ"
@@ -7450,7 +7417,7 @@ msgid "Start a fresh world carrying over your squads and selected progress from 
 msgstr "部隊と選択した進行状況を引き継いで新しい世界を開始します。"
 
 msgid "Steals food and weapons; never Cats or living armour"
-msgstr "べ料と武器を奪う（キャットや生存中の防具は奪わない）"
+msgstr "食料と武器を奪う（キャットや生存中の防具は奪わない）"
 
 msgid "This folder contains the save currently in use and cannot be deleted."
 msgstr "このフォルダには現在使用中のセーブが含まれているため削除できません。"
@@ -7471,7 +7438,7 @@ msgid "Unreadable save"
 msgstr "読込不可のセーブ"
 
 msgid "When enabled, hostile and bandit NPCs can loot your downed living characters: they steal food from inventory and backpacks and, if unarmed, take one weapon from hip or back. They never steal Cats (money) or strip armour from living player characters. When disabled, NPCs leave downed living player characters untouched. Dead characters and police confiscation of stolen goods are unaffected."
-msgstr "有効にすると、敵対NPCや盗賊が気絶中の生存プレイヤーキャラクターから略奪できるようになります。所持品やバックパックからべ料を奪い、武器を持っていない場合は腰または背中から武器を1本奪います。キャット（所持金）を奪ったり、生存中のプレイヤーから防具を剥ぎ取ったりすることはありません。無効にすると気絶中の生存キャラクターは略奪されません。死亡キャラクターや警察による盗品没収には影響しません。"
+msgstr "有効にすると、敵対NPCや盗賊が気絶中の生存プレイヤーキャラクターから略奪できるようになります。所持品やバックパックから食料を奪い、武器を持っていない場合は腰または背中から武器を1本奪います。キャット（所持金）を奪ったり、生存中のプレイヤーから防具を剥ぎ取ったりすることはありません。無効にすると気絶中の生存キャラクターは略奪されません。死亡キャラクターや警察による盗品没収には影響しません。"
 
 msgid "World & difficulty settings"
 msgstr "世界と難易度の設定"
@@ -8129,6 +8096,12 @@ msgstr "技術レベル"
 
 msgid "Hold Shift while clicking to keep open"
 msgstr "Shiftを押しながらクリックで開いたまま"
+
+msgid "Dark inventory slots"
+msgstr "暗いインベントリスロット"
+
+msgid "Uses darker recessed slot tiles in inventory and container windows."
+msgstr "インベントリやコンテナのウィンドウで暗い凹みスロットタイルを使用します。"
 
 msgid "Item quality borders"
 msgstr "アイテム品質の枠線"
@@ -10146,21 +10119,6 @@ msgstr "ゲームは太陽とランプのハイライトを、自身の拡散光
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "レイトレーシングによる草の影では、草のカードはスプライトの縁で日光を完全に遮るか、まったく遮らないかのどちらかです。Meitou は影の光線が覆う範囲のうちカードのスプライトが占める割合を読み取るため、薄い草は日光を少し通し、密な茂みは影を落としたままです（docs/render-shadows.md \"Grass coverage\"）"
 
-msgid "Foundations to the ground"
-msgstr "地面まで届く土台"
-
-msgid "as modelled"
-msgstr "モデルのまま"
-
-msgid "down to the ground"
-msgstr "地面まで"
-
-msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
-msgstr "ゲームは建物をモデルのとおりに描くため、起伏のある地面では土台が宙で途切れることがあります。Meitouは壁、柱、脚をそれぞれのテクスチャのまま地中まで延ばして描きます（見た目のみ。キャラクター、射撃、配置ルールには影響しません。docs/render-objects.md \"Ground skirts\"）"
-
-msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
-msgstr "起伏のある地面でも建物の壁や柱を地面まで延ばして描き、下に隙間が見えないようにします。"
-
 msgid "Ground blend"
 msgstr "地面ブレンド"
 
@@ -10534,16 +10492,16 @@ msgid "Awake non-friendly NPCs fight back or flee immediately when you fail an a
 msgstr "起きている非友好的なNPCへの暗殺に失敗すると、相手はあなたを脅威とみなして反撃するか逃走します。原作では、犯罪を通報しない中立NPCは会話で敵対するまで失敗した暗殺を無視します。"
 
 msgid "Hive Queens can eat"
-msgstr "ハイブクイーンがべ事できるようにする"
+msgstr "ハイブクイーンが食事できるようにする"
 
 msgid "Lets robot races with a hunger rate, such as the Hive Queen, eat food and grab it from storage so captured or recruited ones don't starve."
-msgstr "ハイブクイーンのように空腹率を持つロボット種族がべ料をべべ、保管庫から取りに行けるようにします。オフの場合、ロボット種族は一切べ事しないため、捕獲または仲間にしたハイブクイーンが餓死します。"
+msgstr "ハイブクイーンのように空腹率を持つロボット種族が食料を食べ、保管庫から取りに行けるようにします。オフの場合、ロボット種族は一切食事しないため、捕獲または仲間にしたハイブクイーンが餓死します。"
 
 msgid "Eat from a food store with a full bag"
-msgstr "荷物がいっぱいでもべ料庫からべべる"
+msgstr "荷物がいっぱいでも食料庫から食べる"
 
 msgid "Hungry characters with a full inventory can still eat a bite straight from food storage instead of standing around starving."
-msgstr "保管庫が渡すべ料を入れる空きがない空腹のキャラクターが、保管庫から一口べべます。原作では取り出しに空きが必要なため、鉱石や地金、作物など何であれ荷物がいっぱいだと、そのキャラクターは動かず空腹のままです。"
+msgstr "保管庫が渡す食料を入れる空きがない空腹のキャラクターが、保管庫から一口食べます。原作では取り出しに空きが必要なため、鉱石や地金、作物など何であれ荷物がいっぱいだと、そのキャラクターは動かず空腹のままです。"
 
 msgid "{1}% (max {2}%)"
 msgstr "{1}% (最大 {2}%)"
@@ -13217,7 +13175,7 @@ msgid "Limbs"
 msgstr "義肢"
 
 msgid "Food"
-msgstr "べ料"
+msgstr "食料"
 
 msgid "Medical"
 msgstr "医療品"
@@ -13387,12 +13345,6 @@ msgstr "フォグマンが囚人拘束柱を共有する"
 
 msgid "Lets Fogmen use prisoner poles in any nest of their faction instead of carrying captives back and forth between nests."
 msgstr "フォグマンは自勢力のどの巣でも囚人拘束柱を使えます。オフにすると、捕虜を担いだまま巣の間を行き来し続けることがあります。"
-
-msgid "Rocks stay out of buildings"
-msgstr "建物に岩を重ねない"
-
-msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
-msgstr "自分の建物が建っている場所には、マップの岩が現れません。オリジナルでは、拠点の中心が移動すると貯蔵設備の上に岩が戻ることがあります。"
 
 msgid "Hide robot replies from organics"
 msgstr "生身のキャラクターにロボット用の返答を隠す"
@@ -18123,9 +18075,6 @@ msgstr "部隊の経験値：{1}"
 msgid "Toggle Replay Mode"
 msgstr "リプレイモード切替"
 
-msgid "Pan Map"
-msgstr "マップを移動"
-
 msgid "The server could not be started."
 msgstr "サーバーを起動できませんでした。"
 
@@ -18772,11 +18721,44 @@ msgstr "レベル0～3：1日{1,num}/{2,num}/{3,num}/{4,num}キャット＋先�
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "設立費（1か所目/2か所目/3か所目/4か所目以降）：{1,num}/{2,num}/{3,num}/{4,num}キャット。"
 
+msgid "No wars with wildlife"
+msgstr "野生動物と戦争しない"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "盗賊や町などの勢力は、一部の者が野生動物と争っただけでは戦争状態にならず、セーブデータにあるそのような戦争も終わります。"
+
+msgid "Open containers after lockpicking"
+msgstr "ピッキング後にコンテナを開く"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "選択中のキャラクターがコンテナの鍵のピッキングに成功すると、すぐにその中身を開きます。戦闘中は開きません。オリジナルでは自分で開く必要があります。"
+
 msgid "IME only in text fields"
 msgstr "入力欄でのみ IME を有効にする"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "ゲーム中に移動キーやショートカットキーを押したときに、Windows の IME が反応しないようにします。"
+
+msgid "Rocks stay out of buildings"
+msgstr "建物に岩を重ねない"
+
+msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
+msgstr "自分の建物が建っている場所には、マップの岩が現れません。オリジナルでは、拠点の中心が移動すると貯蔵設備の上に岩が戻ることがあります。"
+
+msgid "Foundations to the ground"
+msgstr "地面まで届く土台"
+
+msgid "as modelled"
+msgstr "モデルのまま"
+
+msgid "down to the ground"
+msgstr "地面まで"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "ゲームは建物をモデルのとおりに描くため、起伏のある地面では土台が宙で途切れることがあります。Meitouは壁、柱、脚をそれぞれのテクスチャのまま地中まで延ばして描きます（見た目のみ。キャラクター、射撃、配置ルールには影響しません。docs/render-objects.md \"Ground skirts\"）"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "起伏のある地面でも建物の壁や柱を地面まで延ばして描き、下に隙間が見えないようにします。"
 
 msgid "Grass clumps"
 msgstr "立体草むら"
@@ -18793,17 +18775,29 @@ msgstr "1枚または2枚の平面的な草カードを、位置をずらして�
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "原作では草の株を完全に垂直で同一の1枚または2枚のカードが中央で交差する形で描画します。Meitouではすべての株を、中心をずらし面ごとに大きさを変えて外側にアーチ状に広げ、柔らかな根元フェード・放射状ドーム法線陰影・同系統テクスチャの混合を加えた多面の3D草むらにします (docs/render-foliage.md \"Grass clumps\")"
 
-msgid "Clamp XP gains over 20"
-msgstr "20超の経験値獲得を上限20に抑える"
+msgid "Generous food sharing"
+msgstr "寛大な食料共有"
 
-msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
-msgstr "1回あたり20を超える経験値獲得を破棄せず20に丸めることで、大きなダメージや高い打たれ強さでも経験値が入るようにします。オリジナルでは20超の獲得は破棄されます。"
+msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
+msgstr "小隊の仲間は、装着したバックパックだけでなくメインインベントリから食料を共有し、満腹度250（自分自身と同じ）未満で共有された食料を225ではなく250未満で食べ始めます。オフ：ゲームのルールです。"
 
-msgid "Unstarted ghosts don't claim land"
-msgstr "未着工の設計図で領地を確保しない"
+msgid "Fuel generators cover load"
+msgstr "燃料発電機が負荷をカバー"
 
-msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
-msgstr "建物や壁の設計図は完成後にのみ拠点を作成し、未着工の小屋で土地を占有できないようにします。オリジナルでは設置と同時に領地を確保します。"
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "フェイスフルモードは、風力がすでに需要をカバーしている場合でも、すべての稼働中発電機に出力に比例して燃料を燃やします。Meitouでは、風力などの燃料を必要としない発電機がまず負荷をカバーし、燃料発電機は残りのみを燃やします。"
+
+msgid "Friendly factions spare hires"
+msgstr "友好派閥は傭兵を容赦する"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "フェイスフルモードは、プレイヤーによって雇われたキャラクターをプレイヤーに味方する派閥が攻撃できるようにします。それらは自派閥の一員と見なされるためです。Meitouは味方派閥が傭兵を容赦するようにします。"
+
+msgid "Pans the map or tech tree."
+msgstr "マップまたはテックツリーをパンします。"
+
+msgid "Pan Map"
+msgstr "マップを移動"
 
 msgid "Remember window positions"
 msgstr "ウィンドウの位置を記憶"
@@ -18883,3 +18877,14 @@ msgstr "建築モードのみ"
 msgid "Use the selected interior views only while building."
 msgstr "選択した室内表示を建築中だけ有効にします。"
 
+msgid "Clamp XP gains over 20"
+msgstr "20超の経験値獲得を上限20に抑える"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "1回あたり20を超える経験値獲得を破棄せず20に丸めることで、大きなダメージや高い打たれ強さでも経験値が入るようにします。オリジナルでは20超の獲得は破棄されます。"
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "未着工の設計図で領地を確保しない"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "建物や壁の設計図は完成後にのみ拠点を作成し、未着工の小屋で土地を占有できないようにします。オリジナルでは設置と同時に領地を確保します。"

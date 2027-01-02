@@ -2558,12 +2558,6 @@ msgstr "Поки що є лише нічні збірки: позначте \"Н
 msgid "Open Doors"
 msgstr "Відчинити двері"
 
-msgid "Open containers after lockpicking"
-msgstr "Відкривати контейнери після злому"
-
-msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
-msgstr "Відкриває вміст контейнера, щойно один із вибраних персонажів зламає його замок, якщо він не в бою. В оригіналі його треба відкривати самому."
-
 msgid "Open bags at once"
 msgstr "Відкривати сумки одразу"
 
@@ -3785,9 +3779,6 @@ msgstr "Поворот"
 
 msgid "Rotates the held or hovered inventory item 90 degrees. Needs Item rotation turned on in Advanced settings."
 msgstr "Повертає предмет інвентарю на миші або той, що під курсором, на чверть оберту (потребує \"Обертання предмета\" на сторінці \"Розширені\")."
-
-msgid "Pans the map or tech tree."
-msgstr "Переміщує мапу або дерево технологій."
 
 msgid "Turret gunners turn"
 msgstr "Навідники турелей повертаються"
@@ -6285,12 +6276,6 @@ msgstr "Медики ділять пацієнтів"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "Одного пораненого одночасно лікують не більше двох медиків-NPC, щоб вартові не юрмилися навколо одного в'язня. У грі весь загін варти може стати на коліна довкола однієї клітки."
 
-msgid "No wars with wildlife"
-msgstr "Без воєн із дикими тваринами"
-
-msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
-msgstr "Бандити, міста та інші фракції більше не вступають у війну з дикими тваринами через те, що дехто з них побився, а такі війни у вашому збереженні припиняються."
-
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "Сплячі лишаються в ліжку"
@@ -6450,24 +6435,6 @@ msgstr "Тварини їдять відрубані кінцівки"
 #. machine-translated
 msgid "Lets all of your hungry animals eat nearby severed limbs when no other food is around. In vanilla only bonedogs and boneyard wolves pick them up."
 msgstr "Ваші голодні тварини їдять відрубану кінцівку, що лежить поруч, коли довкола немає іншої їжі, як їдять сире м'ясо. У грі кінцівки підбирають лише кістяні пси й кістяні вовки, а інші ваші тварини лишають їх там, де вони лежать."
-
-msgid "Generous food sharing"
-msgstr "Щедрий поділ їжі"
-
-msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
-msgstr "Товариші їжу ділять їжу з основного інвентаря, а також з надягнутого рюкзака, і починають їсти спільну їжу нижче 250 голоду (як власну) замість 225. Вимкнено: правило гри."
-
-msgid "Fuel generators cover load"
-msgstr "Генератори на паливі криють навантаження"
-
-msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
-msgstr "Режим «Вірний» палить паливо в кожному працюючому генераторі пропорційно його витраті, навіть коли вітер вже покриває попит. Meitou дозволяє вітру та іншим генераторам без палива покривати навантаження першим, тому генератори на паливі спалюють паливо лише для того, що залишилося."
-
-msgid "Friendly factions spare hires"
-msgstr "Дружні фракції щадять найнятих осіб"
-
-msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
-msgstr "Режим «Вірний» дозволяє дружні фракції, що залишається з гравцем, атакувати персонажів, найнятих гравцем, оскільки вони сприймаються як особи власної фракції. Meitou робить так, щоб дружні фракції щадили найнятих осіб."
 
 #. machine-translated
 msgid "Downloaded {1}"
@@ -8110,6 +8077,12 @@ msgstr "Технологічні рівні"
 
 msgid "Hold Shift while clicking to keep open"
 msgstr "Утримуйте Shift під час кліку, щоб не закривати"
+
+msgid "Dark inventory slots"
+msgstr "Темні слоти інвентаря"
+
+msgid "Uses darker recessed slot tiles in inventory and container windows."
+msgstr "Темніші заглиблені плитки слотів у вікнах інвентаря й контейнерів."
 
 msgid "Item quality borders"
 msgstr "Рамки якості предметів"
@@ -10126,21 +10099,6 @@ msgstr "гра освітлює відблиски сонця й ламп при
 
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "з трасованими тінями трави кожна картка трави повністю зупиняє сонце або зовсім ні на краю свого спрайта; Meitou зчитує, яку частку сліду тіньового променя покриває спрайт картки, тож частина сонця проходить крізь тонку траву, а густа латка однаково затінює (docs/render-shadows.md \"Grass coverage\")"
-
-msgid "Foundations to the ground"
-msgstr "Фундамент до землі"
-
-msgid "as modelled"
-msgstr "як у моделі"
-
-msgid "down to the ground"
-msgstr "до самої землі"
-
-msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
-msgstr "гра малює будівлю так, як її змодельовано, тому на нерівній землі фундамент може обриватися в повітрі; Meitou продовжує стіни, стовпи й опори вниз, у землю, з їхньою власною текстурою (лише візуально: персонажі, постріли та правила розміщення цього не враховують; docs/render-objects.md \"Ground skirts\")"
-
-msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
-msgstr "Продовжує стіни й опори будівель до нерівної землі, щоб під ними не було просвітів."
 
 msgid "Ground blend"
 msgstr "Змішування з ґрунтом"
@@ -13384,12 +13342,6 @@ msgstr "Спільні стовпи для полонених у туманни�
 
 msgid "Lets Fogmen use prisoner poles in any nest of their faction instead of carrying captives back and forth between nests."
 msgstr "Туманники можуть використовувати стовпи для полонених у будь-якому гнізді своєї фракції. Інакше вони можуть без кінця носити полоненого туди й назад між гніздами."
-
-msgid "Rocks stay out of buildings"
-msgstr "Камені не з'являються в будівлях"
-
-msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
-msgstr "Камені мапи не з'являються там, де стоїть ваша будівля. В оригіналі камінь може повернутися поверх ваших сховищ, коли центр аванпосту зміщується."
 
 msgid "Hide robot replies from organics"
 msgstr "Приховувати репліки роботів для органіків"
@@ -18127,9 +18079,6 @@ msgstr "Досвід загону: {1}"
 msgid "Toggle Replay Mode"
 msgstr "Режим повтору"
 
-msgid "Pan Map"
-msgstr "Перемістити мапу"
-
 msgid "The server could not be started."
 msgstr "Не вдалося запустити сервер."
 
@@ -18776,11 +18725,44 @@ msgstr "Рівні 0–3: {1,num}/{2,num}/{3,num}/{4,num} катів на ден
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "Вартість заснування (1-й/2-й/3-й/з 4-го): {1,num}/{2,num}/{3,num}/{4,num} катів."
 
+msgid "No wars with wildlife"
+msgstr "Без воєн із дикими тваринами"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "Бандити, міста та інші фракції більше не вступають у війну з дикими тваринами через те, що дехто з них побився, а такі війни у вашому збереженні припиняються."
+
+msgid "Open containers after lockpicking"
+msgstr "Відкривати контейнери після злому"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Відкриває вміст контейнера, щойно один із вибраних персонажів зламає його замок, якщо він не в бою. В оригіналі його треба відкривати самому."
+
 msgid "IME only in text fields"
 msgstr "IME лише в текстових полях"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "Не дає методу вводу Windows перехоплювати клавіші руху та сполучення клавіш під час гри."
+
+msgid "Rocks stay out of buildings"
+msgstr "Камені не з'являються в будівлях"
+
+msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
+msgstr "Камені мапи не з'являються там, де стоїть ваша будівля. В оригіналі камінь може повернутися поверх ваших сховищ, коли центр аванпосту зміщується."
+
+msgid "Foundations to the ground"
+msgstr "Фундамент до землі"
+
+msgid "as modelled"
+msgstr "як у моделі"
+
+msgid "down to the ground"
+msgstr "до самої землі"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "гра малює будівлю так, як її змодельовано, тому на нерівній землі фундамент може обриватися в повітрі; Meitou продовжує стіни, стовпи й опори вниз, у землю, з їхньою власною текстурою (лише візуально: персонажі, постріли та правила розміщення цього не враховують; docs/render-objects.md \"Ground skirts\")"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "Продовжує стіни й опори будівель до нерівної землі, щоб під ними не було просвітів."
 
 msgid "Grass clumps"
 msgstr "Об'ємні пучки трави"
@@ -18797,17 +18779,29 @@ msgstr "Перетворює пласкі одно- та двоплощинні 
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "гра малює кожен пучок трави як одну або дві строго вертикальні однакові картки, що перетинаються рівно по центру; Meitou перетворює кожен пучок на вигнутий багатоплощинний 3D-кущ зі зміщеними центрами, різним розміром площин, м'яким розчиненням біля основи, радіальним купольним затіненням та змішаними спорідненими текстурами (docs/render-foliage.md \"Grass clumps\")"
 
-msgid "Clamp XP gains over 20"
-msgstr "Обмежувати приріст досвіду понад 20"
+msgid "Generous food sharing"
+msgstr "Щедрий поділ їжі"
 
-msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
-msgstr "Обмежує разовий приріст досвіду понад 20 значенням 20, щоб сильні удари й висока стійкість усе одно давали досвід. В оригіналі приріст понад 20 відкидається."
+msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
+msgstr "Товариші їжу ділять їжу з основного інвентаря, а також з надягнутого рюкзака, і починають їсти спільну їжу нижче 250 голоду (як власну) замість 225. Вимкнено: правило гри."
 
-msgid "Unstarted ghosts don't claim land"
-msgstr "Непочаті креслення не захоплюють землю"
+msgid "Fuel generators cover load"
+msgstr "Генератори на паливі криють навантаження"
 
-msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
-msgstr "Креслення будівель і стін засновують аванпост лише після завершення будівництва, не даючи непочатим хатинам захоплювати землю. В оригіналі розміщення креслення одразу захоплює територію."
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "Режим «Вірний» палить паливо в кожному працюючому генераторі пропорційно його витраті, навіть коли вітер вже покриває попит. Meitou дозволяє вітру та іншим генераторам без палива покривати навантаження першим, тому генератори на паливі спалюють паливо лише для того, що залишилося."
+
+msgid "Friendly factions spare hires"
+msgstr "Дружні фракції щадять найнятих осіб"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "Режим «Вірний» дозволяє дружні фракції, що залишається з гравцем, атакувати персонажів, найнятих гравцем, оскільки вони сприймаються як особи власної фракції. Meitou робить так, щоб дружні фракції щадили найнятих осіб."
+
+msgid "Pans the map or tech tree."
+msgstr "Переміщує мапу або дерево технологій."
+
+msgid "Pan Map"
+msgstr "Перемістити мапу"
 
 msgid "Remember window positions"
 msgstr "Запам’ятовувати положення вікон"
@@ -18887,3 +18881,14 @@ msgstr "Лише під час будівництва"
 msgid "Use the selected interior views only while building."
 msgstr "Застосовувати вибрані види лише в режимі будівництва."
 
+msgid "Clamp XP gains over 20"
+msgstr "Обмежувати приріст досвіду понад 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "Обмежує разовий приріст досвіду понад 20 значенням 20, щоб сильні удари й висока стійкість усе одно давали досвід. В оригіналі приріст понад 20 відкидається."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "Непочаті креслення не захоплюють землю"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "Креслення будівель і стін засновують аванпост лише після завершення будівництва, не даючи непочатим хатинам захоплювати землю. В оригіналі розміщення креслення одразу захоплює територію."

@@ -2574,12 +2574,6 @@ msgstr "Finora solo build nightly: spunta Build nightly accanto a Gioca per elen
 msgid "Open Doors"
 msgstr "Apri porte"
 
-msgid "Open containers after lockpicking"
-msgstr "Apri i contenitori scassinati"
-
-msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
-msgstr "Apre l'inventario di un contenitore appena uno dei tuoi personaggi selezionati ne scassina la serratura, a meno che non sia in combattimento. Nel gioco originale devi aprirlo tu."
-
 msgid "Open bags at once"
 msgstr "Apri subito le borse"
 
@@ -3801,9 +3795,6 @@ msgstr "Rotazione"
 
 msgid "Rotates the held or hovered inventory item 90 degrees. Needs Item rotation turned on in Advanced settings."
 msgstr "Ruota di un quarto l'oggetto dell'inventario sul mouse, o quello sotto il puntatore (richiede Rotazione degli oggetti nella pagina Avanzate)."
-
-msgid "Pans the map or tech tree."
-msgstr "Sposta la mappa o l'albero tecnologico."
 
 msgid "Turret gunners turn"
 msgstr "I mitraglieri delle torrette ruotano"
@@ -6304,12 +6295,6 @@ msgstr "I medici si dividono i pazienti"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "Al massimo due medici PNG curano contemporaneamente lo stesso ferito, così le guardie non si accalcano tutte intorno a un prigioniero. Nel gioco un'intera squadra di guardie può inginocchiarsi intorno alla stessa gabbia."
 
-msgid "No wars with wildlife"
-msgstr "Niente guerre con la fauna"
-
-msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
-msgstr "Banditi, città e altre fazioni non entrano più in guerra con gli animali selvatici perché alcuni di loro si sono azzuffati, e le guerre di questo tipo nel tuo salvataggio finiscono."
-
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "Chi dorme resta a letto"
@@ -6469,24 +6454,6 @@ msgstr "Gli animali mangiano gli arti mozzati"
 #. machine-translated
 msgid "Lets all of your hungry animals eat nearby severed limbs when no other food is around. In vanilla only bonedogs and boneyard wolves pick them up."
 msgstr "I tuoi animali affamati mangiano un arto mozzato che giace vicino a loro quando non c'è altro cibo, come mangiano la carne cruda. Nel gioco solo i cani d'osso e i lupi dell'ossario raccolgono gli arti, e gli altri tuoi animali li lasciano dove sono."
-
-msgid "Generous food sharing"
-msgstr "Condivisione del cibo generosa"
-
-msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
-msgstr "I compagni di squadra condividono il cibo dal loro inventario principale oltre allo zaino indossato, e iniziano a mangiare cibo condiviso sotto i 250 di fame (come il proprio) invece di 225. Spento: la regola del gioco."
-
-msgid "Fuel generators cover load"
-msgstr "I generatori di carburante coprono il carico"
-
-msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
-msgstr "La modalità Fedele brucia carburante in ogni generatore in funzione proporzionale alla sua produzione, anche quando il vento copre già la domanda. Meitou lascia al vento e ad altri generatori senza carburante di coprire prima il carico, quindi i generatori di carburante bruciano solo ciò che rimane."
-
-msgid "Friendly factions spare hires"
-msgstr "Le fazioni alleate risparmiano i mercenari"
-
-msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
-msgstr "La modalità Fedele permette alle fazioni alleate al giocatore di attaccare i personaggi assunti dal giocatore, poiché sono giudicati come membri della propria fazione. Meitou fa sì che le fazioni alleate risparmino i mercenari."
 
 #. machine-translated
 msgid "Downloaded {1}"
@@ -8132,6 +8099,12 @@ msgstr "Livelli tecnologici"
 
 msgid "Hold Shift while clicking to keep open"
 msgstr "Tieni premuto Maiusc mentre clicchi per tenere aperto"
+
+msgid "Dark inventory slots"
+msgstr "Slot inventario scuri"
+
+msgid "Uses darker recessed slot tiles in inventory and container windows."
+msgstr "Usa riquadri incassati più scuri nelle finestre di inventario e contenitori."
 
 msgid "Item quality borders"
 msgstr "Bordi qualità oggetti"
@@ -10149,21 +10122,6 @@ msgstr "il gioco illumina i riflessi del sole e delle lampade circa 7,75 volte p
 
 msgid "with traced grass shadows, each grass card stops the sun wholly or not at all at its sprite's edge; Meitou reads how much of the card's sprite covers the shadow ray's footprint, so some sunlight passes through thin grass while a thick patch still shades (docs/render-shadows.md \"Grass coverage\")"
 msgstr "con le ombre dell'erba in ray tracing, ogni carta d'erba ferma il sole del tutto o per niente sul bordo del suo sprite; Meitou misura quanta parte dello sprite della carta copre l'impronta del raggio d'ombra, così un po' di luce solare attraversa l'erba sottile mentre un ciuffo fitto fa ancora ombra (docs/render-shadows.md \"Grass coverage\")"
-
-msgid "Foundations to the ground"
-msgstr "Fondamenta fino al suolo"
-
-msgid "as modelled"
-msgstr "come da modello"
-
-msgid "down to the ground"
-msgstr "fino al suolo"
-
-msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
-msgstr "il gioco disegna un edificio così come è modellato, quindi su un terreno irregolare le fondamenta possono finire a mezz'aria; Meitou prolunga muri, pilastri e sostegni fin dentro il suolo con la loro stessa texture (solo visivo: personaggi, colpi e regole di posizionamento non ne tengono conto; docs/render-objects.md \"Ground skirts\")"
-
-msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
-msgstr "Prolunga muri e pilastri degli edifici fino al terreno irregolare, così sotto non resta alcun vuoto."
 
 msgid "Ground blend"
 msgstr "Fusione col terreno"
@@ -13391,12 +13349,6 @@ msgstr "Gli Uomini della Nebbia condividono i pali"
 
 msgid "Lets Fogmen use prisoner poles in any nest of their faction instead of carrying captives back and forth between nests."
 msgstr "Gli Uomini della Nebbia possono usare i pali per prigionieri di qualsiasi nido della loro fazione. Altrimenti rischiano di portare un prigioniero avanti e indietro tra due nidi."
-
-msgid "Rocks stay out of buildings"
-msgstr "Niente rocce negli edifici"
-
-msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
-msgstr "Le rocce della mappa restano assenti finché un tuo edificio occupa il punto. Nell'originale una roccia può ricomparire sopra i tuoi depositi quando il centro dell'avamposto si sposta."
 
 msgid "Hide robot replies from organics"
 msgstr "Nascondi risposte da robot agli organici"
@@ -18131,9 +18083,6 @@ msgstr "XP della squadra: {1}"
 msgid "Toggle Replay Mode"
 msgstr "Attiva/disattiva modalità replay"
 
-msgid "Pan Map"
-msgstr "Sposta mappa"
-
 msgid "The server could not be started."
 msgstr "Impossibile avviare il server."
 
@@ -18780,11 +18729,44 @@ msgstr "Livelli 0–3: {1,num}/{2,num}/{3,num}/{4,num} cat al giorno + {5,num} p
 msgid "Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats."
 msgstr "Costo di fondazione (1º/2º/3º/dal 4º): {1,num}/{2,num}/{3,num}/{4,num} cat."
 
+msgid "No wars with wildlife"
+msgstr "Niente guerre con la fauna"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "Banditi, città e altre fazioni non entrano più in guerra con gli animali selvatici perché alcuni di loro si sono azzuffati, e le guerre di questo tipo nel tuo salvataggio finiscono."
+
+msgid "Open containers after lockpicking"
+msgstr "Apri i contenitori scassinati"
+
+msgid "Opens a container's inventory as soon as one of your selected characters picks its lock, unless they are in a fight. In vanilla you have to open it yourself."
+msgstr "Apre l'inventario di un contenitore appena uno dei tuoi personaggi selezionati ne scassina la serratura, a meno che non sia in combattimento. Nel gioco originale devi aprirlo tu."
+
 msgid "IME only in text fields"
 msgstr "IME solo nei campi di testo"
 
 msgid "Keeps the Windows input method from intercepting movement keys and shortcuts while you play."
 msgstr "Impedisce al metodo di input di Windows di intercettare i tasti di movimento e le scorciatoie da tastiera durante il gioco."
+
+msgid "Rocks stay out of buildings"
+msgstr "Niente rocce negli edifici"
+
+msgid "Keeps the map's rocks away while one of your buildings stands on the spot. In vanilla a rock can come back over your storages when the outpost's centre moves."
+msgstr "Le rocce della mappa restano assenti finché un tuo edificio occupa il punto. Nell'originale una roccia può ricomparire sopra i tuoi depositi quando il centro dell'avamposto si sposta."
+
+msgid "Foundations to the ground"
+msgstr "Fondamenta fino al suolo"
+
+msgid "as modelled"
+msgstr "come da modello"
+
+msgid "down to the ground"
+msgstr "fino al suolo"
+
+msgid "the game draws a building as it is modelled, so on uneven ground its foundation can end in the air; Meitou draws its walls, pillars and legs on down into the ground in their own texture (visual only: characters, shots and the placement rules know nothing of it; docs/render-objects.md \"Ground skirts\")"
+msgstr "il gioco disegna un edificio così come è modellato, quindi su un terreno irregolare le fondamenta possono finire a mezz'aria; Meitou prolunga muri, pilastri e sostegni fin dentro il suolo con la loro stessa texture (solo visivo: personaggi, colpi e regole di posizionamento non ne tengono conto; docs/render-objects.md \"Ground skirts\")"
+
+msgid "Draws the walls and pillars of buildings down to uneven ground so no gap shows under them."
+msgstr "Prolunga muri e pilastri degli edifici fino al terreno irregolare, così sotto non resta alcun vuoto."
 
 msgid "Grass clumps"
 msgstr "Ciuffi d'erba"
@@ -18801,17 +18783,29 @@ msgstr "Trasforma le carte d'erba piatte a uno o due piani in ciuffi arcuati mul
 msgid "the game draws each grass tuft as one or two strictly vertical, identical cards crossing dead-centre; Meitou turns every tuft into an arched multi-plane 3D clump with offset centres, varied plane sizes, soft base fade, radial dome shading and mixed sibling textures (docs/render-foliage.md \"Grass clumps\")"
 msgstr "il gioco disegna ogni ciuffo d'erba come una o due carte strettamente verticali e identiche che si incrociano esattamente al centro; Meitou trasforma ogni ciuffo in un volume 3D arcuato multipiano con centri sfalsati, dimensioni variate, base sfumata, ombreggiatura radiale a cupola e texture affini mescolate (docs/render-foliage.md \"Grass clumps\")"
 
-msgid "Clamp XP gains over 20"
-msgstr "Limita guadagni ESP oltre 20"
+msgid "Generous food sharing"
+msgstr "Condivisione del cibo generosa"
 
-msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
-msgstr "Limita a 20 i singoli guadagni di ESP superiori a 20, così i colpi forti e l'alta resistenza danno comunque ESP. Nell'originale vengono scartati."
+msgid "Squad mates share food from their main inventory as well as their worn backpack, and start eating shared food below 250 hunger (the same as their own) instead of 225. Off: the game's rule."
+msgstr "I compagni di squadra condividono il cibo dal loro inventario principale oltre allo zaino indossato, e iniziano a mangiare cibo condiviso sotto i 250 di fame (come il proprio) invece di 225. Spento: la regola del gioco."
 
-msgid "Unstarted ghosts don't claim land"
-msgstr "I progetti non avviati non rivendicano terreno"
+msgid "Fuel generators cover load"
+msgstr "I generatori di carburante coprono il carico"
 
-msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
-msgstr "I progetti di edifici e mura fondano un avamposto solo a costruzione completata, impedendo a capanne non iniziate di rivendicare terreno. Nell'originale, piazzare un progetto rivendica subito il terreno."
+msgid "Faithful burns fuel in every running generator in proportion to its output, even when wind already covers the demand. Meitou lets wind and other no-fuel generators cover the load first, so fuel generators only burn what is left."
+msgstr "La modalità Fedele brucia carburante in ogni generatore in funzione proporzionale alla sua produzione, anche quando il vento copre già la domanda. Meitou lascia al vento e ad altri generatori senza carburante di coprire prima il carico, quindi i generatori di carburante bruciano solo ciò che rimane."
+
+msgid "Friendly factions spare hires"
+msgstr "Le fazioni alleate risparmiano i mercenari"
+
+msgid "Faithful lets factions allied with the player attack characters hired by the player, since they are judged as members of their own faction. Meitou makes allied factions spare hired characters."
+msgstr "La modalità Fedele permette alle fazioni alleate al giocatore di attaccare i personaggi assunti dal giocatore, poiché sono giudicati come membri della propria fazione. Meitou fa sì che le fazioni alleate risparmino i mercenari."
+
+msgid "Pans the map or tech tree."
+msgstr "Sposta la mappa o l'albero tecnologico."
+
+msgid "Pan Map"
+msgstr "Sposta mappa"
 
 msgid "Remember window positions"
 msgstr "Ricorda posizioni finestre"
@@ -18891,3 +18885,14 @@ msgstr "Solo in modalità costruzione"
 msgid "Use the selected interior views only while building."
 msgstr "Usa le viste scelte solo durante la costruzione."
 
+msgid "Clamp XP gains over 20"
+msgstr "Limita guadagni ESP oltre 20"
+
+msgid "Clamps single XP gains above 20 to 20 so large hits and high toughness still award XP. In vanilla, any gain over 20 is dropped."
+msgstr "Limita a 20 i singoli guadagni di ESP superiori a 20, così i colpi forti e l'alta resistenza danno comunque ESP. Nell'originale vengono scartati."
+
+msgid "Unstarted ghosts don't claim land"
+msgstr "I progetti non avviati non rivendicano terreno"
+
+msgid "Building and wall blueprints only found a new outpost once built, stopping unstarted shack ghosts from claiming land. In vanilla, placing a blueprint claims land immediately."
+msgstr "I progetti di edifici e mura fondano un avamposto solo a costruzione completata, impedendo a capanne non iniziate di rivendicare terreno. Nell'originale, piazzare un progetto rivendica subito il terreno."
