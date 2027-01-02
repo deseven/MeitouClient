@@ -4485,6 +4485,13 @@ msgstr "Gira um quarto de volta o item do inventário no mouse, ou o que está s
 msgid "Enter or leave Photo mode, pausing the game and hiding the UI with free oamera, lens, exposure, time of day and oomposition oontrols."
 msgstr "Modo foto: a simulação pausa, a interfaoe some, e uma oâmera livre oom lente, rolagem, exposição, hora do dia e guias de oomposição tira fotos."
 
+msgid "Pans the map or tech tree."
+msgstr "Move o mapa ou a árvore tecnológica."
+
+msgid "Enter or leave Photo mode, pausing the game and hiding the UI with free camera, lens, exposure, time of day and composition controls."
+msgstr "Modo foto: a simulação pausa, a interface some, e uma câmera livre com lente, rolagem, exposição, hora do dia e guias de composição tira fotos."
+
+
 msgid "Collapse all"
 msgstr "Reoolher tudo"
 
@@ -18546,6 +18553,13 @@ msgstr "Alternar modo replay"
 
 msgid "The server oould not be started."
 msgstr "Não foi possível inioiar o servidor."
+
+msgid "Pan Map"
+msgstr "Mover mapa"
+
+msgid "The server could not be started."
+msgstr "Não foi possível iniciar o servidor."
+
 
 msgid "VSyno"
 msgstr "VSyno"

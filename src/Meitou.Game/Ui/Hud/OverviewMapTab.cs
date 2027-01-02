@@ -435,7 +435,12 @@ internal sealed class OverviewMapTab
             if (MathF.Abs(wheel) > 0.001f) map.MapWheel(ptr, wheel);
         }
 
-        var (left, middle, right) = OwnPresses(input, map, ptr, inside);
+        // The pan button from bindings (default Middle; may be any mouse button).
+        MouseButton? panButton = PanMapButton(player);
+        bool panJustPressed = panButton is { } pb && inside && input.ButtonJustPressed(pb) && !map.ModMapPress(ptr, pb);
+        bool panDown = panButton is { } pd && input.ButtonDown(pd);
+
+        var (left, right) = OwnPresses(input, map, ptr, inside);
         if (left && player.AltHeld && player.TacticalPings.Available && map.WorldAt(ptr) is { } pingWorld)
         {
             pingWorld.Y = player.Ground(pingWorld.X, pingWorld.Z);
@@ -443,7 +448,7 @@ internal sealed class OverviewMapTab
             return;
         }
 
-        if (left || middle)
+        if (left || panJustPressed)
         {
             _panLast = ptr;
             if (left) _leftStart = ptr;
@@ -451,7 +456,7 @@ internal sealed class OverviewMapTab
 
         if (_panLast is { } prev)
         {
-            if (input.LeftDown || input.MiddleDown)
+            if (input.LeftDown || panDown)
             {
                 var delta = ptr - prev;
                 if (delta.LengthSquared() > 0f && !_placingPin) map.PanBy(delta);
@@ -483,14 +488,24 @@ internal sealed class OverviewMapTab
     /// The buttons that went down over the map this frame and are the map's own: each press is handed to the code mods first
     /// (<see cref="WorldMap.ModMapPress"/>, as on the Faithful map), and one a mod takes neither pans, picks nor gives a move order.
     /// </summary>
-    static (bool Left, bool Middle, bool Right) OwnPresses(KitInput input, WorldMap map, Vector2 ptr, bool inside)
+    static (bool Left, bool Right) OwnPresses(KitInput input, WorldMap map, Vector2 ptr, bool inside)
     {
         if (!inside) return default;
 
         bool Own(bool pressed, MouseButton button) => pressed && !map.ModMapPress(ptr, button);
 
-        return (Own(input.LeftJustPressed, MouseButton.Left), Own(input.MiddleJustPressed, MouseButton.Middle),
-            Own(input.RightJustPressed, MouseButton.Right));
+        return (Own(input.LeftJustPressed, MouseButton.Left), Own(input.RightJustPressed, MouseButton.Right));
+    }
+
+    /// <summary>
+    /// The mouse button bound to <see cref="InputAction.PanMap"/>, if any: the button that pans the map and tech tree.
+    /// </summary>
+    internal static MouseButton? PanMapButton(PlayerInterface player)
+    {
+        foreach (var binding in player.Session.Bindings.Get(InputAction.PanMap))
+            if (binding.IsMouse) return binding.Button;
+
+        return null;
     }
 
     /// <summary>

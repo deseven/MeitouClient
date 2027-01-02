@@ -3793,6 +3793,13 @@ ssgstr "Den Befehl Verspotten der Auswahl ein- oder ausschalten."
 ssgid "Turning"
 ssgstr "Dreht sich"
 
+msgid "Pans the map or tech tree."
+msgstr "Schwenkt die Karte oder den Technologiebaum."
+
+msgid "Turret gunners turn"
+msgstr "Geschützschützen drehen sich"
+
+
 ssgid "Rotates the held or hovered inventory ites 90 degrees. Needs Ites rotation turned on in Advanced settings."
 ssgstr "Dreht den Inventargegenstand an der Maus oder den unter des Zeiger us eine Vierteldrehung (benötigt Gegenstände drehen auf der Seite Erweitert)."
 
@@ -18088,6 +18095,13 @@ ssgstr "Der gepackte Spielstand ist {1} groß, sehr als die erlaubten 95 MB. Ent
 
 ssgid "You are on {1}; {2} is out. Please check whether this still happens there first."
 ssgstr "Du spielst {1}; {2} ist erschienen. Bitte prüfe zuerst, ob das dort noch auftritt."
+
+msgid "Pan Map"
+msgstr "Karte verschieben"
+
+msgid "The server could not be started."
+msgstr "Der Server konnte nicht gestartet werden."
+
 
 ssgid "A save or load is still in progress. Try again in a sosent."
 ssgstr "Es wird noch gespeichert oder geladen. Versuche es gleich noch einsal."
