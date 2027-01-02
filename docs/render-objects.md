@@ -374,8 +374,8 @@ ends over the ground is drawn on into it. Visual only: collision, navmesh, picki
   a part that goes down less than a quarter of the building's lowest. **Observed** (base meshes): house bases and their stairs all end about 60 under
   the origin, a swamp hut's walls at 0 on a platform whose stilts end at -45. Found from the mesh alone, so mods' buildings take part.
 - **Depth**: the largest gap under the part's edges + 6, rounded up to one of eight depths so equal buildings share meshes; none past 300 (it stands
-  on a rock or a bridge). Worked out with the zone's layout (`WorldObjects.LayPlacement`); `GroundSkirtWatch` lays zones out again when the terrain
-  patches or the switch change.
+  on a rock or a bridge). Worked out with the zone's layout (`WorldObjects.LayPlacement`). When the terrain patches or the switch change
+  (`GroundSkirtWatch`), a zone's skirts alone are made again and changed in place (`ObjectStreamer.RefreshSkirts`).
 - **Carried**: a part with most of its edges over other buildings' boxes that start 20 or more under them takes none (towns stack buildings;
   **Observed**: drawn on, they showed through the walls under them).
 - **Who**: outdoor buildings that are not placed in or on another, when an edge of theirs is in the ground, or that are made to stand in it (an

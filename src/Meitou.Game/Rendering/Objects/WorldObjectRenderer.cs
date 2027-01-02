@@ -1167,7 +1167,7 @@ public sealed unsafe partial class WorldObjectRenderer : IObjectSpace, IDisposab
                 _streamer.Reload(touched);
             }
         }
-        _streamer.Reload(_skirtWatch.Stale(() => _streamer.LaidOut));
+        _streamer.RefreshSkirts(_skirtWatch.Stale(() => _streamer.LaidOut));
         int scale = Covered ? 8 : 1, resolves = Covered ? 64 * 40 : 40;
         _streamer.Update(eye, streamRange, unlimited ? 64 : scale, Covered);
         ResolveTowns(eye);

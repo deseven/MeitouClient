@@ -453,6 +453,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
             Invalidate(zone);
             return;
         }
+        if (_skirtJobs.ContainsKey(zone)) RefreshSkirts([zone]);   // its list was made without this building
         _runtimeJobs.RemoveAll(j => j.Id == placement.Key);
         _runtimeJobs.Add((zone, placement.Key, replaceAny, BackgroundWork.Run(() => objects.BuildRuntime(placement))));
     }
@@ -469,6 +470,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
             return;
         }
 
+        if (_skirtJobs.ContainsKey(zone)) RefreshSkirts([zone]);
         if (!_zones.TryGetValue(zone, out var z)) return;
         RemoveInstances(z, key, instanceId);
     }
@@ -481,20 +483,63 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     {
         // a part with no parent is no match for a missing instance id
         bool Named(string? id) => id is not null && (id == key || id == instanceId);
-        bool Match(Instance i) => Named(i.Placed.PlacementId) || Named(i.Placed.ParentPlacementId);
-        if (Removed is { } removed)
-            foreach (var inst in z.Real)
-                if (Match(inst)) removed(inst);
-        z.Real.RemoveAll(Match);
-        z.Animated.RemoveAll(Match);
-        z.Stand.RemoveAll(Match);
-        z.Unresolved.RemoveAll(Match);
-        z.Parked.RemoveAll(Match);
+        RemoveInstances(z, i => Named(i.Placed.PlacementId) || Named(i.Placed.ParentPlacementId));
         int had = z.Interiors.Length;
         z.Interiors = [.. z.Interiors.Where(v => !Named(v.PlacementId))];
         if (z.Interiors.Length != had) InteriorVersion++;
         z.GateHulls = [.. z.GateHulls.Where(v => !Named(v.PlacementId))];
         z.Ruins = [.. z.Ruins.Where(v => !Named(v.PlacementId))];
+    }
+
+    /// <summary>
+    /// Takes the instances <paramref name="match"/> picks out of a zone.
+    /// </summary>
+    void RemoveInstances(Zone z, Predicate<Instance> match)
+    {
+        if (Removed is { } removed)
+            foreach (var inst in z.Real)
+                if (match(inst)) removed(inst);
+        z.Real.RemoveAll(match);
+        z.Animated.RemoveAll(match);
+        z.Stand.RemoveAll(match);
+        z.Unresolved.RemoveAll(match);
+        z.Parked.RemoveAll(match);
+    }
+
+    /// <summary>
+    /// The zones whose ground skirts are being made again, each with its new ones.
+    /// </summary>
+    readonly Dictionary<ZoneCoordinate, Task<List<PlacedMesh>>> _skirtJobs = [];
+
+    /// <summary>
+    /// Makes the ground skirts (<see cref="GroundSkirts"/>) of <paramref name="zones"/> again, on a worker: the rest of each zone, and the old skirts
+    /// until the new ones are there, stays as it is. With the switch off the old ones go and none come.
+    /// </summary>
+    public void RefreshSkirts(IEnumerable<ZoneCoordinate> zones)
+    {
+        foreach (var zone in zones)
+            _skirtJobs[zone] = GroundSkirts.Enabled
+                ? BackgroundWork.Run(() => objects.BuildZone(zone).Items.FindAll(p => p.Skirt is not null))
+                : Task.FromResult(new List<PlacedMesh>());
+    }
+
+    /// <summary>
+    /// Changes the skirts of the zones whose new ones are made; a zone still laid out, filled or given a runtime building is waited for, as those
+    /// bring skirts of their own.
+    /// </summary>
+    void TakeSkirts()
+    {
+        foreach (var (zone, job) in _skirtJobs.ToArray())
+        {
+            if (!job.IsCompleted || _jobs.ContainsKey(zone) || _fills.Any(f => f.Zone.Coordinate == zone) || _runtimeJobs.Exists(j => j.Zone == zone))
+                continue;
+
+            _skirtJobs.Remove(zone);
+            if (!job.IsCompletedSuccessfully || !_zones.TryGetValue(zone, out var z)) continue;
+
+            RemoveInstances(z, i => i.Placed.Skirt is not null);
+            foreach (var skirt in job.Result) z.AddReal(Make(skirt, stand: false, z));
+        }
     }
 
     /// <summary>
@@ -791,6 +836,7 @@ sealed class ObjectStreamer(WorldObjects objects, ObjectMeshCache meshes) : IDis
     public void Update(Vector3 eye, float range, int maxNew, bool covered = false)
     {
         TakeRuntime();
+        if (_skirtJobs.Count > 0) TakeSkirts();
         int taken = 0;
         foreach (var (coordinate, task) in _jobs.ToArray())
         {

@@ -630,13 +630,13 @@ sealed class WorldObjects : IDisposable
     }
 
     /// <summary>
-    /// Lays out one zone's buildings and map features as the game builds them (docs/formats/zones.md).
+    /// Lays out one zone's buildings and map features as the game builds them (docs/formats/zones.md); without <paramref name="skirts"/>, no ground skirts.
     /// </summary>
-    public ZoneObjects BuildZone(ZoneCoordinate zone)
+    public ZoneObjects BuildZone(ZoneCoordinate zone, bool skirts = true)
     {
         if (_staged is not null) return _staged.GetValueOrDefault(zone) ?? new() { Zone = zone };
         return Lay(zone, BuildingPlacements.Overlay(FixedIn(zone), RuntimeIn(zone)),
-            withFeatures: !TerrainEditLayer.Shared.Maps.ClearsFeatures(zone));
+            withFeatures: !TerrainEditLayer.Shared.Maps.ClearsFeatures(zone), skirts);
     }
 
     /// <summary>
@@ -647,11 +647,11 @@ sealed class WorldObjects : IDisposable
     /// <summary>
     /// Lays placements out into a zone's objects, with the zone's map features when <paramref name="withFeatures"/>; on a worker thread.
     /// </summary>
-    ZoneObjects Lay(ZoneCoordinate zone, IEnumerable<BuildingPlacement> placements, bool withFeatures)
+    ZoneObjects Lay(ZoneCoordinate zone, IEnumerable<BuildingPlacement> placements, bool withFeatures, bool skirts = true)
     {
         var result = new ZoneObjects { Zone = zone };
         var map = _heights!.Value!;
-        var ground = new ZoneGround(map, zone);
+        var ground = skirts && Skirts is not null ? new ZoneGround(map, zone) : null;
         foreach (var b in placements) LayPlacement(result, b, map, ground);
         if (!withFeatures) return result;
         int featureIndex = zone.Y * WorldLayout.ZoneCount + zone.X;
@@ -668,7 +668,7 @@ sealed class WorldObjects : IDisposable
     /// <summary>
     /// Lays one placement into <paramref name="result"/>: a loose item (its one mesh), or a building with its parts, interior, layouts and stand-in.
     /// </summary>
-    void LayPlacement(ZoneObjects result, BuildingPlacement b, TerrainHeightmap map, ZoneGround ground)
+    void LayPlacement(ZoneObjects result, BuildingPlacement b, TerrainHeightmap map, ZoneGround? ground)
     {
         if (b.Position == Vector3.Zero) return;
         if (Database.Find(b.BuildingId) is not { } record)
@@ -719,7 +719,7 @@ sealed class WorldObjects : IDisposable
         var standing = StandingView.Of(b, state, position);
         if (standing.Held)
             for (int k = 0; k < parts.Count; k++) parts[k] = standing.Stamp(parts[k]);
-        else if (!b.Standalone) Skirts?.Add(parts, record, position, ground.HeightAt, () => BoxesAround(b, position, ground));
+        else if (!b.Standalone && ground is not null) Skirts!.Add(parts, record, position, ground.HeightAt, () => BoxesAround(b, position, ground));
 
         var (bottomFloor, topFloor) = WorldObjectLayout.FloorRange(record, parts);
         result.Items.AddRange(parts);

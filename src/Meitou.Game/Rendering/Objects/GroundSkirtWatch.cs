@@ -4,8 +4,8 @@ using Meitou.Data.World;
 namespace Meitou.Game.Rendering.Objects;
 
 /// <summary>
-/// Tells which laid-out zones have ground skirts (<see cref="GroundSkirts"/>) made for another ground or another state of the switch: they are laid out
-/// again. A ground that keeps changing (the level editor's brush) is waited for, so its zones do not flicker under the cursor.
+/// Tells which laid-out zones have ground skirts (<see cref="GroundSkirts"/>) made for another ground or another state of the switch: theirs are made
+/// again. A ground that keeps changing (the level editor's brush) is waited for.
 /// </summary>
 sealed class GroundSkirtWatch
 {
@@ -35,7 +35,7 @@ sealed class GroundSkirtWatch
     long _since;
 
     /// <summary>
-    /// Those of <paramref name="zones"/> (asked only when something changed) to lay out again now.
+    /// Those of <paramref name="zones"/> (asked only when something changed) to make the skirts of again now.
     /// </summary>
     public IReadOnlyList<ZoneCoordinate> Stale(Func<IReadOnlyCollection<ZoneCoordinate>> zones)
     {

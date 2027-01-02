@@ -1042,7 +1042,8 @@ sealed unsafe class ObjectMeshCache(IGpuContext gpuContext, AssetLocator assets,
             Top = max.Y,
             Min = min,
             Max = max,
-            Curve = LodCurve.Of([0f]),
+            Curve = LodCurve.Of([0f]).With([]),
+            FileNear = [],   // no level of a file to measure, or the cache would decode it again and again
         };
         PackParts(result, keep);
         return result;
