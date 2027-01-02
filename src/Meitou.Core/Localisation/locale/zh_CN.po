@@ -17520,8 +17520,14 @@ msgstr "正在生成导航网格，您的角色暂时处于休眠状态，请稍
 msgid "Gizmo axis"
 msgstr "操作轴方向"
 
-msgid "Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."
-msgstr "用逗号分隔 0–3 级的每日费用。氏族模式另收扩张费和建站费。输入 0 可取消所有前哨站费用。"
+msgid "Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."
+msgstr "用逗号分隔 0–3 级的每日费用。氏族模式另收扩张附加费。输入 0 可取消所有前哨站费用。"
+
+msgid "Outpost founding fees"
+msgstr "前哨站建站费"
+
+msgid "One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."
+msgstr "按现有前哨站数量收取的一次性建站费（第1、2、3、4座及以后），用逗号分隔。输入 0 仅取消建站费。"
 
 msgid "Offline upkeep"
 msgstr "离线维护费"

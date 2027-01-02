@@ -1142,8 +1142,9 @@ public static class HubProtocol
     /// Version 181 adds <see cref="Construction.SetKeepMercenaries"/> and the owning faction's guard counts, rate and renewal choice in Plots.
     /// Version 182 adds the host's rules for wildlife grudges (<see cref="Meitou.Simulation.Session.WorldRules.WildlifeGrudgesFix"/>) and rocks
     /// buildings stand in (<see cref="Meitou.Simulation.Session.WorldRules.BuiltRocksFix"/>).
+    /// Version 183 adds the host's outpost founding fee schedule (<see cref="Meitou.Simulation.Session.WorldRules.OutpostFounding"/>).
     /// </summary>
-    public const int Version = 182;
+    public const int Version = 183;
 
     /// <summary>
     /// A different player already uses this exact name on the dedicated server.

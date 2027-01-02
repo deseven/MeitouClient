@@ -20,15 +20,32 @@ public sealed record OutpostPrices(int Tier0, int Tier1, int Tier2, int Tier3)
     internal const int ExpansionStep = 1000;
 
     /// <summary>
-    /// Price of founding another outpost given the number the clan already has.
+    /// Default founding fees by the number of outposts the clan already has (1st, 2nd, 3rd, 4th and later).
     /// </summary>
-    internal static int Founding(int existing) => existing switch
+    internal static readonly OutpostPrices FoundingFees = new(25000, 100000, 250000, 500000);
+
+    /// <summary>
+    /// Price of founding another outpost given the number the clan already has, from this schedule.
+    /// </summary>
+    internal int Founding(int existing) => existing switch
     {
-        0 => 25000,
-        1 => 100000,
-        2 => 250000,
-        _ => 500000,
+        0 => Tier0,
+        1 => Tier1,
+        2 => Tier2,
+        _ => Tier3,
     };
+
+    /// <summary>
+    /// The founding fee schedule in force: the server's <c>--outpost-founding</c> when set, else <see cref="FoundingFees"/>.
+    /// Null when outpost charges or founding fees are disabled.
+    /// </summary>
+    internal static OutpostPrices? FoundingFor(World world)
+    {
+        if (For(world) is null) return null;
+
+        var founding = world.Settings.Server?.OutpostFounding ?? FoundingFees;
+        return founding is { Tier0: 0, Tier1: 0, Tier2: 0, Tier3: 0 } ? null : founding;
+    }
 
     /// <summary>
     /// Explicit schedules override the game mode. Null means no outpost charges.

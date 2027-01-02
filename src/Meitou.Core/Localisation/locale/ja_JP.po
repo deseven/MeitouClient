@@ -16722,8 +16722,14 @@ msgstr "ナビメッシュを構築しているため、キャラクターは一
 msgid "Gizmo axis"
 msgstr "ギズモ軸"
 
-msgid "Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."
-msgstr "レベル0～3の1日あたりの料金をカンマで区切って入力します。クランでは拡張料と設立費もかかります。0で前哨基地の全料金を無効にします。"
+msgid "Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."
+msgstr "レベル0～3の1日あたりの料金をカンマで区切って入力します。クランでは拡張料もかかります。0で前哨基地の全料金を無効にします。"
+
+msgid "Outpost founding fees"
+msgstr "前哨基地の設立費"
+
+msgid "One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."
+msgstr "既存の前哨基地数ごとの一回限りの設立費（1つ目、2つ目、3つ目、4つ目以降）をカンマで区切って入力します。0で設立費のみを無効にします。"
 
 msgid "Offline upkeep"
 msgstr "オフライン中の維持費"

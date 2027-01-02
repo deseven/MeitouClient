@@ -16730,8 +16730,14 @@ msgstr "Tu personaje está inactivo mientras se construye el navmesh. Espera un 
 msgid "Gizmo axis"
 msgstr "Eje del gizmo"
 
-msgid "Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."
-msgstr "Precios diarios por nivel (0-3), separados por comas. En Clanes se cobra también por expansión y fundación. Usa 0 para desactivar todos los costes de los puestos avanzados."
+msgid "Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."
+msgstr "Precios diarios por nivel (0-3), separados por comas. En Clanes se añade un recargo por expansión. Usa 0 para desactivar todos los costes de los puestos avanzados."
+
+msgid "Outpost founding fees"
+msgstr "Tasas de fundación de puestos"
+
+msgid "One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."
+msgstr "Tasas únicas de fundación según el número de puestos existentes (1.º, 2.º, 3.º, 4.º y siguientes), separadas por comas. Usa 0 para desactivar solo las tasas de fundación."
 
 msgid "Offline upkeep"
 msgstr "Mantenimiento sin conexión"

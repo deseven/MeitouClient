@@ -16726,8 +16726,14 @@ msgstr "Ваш персонаж призупинений, поки будуєт�
 msgid "Gizmo axis"
 msgstr "Вісь маніпулятора"
 
-msgid "Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."
-msgstr "Добові ставки для рівнів 0–3 через кому. У режимі кланів також стягується плата за розширення й заснування. Введіть 0, щоб вимкнути всі збори за аванпости."
+msgid "Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."
+msgstr "Добові ставки для рівнів 0–3 через кому. У режимі кланів також стягується надбавка за розширення. Введіть 0, щоб вимкнути всі збори за аванпости."
+
+msgid "Outpost founding fees"
+msgstr "Плата за заснування аванпосту"
+
+msgid "One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."
+msgstr "Разова плата за заснування за кількістю наявних аванпостів (1-й, 2-й, 3-й, 4-й і далі) через кому. Введіть 0, щоб вимкнути лише плату за заснування."
 
 msgid "Offline upkeep"
 msgstr "Утримання не в мережі"

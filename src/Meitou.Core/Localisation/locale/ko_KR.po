@@ -16722,8 +16722,14 @@ msgstr "내비메시를 생성하는 동안 캐릭터가 대기 상태입니다.
 msgid "Gizmo axis"
 msgstr "기즈모 축"
 
-msgid "Daily tier prices (0-3), comma-separated. Clans adds expansion and founding fees. Enter 0 to disable all outpost fees."
-msgstr "0~3단계의 하루 요금을 쉼표로 구분해 입력하세요. 클랜 모드에서는 확장 및 건설 비용이 추가됩니다. 0을 입력하면 전초기지 비용이 모두 해제됩니다."
+msgid "Daily tier prices (0-3), comma-separated. Clans adds an expansion surcharge. Enter 0 to disable all outpost fees."
+msgstr "0~3단계의 하루 요금을 쉼표로 구분해 입력하세요. 클랜 모드에서는 확장 추가 요금이 붙습니다. 0을 입력하면 전초기지 비용이 모두 해제됩니다."
+
+msgid "Outpost founding fees"
+msgstr "전초기지 설립 비용"
+
+msgid "One-time founding fees by existing outpost count (1st, 2nd, 3rd, 4th and later), comma-separated. Enter 0 to disable founding fees only."
+msgstr "기존 전초기지 수에 따른 일회성 설립 비용(1번째, 2번째, 3번째, 4번째 이후)을 쉼표로 구분해 입력하세요. 0을 입력하면 설립 비용만 해제됩니다."
 
 msgid "Offline upkeep"
 msgstr "오프라인 유지비"

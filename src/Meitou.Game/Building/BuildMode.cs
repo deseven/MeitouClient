@@ -2494,7 +2494,9 @@ sealed class BuildMode(PlayerInterface player)
     void SubmitQueue(OutpostQuote? accepted)
     {
         var snapshot = player.Session.CurrentSnapshot;
-        bool priced = snapshot.Rules.OutpostUpkeep is not null && snapshot.Viewer.Mode == Simulation.Player.PlayerMode.FreeClans;
+        bool priced = snapshot.Rules.OutpostUpkeep is not null
+            && snapshot.Rules.OutpostFounding is not null
+            && snapshot.Viewer.Mode == Simulation.Player.PlayerMode.FreeClans;
         long request = priced ? Random.Shared.NextInt64(1, long.MaxValue) : 0;
         if (priced) _awaitingQuote = (request, [.. BuildQueue]);
 

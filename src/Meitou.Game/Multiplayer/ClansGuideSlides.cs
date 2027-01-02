@@ -127,12 +127,17 @@ static class ClansGuideSlides
         long daily = prices.Daily(3, 4, PlayerMode.FreeClans);
         for (int i = 0; i < 4; i++) daily += prices.Daily(0, i, PlayerMode.FreeClans);
 
-        string founding = Loc.Tr("Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats.",
-            OutpostPrices.Founding(0), OutpostPrices.Founding(1), OutpostPrices.Founding(2), OutpostPrices.Founding(3));
+        var lines = new List<string>(4);
+        if (rules.OutpostFounding is { } founding)
+        {
+            lines.Add(Loc.Tr("Founding fees (1st/2nd/3rd/4th and later): {1,num}/{2,num}/{3,num}/{4,num} cats.",
+                founding.Founding(0), founding.Founding(1), founding.Founding(2), founding.Founding(3)));
+        }
 
-        return string.Join("\n", founding, Ui.UpkeepEstimate.Schedule(prices),
-            Loc.Tr("By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."),
-            Loc.Tr("Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger.", daily));
+        lines.Add(Ui.UpkeepEstimate.Schedule(prices));
+        lines.Add(Loc.Tr("By default, upkeep is due at midnight each in-game day. If your whole clan is offline, you pay nothing and owe nothing later."));
+        lines.Add(Loc.Tr("Four tier 0 outposts and one tier 3 cost {1,num} cats/day before guard wages. See Plots → Fee ledger.", daily));
+        return string.Join("\n", lines);
     }
 
     #endregion
