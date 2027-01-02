@@ -875,7 +875,8 @@ How a building gets selected: [ui-input](ui-input.md#building-picking-and-select
     where the levels count for every player and both UIs show them): a complete
     storage of the player's gets `Put priority:` and `Take priority:` buttons (width 0.4)
     naming its [storage priority](../modding.md) level (Forbidden in BadBright, above Normal in Good); a click raises the level, a right-click
-    or Shift+click lowers it, each wrapping (`General_Click`; `SetStoragePriority`).
+    or Shift+click lowers it, each wrapping (`General_Click`; `SetStoragePriority`). **Observed** in `BuildingSelection`: the tooltips explain that
+    Ditch items follows Put priority and can still use other storage or machines when this storage is Forbidden.
   - Meitou's addition, not in the original: a building the player built and owns gets a `Rename` button (Main) after Dismantle. It opens the message box
     titled RENAME with a text box (at most 40 characters) holding the building's name; RENAME sends `RenameSite`, Cancel or Esc changes nothing.
     The name, trimmed and without control characters, replaces the record's name in the panel title, the context menu and inventory titles and

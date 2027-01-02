@@ -6083,13 +6083,11 @@ msgstr "Приоритет закладки:"
 msgid "Take priority:"
 msgstr "Приоритет выдачи:"
 
-#. machine-translated
-msgid "Haulers and workers put things into the storage of the highest put priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Носильщики и рабочие сначала кладут вещи в хранилище с наивысшим приоритетом закладки, при равенстве — в ближайшее. Запрещено: никогда. Щелчок повышает, правый щелчок или Shift+щелчок понижает."
+msgid "Workers prefer the highest put priority, then the nearest destination. {1} follows this rule. Forbidden skips this storage but allows other storage and machines. Click to raise, right-click or Shift+click to lower."
+msgstr "Рабочие выбирают место с наивысшим приоритетом закладки, а при равном приоритете выбирают ближайшее. Это относится и к настройке «{1}». «Запрещено» исключает только это хранилище. Другие хранилища и станки остаются доступны. Щелчок повышает приоритет, правый щелчок или Shift+щелчок понижает."
 
-#. machine-translated
-msgid "Workers and builders take things from the storage of the highest take priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Рабочие и строители сначала берут вещи из хранилища с наивысшим приоритетом выдачи, при равенстве — из ближайшего. Запрещено: никогда. Щелчок повышает, правый щелчок или Shift+щелчок понижает."
+msgid "Workers and builders prefer the highest take priority, then the nearest storage. Forbidden blocks automatic pickup here. {1} uses put priority. Click to raise, right-click or Shift+click to lower."
+msgstr "Рабочие и строители выбирают хранилище с наивысшим приоритетом выдачи, а при равном приоритете выбирают ближайшее. «Запрещено» отключает автоматическую выдачу отсюда. Для «{1}» действует приоритет закладки. Щелчок повышает приоритет, правый щелчок или Shift+щелчок понижает."
 
 #. machine-translated
 msgid "Forbidden"

@@ -6080,13 +6080,11 @@ msgstr "Prioridad de depósito:"
 msgid "Take priority:"
 msgstr "Prioridad de retirada:"
 
-#. machine-translated
-msgid "Haulers and workers put things into the storage of the highest put priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Los porteadores y trabajadores guardan las cosas primero en el almacén con mayor prioridad de depósito y, a igualdad, en el más cercano. Prohibido: nunca. Clic para subir, clic derecho o Mayús+clic para bajar."
+msgid "Workers prefer the highest put priority, then the nearest destination. {1} follows this rule. Forbidden skips this storage but allows other storage and machines. Click to raise, right-click or Shift+click to lower."
+msgstr "Los trabajadores eligen el destino con mayor prioridad de depósito y, en caso de empate, el más cercano. «{1}» sigue la misma regla. «Prohibido» excluye solo este almacén. Pueden seguir usando otros almacenes y máquinas. Clic para subir, clic derecho o Mayús+clic para bajar."
 
-#. machine-translated
-msgid "Workers and builders take things from the storage of the highest take priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Los trabajadores y constructores toman las cosas primero del almacén con mayor prioridad de retirada y, a igualdad, del más cercano. Prohibido: nunca. Clic para subir, clic derecho o Mayús+clic para bajar."
+msgid "Workers and builders prefer the highest take priority, then the nearest storage. Forbidden blocks automatic pickup here. {1} uses put priority. Click to raise, right-click or Shift+click to lower."
+msgstr "Los trabajadores y constructores eligen el almacén con mayor prioridad de retirada y, en caso de empate, el más cercano. «Prohibido» impide la retirada automática de este almacén. «{1}» usa la prioridad de depósito. Clic para subir, clic derecho o Mayús+clic para bajar."
 
 #. machine-translated
 msgid "Forbidden"

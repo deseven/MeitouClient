@@ -6061,13 +6061,11 @@ msgstr "Пріоритет складання:"
 msgid "Take priority:"
 msgstr "Пріоритет узяття:"
 
-#. machine-translated
-msgid "Haulers and workers put things into the storage of the highest put priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Носії й робітники кладуть речі спершу в сховище з найвищим пріоритетом складання, з рівних у найближче. Заборонено: ніколи. Клацніть, щоб підвищити, правий клік або Shift+клік, щоб знизити."
+msgid "Workers prefer the highest put priority, then the nearest destination. {1} follows this rule. Forbidden skips this storage but allows other storage and machines. Click to raise, right-click or Shift+click to lower."
+msgstr "Робітники обирають місце з найвищим пріоритетом складання, а за однакового пріоритету обирають найближче. Це правило діє і для «{1}». «Заборонено» виключає лише це сховище. Інші сховища й верстати залишаються доступними. Клацніть, щоб підвищити, клацніть правою кнопкою або з Shift, щоб знизити."
 
-#. machine-translated
-msgid "Workers and builders take things from the storage of the highest take priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "Робітники й будівельники беруть речі спершу зі сховища з найвищим пріоритетом узяття, з рівних із найближчого. Заборонено: ніколи. Клацніть, щоб підвищити, правий клік або Shift+клік, щоб знизити."
+msgid "Workers and builders prefer the highest take priority, then the nearest storage. Forbidden blocks automatic pickup here. {1} uses put priority. Click to raise, right-click or Shift+click to lower."
+msgstr "Робітники й будівельники обирають сховище з найвищим пріоритетом узяття, а за однакового пріоритету обирають найближче. «Заборонено» блокує автоматичне взяття речей звідси. Для «{1}» діє пріоритет складання. Клацніть, щоб підвищити, клацніть правою кнопкою або з Shift, щоб знизити."
 
 #. machine-translated
 msgid "Forbidden"

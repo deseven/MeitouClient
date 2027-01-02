@@ -976,12 +976,16 @@ sealed class BuildingSelection(PlayerInterface player)
     /// <summary>
     /// The Put priority button's tooltip.
     /// </summary>
-    static string PutTip => Loc.Tr("Haulers and workers put things into the storage of the highest put priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower.");
+    static string PutTip => Loc.Tr("Workers prefer the highest put priority, then the nearest destination. {1} follows this rule. "
+        + "Forbidden skips this storage but allows other storage and machines. Click to raise, right-click or Shift+click to lower.",
+        Loc.Tr("Ditch items"));
 
     /// <summary>
     /// The Take priority button's tooltip.
     /// </summary>
-    static string TakeTip => Loc.Tr("Workers and builders take things from the storage of the highest take priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower.");
+    static string TakeTip => Loc.Tr("Workers and builders prefer the highest take priority, then the nearest storage. "
+        + "Forbidden blocks automatic pickup here. {1} uses put priority. Click to raise, right-click or Shift+click to lower.",
+        Loc.Tr("Ditch items"));
 
     /// <summary>
     /// One priority button line: the level's name, coloured bad for Forbidden, good above Normal.

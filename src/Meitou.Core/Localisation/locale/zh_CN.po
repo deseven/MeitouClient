@@ -6907,13 +6907,11 @@ msgstr "存放优先级："
 msgid "Take priority:"
 msgstr "取用优先级："
 
-#. machine-translated
-msgid "Haulers and workers put things into the storage of the highest put priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "搬运工和工人会先把物品放进存放优先级最高的储物处，优先级相同时放进最近的。禁止：从不使用。单击提高，右键单击或Shift+单击降低。"
+msgid "Workers prefer the highest put priority, then the nearest destination. {1} follows this rule. Forbidden skips this storage but allows other storage and machines. Click to raise, right-click or Shift+click to lower."
+msgstr "工人优先选择存放优先级最高的地点，优先级相同时选择最近的地点。“{1}”也遵循此规则。设为“禁止”只会排除这个储物处，工人仍可把物品放进其他储物处或机器。单击提高，右键单击或 Shift+单击降低。"
 
-#. machine-translated
-msgid "Workers and builders take things from the storage of the highest take priority first, the nearest among equals. Forbidden: never. Click to raise, right-click or Shift+click to lower."
-msgstr "工人和建造者会先从取用优先级最高的储物处取物品，优先级相同时从最近的取。禁止：从不使用。单击提高，右键单击或Shift+单击降低。"
+msgid "Workers and builders prefer the highest take priority, then the nearest storage. Forbidden blocks automatic pickup here. {1} uses put priority. Click to raise, right-click or Shift+click to lower."
+msgstr "工人和建造者优先选择取用优先级最高的储物处，优先级相同时选择最近的储物处。设为“禁止”会阻止工人和建造者从这里自动取物。“{1}”使用存放优先级。单击提高，右键单击或 Shift+单击降低。"
 
 #. machine-translated
 msgid "Forbidden"
