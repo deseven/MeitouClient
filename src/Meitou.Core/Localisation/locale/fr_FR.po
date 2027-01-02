@@ -6295,6 +6295,12 @@ msgstr "Les soigneurs se répartissent les patients"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "Au plus deux soigneurs PNJ soignent en même temps un même blessé, pour que les gardes ne s'entassent pas tous autour d'un prisonnier. Dans le jeu, toute une escouade de gardes peut s'agenouiller autour de la même cage."
 
+msgid "No wars with wildlife"
+msgstr "Pas de guerre avec la faune"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "Les bandits, les villes et les autres factions n'entrent plus en guerre contre les animaux sauvages parce que quelques-uns se sont battus, et les guerres de ce genre dans votre sauvegarde prennent fin."
+
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "Les dormeurs restent au lit"

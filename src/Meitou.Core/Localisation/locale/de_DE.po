@@ -6289,6 +6289,12 @@ msgstr "Sanitäter teilen sich die Patienten auf"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "Höchstens zwei NPC-Sanitäter versorgen gleichzeitig einen Verwundeten, damit sich nicht alle Wachen um einen Gefangenen drängen. Im Spiel kann ein ganzer Wachtrupp um denselben Käfig knien."
 
+msgid "No wars with wildlife"
+msgstr "Keine Kriege mit Wildtieren"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "Banditen, Städte und andere Fraktionen führen keinen Krieg mehr gegen wilde Tiere, nur weil ein paar von ihnen aneinandergeraten sind, und solche Kriege in deinem Spielstand enden."
+
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "Schläfer bleiben im Bett"

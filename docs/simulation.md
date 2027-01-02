@@ -4445,7 +4445,7 @@ towards the doer's for any two factions ([deeds](game/factions-squads-towns.md))
 empties it. Engine rule (`PlayerRelations.Fixed`): while both factions are no human's (neither the player's nor a clan), nothing the game does
 changes their relation or their war flag: deeds (`Event`), a witnessed crime and dialogue's `change relations` (`Add`), DECLARE_WAR and END_WAR.
 They keep the values of the data or the save. Relations with a human faction change as ever, and the operator's own change (RCON `relation`,
-the debug menu: cause `Debug`) still applies. A single player's world has no such rule.
+the debug menu: cause `Debug`; the "No wars with wildlife" fix: cause `Setting`) still applies. A single player's world has no such rule.
 
 ### Resident NPCs stay out of town guard fights (Meitou only)
 

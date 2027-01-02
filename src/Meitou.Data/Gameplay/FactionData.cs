@@ -139,6 +139,13 @@ public sealed record FactionData
     public bool NotReal { get; init; }
 
     /// <summary>
+    /// A name for wild animals: squads of animals and none with a person in it (<see cref="LoadAll"/>, <b>Engine</b>; the game has no such mark, and
+    /// its <see cref="NotReal"/> holds for slaves, vagrants and ruins too). In the base data: Wildlife, Herbivore, Wolves, Crabs, Spiders and the
+    /// like.
+    /// </summary>
+    public bool Wildlife { get; init; }
+
+    /// <summary>
     /// <c>offers bounties</c>: the faction books crimes as bounties even if it is not law enforcement (<see cref="BooksBounties"/>).
     /// </summary>
     public bool OffersBounties { get; init; }
@@ -305,7 +312,41 @@ public sealed record FactionData
     }
 
     /// <summary>
-    /// Every FACTION record of the database, in the database's order.
+    /// Every FACTION record of the database, in the database's order, with <see cref="Wildlife"/> told from the squads: a template counts for its own
+    /// <c>faction</c>, one without for the factions that list it.
     /// </summary>
-    public static List<FactionData> LoadAll(GameDatabase db) => [.. db.OfType(FcsRecordType.Faction).Select(From)];
+    public static List<FactionData> LoadAll(GameDatabase db)
+    {
+        List<FactionData> factions = [.. db.OfType(FcsRecordType.Faction).Select(From)];
+        var templates = new Dictionary<string, SquadTemplate>(StringComparer.Ordinal);
+        foreach (var t in SquadTemplate.LoadAll(db)) templates.TryAdd(t.Id, t);
+
+        HashSet<string> animals = new(StringComparer.Ordinal), people = new(StringComparer.Ordinal);
+        void Count(string faction, SquadTemplate t)
+        {
+            foreach (var link in t.Members)
+            {
+                if (db.Find(link.Id) is not { } member) continue;
+
+                if (member.Type == FcsRecordType.AnimalCharacter) animals.Add(faction);
+                else if (member.Type == FcsRecordType.Character) people.Add(faction);
+            }
+        }
+
+        foreach (var t in templates.Values)
+        {
+            if (t.Faction is { } own) Count(own, t);
+        }
+
+        foreach (var f in factions)
+        {
+            RecordLink[] listed = [.. f.Squads, .. f.SquadDefault, .. f.SpecialSquads, .. f.Residents, .. f.BarSquads, .. f.DefaultResident];
+            foreach (var link in listed)
+            {
+                if (templates.TryGetValue(link.Id, out var t) && t.Faction is null) Count(f.Id, t);
+            }
+        }
+
+        return [.. factions.Select(f => animals.Contains(f.Id) && !people.Contains(f.Id) ? f with { Wildlife = true } : f)];
+    }
 }

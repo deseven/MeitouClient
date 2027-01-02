@@ -30,7 +30,7 @@ public static class PlayerRelations
     public static void Event(
         World world, FactionRelations relations, int a, int b, RelationEventKind kind, float x, CharacterId doer, CharacterId victim)
     {
-        if (Fixed(world, relations, a, b)) return;
+        if (Fixed(world, relations, a, b) || world.WildlifeGrudgesFix && Wild(relations, a, b)) return;
 
         var (before, after) = relations.Event(a, b, kind, x);
         if (before == after) return;
@@ -51,8 +51,8 @@ public static class PlayerRelations
     /// </summary>
     public static void Add(World world, FactionRelations relations, int a, int b, float delta, RelationCause cause, string? log = null)
     {
-        // The operator's own change (RCON relation, the debug menu) is no part of the game's.
-        if (cause.Type != RelationCauseType.Debug && Fixed(world, relations, a, b)) return;
+        // The operator's own change (RCON relation, the debug menu, a Fixes setting) is no part of the game's.
+        if (cause.Type is not (RelationCauseType.Debug or RelationCauseType.Setting) && Fixed(world, relations, a, b)) return;
 
         var (before, after) = relations.Add(a, b, delta);
         if (before == after) return;
@@ -106,6 +106,38 @@ public static class PlayerRelations
         world.FixedNpcRelations && !relations.IsHuman(a) && !relations.IsHuman(b);
 
     /// <summary>
+    /// Whether <paramref name="b"/> is a name for wild animals (<see cref="FactionData.Wildlife"/>), which nobody leads, and neither faction a
+    /// human's: with <see cref="World.WildlifeGrudgesFix"/> (Meitou fix) <paramref name="a"/> bears it no grudge.
+    /// </summary>
+    static bool Wild(FactionRelations relations, int a, int b) =>
+        !relations.IsHuman(a) && !relations.IsHuman(b) && relations.FactionOf(b) is { Wildlife: true };
+
+    /// <summary>
+    /// Each tick: when <see cref="World.WildlifeGrudgesFix"/> was turned on, or a save was loaded with it on, every relation with such a faction
+    /// that lies below its start goes back to it (<see cref="FactionRelations.Start"/>).
+    /// </summary>
+    internal static void StepWildlife(World world, FactionRelations relations)
+    {
+        if (world.WildlifeGrudgesForgotten == world.WildlifeGrudgesFix) return;
+
+        world.WildlifeGrudgesForgotten = world.WildlifeGrudgesFix;
+        if (!world.WildlifeGrudgesFix) return;
+
+        for (int a = 0; a < relations.Count; a++)
+        {
+            for (int b = 0; b < relations.Count; b++)
+            {
+                if (a == b || !Wild(relations, a, b)) continue;
+
+                float start = relations.Start(a, b), now = relations.Get(a, b);
+                if (now >= start) continue;
+
+                Add(world, relations, a, b, start - now, new(RelationCauseType.Setting));
+            }
+        }
+    }
+
+    /// <summary>
     /// The event log's line of a relation change (<see cref="EventLog"/>): faction <paramref name="a"/>'s relation with <paramref name="b"/>, before
     /// and after, with the cause (a blow's or a bandage's is logged only when it crosses the hostile or the ally line, <see cref="Event"/>).
     /// </summary>
@@ -130,6 +162,7 @@ public static class PlayerRelations
         RelationCauseType.Dialogue => "a dialogue line",
         RelationCauseType.WarDeclared => "war declared (dialogue)",
         RelationCauseType.WarEnded => "war ended (dialogue)",
+        RelationCauseType.Setting => "no wars with wildlife (Fixes settings)",
         _ => "a change",
     };
 

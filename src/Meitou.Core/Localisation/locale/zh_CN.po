@@ -7122,6 +7122,12 @@ msgstr "医疗兵分配病人"
 msgid "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner."
 msgstr "同一名伤员同时最多由两名NPC医疗兵治疗，守卫就不会全部围在一个囚犯身边。原版游戏中，一整队守卫可能围着同一个笼子跪下。"
 
+msgid "No wars with wildlife"
+msgstr "不与野生动物开战"
+
+msgid "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your save end."
+msgstr "强盗、城镇和其他派系不会再因为少数成员与野生动物发生冲突就与其开战，存档中已有的这类战争也会结束。"
+
 #. machine-translated
 msgid "Sleepers stay in bed"
 msgstr "睡觉者留在床上"

@@ -1339,6 +1339,11 @@ sealed class GamePages(SettingsMenu menu)
             "Limits NPC medics to two per wounded patient so an entire squad of guards doesn't pile around a single prisoner.",
             Toggle: new("Medics share out patients", () => menu.WorldConfig.FixMedicsPerPatient,
                 v => menu.SetWorldSwitch(WorldSwitch.MedicsPerPatient, v), Remaster: true, OnOff: true)));
+        result.Add(new("No wars with wildlife",
+            "Bandits, towns and other factions no longer go to war with wild animals because a few of them got into a fight, and such wars in your "
+                + "save end.",
+            Toggle: new("No wars with wildlife", () => menu.WorldConfig.FixWildlifeGrudges,
+                v => menu.SetWorldSwitch(WorldSwitch.WildlifeGrudges, v), Remaster: true, OnOff: true)));
     }
 
     /// <summary>
