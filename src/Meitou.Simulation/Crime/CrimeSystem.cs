@@ -899,11 +899,6 @@ public sealed partial class CrimeSystem(FactionRelations relations, CrimeSetting
         {
             p.Witnessed = true;
             Note(world, CrimeEventKind.Witnessed, culprit, p.Code, wf, 0, witness);
-            // The loot already says "was seen looting".
-            if (c.IsPlayer && p.Code != CrimeCode.Looting)
-            {
-                world.PostAbout(c, Loc.Tr("{1} has been caught committing {2}!", world.ShownName(c, ShownPlace.Notice), CrimeTable.Name(p.Code)));
-            }
         }
         // The original fires the event on every reacting run, whoever the culprit (docs/game/dialogue.md "Witnesses"). Meitou fires it once per
         // witness and crime, so every witness of any kind gets its line, not only the police, and the victim's guards that see the crime after

@@ -97,7 +97,7 @@ Addresses are `kenshi_x64.exe` (1.0.68).
   and rules as the game's catalog, exact lookups, English msgids; the launcher reads the built-in and Kenshi folder files for its own labels.
   Settings rows measure the active font's wrapped label and hint and grow to fit. A text the code builds with a value in it
   keeps the English sentence as its msgid with the game's `{1}`, `{2}` placeholders (`LauncherText.Translate("Version {1} for {2}.", …)`), so
-  the catalog matches it and a translation may reorder the holes. Game and simulation messages do the same (`Loc.Tr("{1} is arresting {2}!", …)`). A
+  the catalog matches it and a translation may reorder the holes. Game and simulation messages do the same (`Loc.Tr("{1} put {2} on {3}", …)`). A
   character's line in a message ("name: line", `LockSystem.Say`) keeps the line as its own game msgid ("Pick failed") inside a `{1}: {2}` frame,
   so every language with a game catalogue translates the line. A Meitou entry cannot override a game msgid (the game's catalog is asked first).
   Where the game's sense is wrong, the code asks under a `msgctxt` (`Loc.TrIn`; without a context entry it falls back to `Tr`): the load notice
