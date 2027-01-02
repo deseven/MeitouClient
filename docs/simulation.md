@@ -324,7 +324,9 @@ present player commands its squad (`ClanMembership.Attended`; seat 0 never count
 names still belonging to the faction, [Ownership and leadership](#ownership-and-leadership)) while none of them is connected, the owner counting only for a squad of their own (it holds a living character they brought or had before
 anyone joined, and they have not stepped back from it, `IsOwnersOwn`), so ticking a member who is offline never takes the owner's own characters away; a squad of recruits alone goes with its delegates; any other squad
 (including one whose list names only former members) while no connected seat of the faction may control it (every seat for an open squad, the owner alone for one denied
-to all). At server load (`DepartOnLoad`, before tick 1, after `CarrySystem.RestoreSavedLinks` resolves loaded saved carry links so a carrier drops a carried player before both depart), every unattended living character that is not carried or imprisoned leaves the world immediately regardless of
+to all). At server load, `SaveLoader.LoadCarriedCorpses` loads a mutually linked NPC corpse with its player carrier, splitting it from its
+unloaded platoon so it stays on the shoulder even if nobody visits that zone. `CarrySystem.RestoreSavedLinks` resolves loaded pairs before
+`DepartOnLoad`. Before tick 1, every unattended living character that is not carried or imprisoned leaves the world immediately regardless of
 combat state or nearby enemies, so offline players' squads never wake zones or face attacks after a restart or crash. On client disconnect (`HubInbound.LeaveSeat` ->
 `World.DepartOffline`) and at each population check, an unattended character leaves immediately once it is not carried, imprisoned or in a fight (`CharacterCold.InCombat`),
 its combat logout timer (`ServerScaling.LogoutSeconds`, 60 game seconds from leaving combat or being directly fought/targeted) has expired, no awake character of another
@@ -337,6 +339,8 @@ once as the dialog opens (`LeaveCheck`, `IServerJoin.CharactersStayOnLeave`) fro
 it was not sent (away from the camera) or a fight before it connected is not counted. Leaving, a character gets out of bed and drops a carried player from another faction or squad. A carried NPC or same-squad player character
 leaves and returns on its shoulder. A reciprocal NPC carry also follows the carrier's offline freeze. The suspended NPC keeps its squad loaded
 so storage cannot discard its membership. No seat selects a departed character.
+**Verified** on a local co-op server at the Hub. After 70 seconds offline and another save and restart, a dead Mercenary still rode on
+the player's shoulder (position and carried weight over TCP).
 A departed character (`CharacterCold.Departed`) stays in the table and its squad, is suspended every tick as a held clan's
 (`OfflineProtection`: nothing reaches, targets or ages it, and it asks for no zones) and is in no snapshot or squad view; it still counts for its
 faction's character cap. For departed characters and those suspended by `freezeOffline`, the knockout timer alone counts down in simulation seconds.

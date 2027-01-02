@@ -149,6 +149,9 @@ public static class SaveLoader
         TownTwins.Make(world, data);   // the twins the save does not hold, and the place of those it does
         Construction.TownRefit.SizeTwins(world, data);
         LoadPlatoons(world, save, data, options, loaded, playerIndex, races, parts, bySource, assembly, context);
+        if (world.Settings.Server is not null && world.SystemOf<Carrying.CarrySystem>() is not null)
+            LoadCarriedCorpses(world, data, loaded, context, assembly, races, parts);
+
         ChristmasOutfitSave.Restore(world, bySource);
         LinkSlavePlatoons(world, context);
 
@@ -165,9 +168,7 @@ public static class SaveLoader
 
         RestoreSelection(world, camera, handles, bySource, playerIndex);
 
-        // On a server no remote seat is connected at load: resolve saved carry links among loaded characters first so a carrier drops a carried
-        // player before both depart (otherwise their unresolved handles stay pending and warp the carried player back when both later log in), then
-        // unload unattended human characters immediately before tick 1 so offline players' squads never wake zones or face attacks after a restart.
+        // Resolve carries before the offline check so each carrier keeps its own load and drops players from other squads before tick 1.
         if (world.Settings.Server is not null)
         {
             world.SystemOf<Carrying.CarrySystem>()?.RestoreSavedLinks(world);
@@ -873,11 +874,8 @@ public static class SaveLoader
             var id = SavedCharacters.Make(world, p, platoon.Name, squad, playerIndex, playerIndex, true, sc.Position, SaveRotation.YawOf(sc.Rotation),
                 CharacterTask.Idle, SpeedMode.Free,
                 data, assembly, context, null, loaded.Notes);
-            bool formerUnique = world.Characters.Cold(id.Slot) is { FormerUnique: true };
-            if (!formerUnique && UniqueCharacters.IsUnique(data.Db.Find(p.Source.RecordId))) world.Uniques.Bind(p.Source.RecordId, id);
-            squad.Members.Add(id);
+            context.RegisterCharacter(world, data, squad, sc, id);
             bySource[sc] = id;
-            context.Spawned[(sc.Handle.C, sc.Handle.I)] = id;
             loaded.Characters.Add(id);
             spawned.Add((platoon.Name, sc.Handle.I));
 
@@ -895,6 +893,62 @@ public static class SaveLoader
         world.Squads.Add(squad);
         platoons.Add(new LoadedPlatoon(platoon, squad));
         if (!platoon.Handle.IsNull) context.PlayerSquads.TryAdd((platoon.Handle.C, platoon.Handle.Cs), squad.Id);
+    }
+
+    /// <summary>
+    /// A departed player requests no zones. Load a mutually linked NPC corpse with the carrier before the NPC's platoon can disappear off screen
+    /// or its unclaimed body can decay. The rest of the platoon still waits for its zone.
+    /// </summary>
+    static void LoadCarriedCorpses(World world, PopulationData data, LoadedSave loaded, SavedPopulation context, CharacterAssembly assembly,
+        Dictionary<string, RaceData?> races, Dictionary<string, BodyPartTemplate?> parts)
+    {
+        foreach (var carrier in loaded.Characters)
+        {
+            if (world.Characters.Cold(carrier.Slot) is not { IsPlayer: true, DiedTick: < 0, Save: { CarryIsCarrier: true } link })
+                continue;
+
+            if (context.Handles.Character(link.CarryPartner) is not { } sc || sc.Handle != link.CarryPartner) continue;
+            if (context.CarryOf(sc) != (link.Source.Handle, false)) continue;
+
+            if (!context.ByName.TryGetValue(sc.Platoon.Name, out var saved)) continue;
+            if (saved.Members.Find(m => m.Source == sc) is not { IsDead: true, Gone: false } member) continue;
+            if (world.Platoons.Find(saved.PlatoonId) is not { Faction: >= 0 } platoon) continue;
+
+            var body = SavedCharacters.Read(sc, saved.Name, data, context.Appearances, races, parts, loaded.Notes.Add);
+            if (body is not { Medical.Dead: true }) continue;
+
+            SplitCarriedCorpse(world, data, context, assembly, platoon, saved, body, loaded.Notes);
+            member.Gone = true;
+            saved.Pruned = true;
+
+            // A declared-dead platoon with its last body split off must not leave an empty template to spawn on the next load.
+            if (!platoon.Dead || saved.Members.Any(m => !m.Gone)) continue;
+
+            saved.Despawned = true;
+            saved.PlatoonId = -1;
+            world.Platoons.Remove(platoon.Id, PlatoonGone.NoMembers);
+        }
+    }
+
+    /// <summary>
+    /// Give the corpse its own squad for subsequent saves. Its saved handle still resolves for the ordinary carry restoration.
+    /// </summary>
+    static void SplitCarriedCorpse(World world, PopulationData data, SavedPopulation context, CharacterAssembly assembly, Platoon platoon,
+        SavedPlatoon saved, SavedParts body, List<string> notes)
+    {
+        var sc = body.Source;
+        var squad = new Squad
+        {
+            Id = world.Squads.NextId(),
+            TemplateId = platoon.TemplateId,
+            Faction = platoon.Faction,
+            Position = sc.Position,
+        };
+        var id = SavedCharacters.Make(world, body, saved.Name, squad, platoon.Faction, context.PlayerFaction, false, sc.Position,
+            SaveRotation.YawOf(sc.Rotation), CharacterTask.Idle, SpeedMode.Walk, data, assembly, context, null, notes, saved);
+
+        context.RegisterCharacter(world, data, squad, sc, id);
+        world.Squads.Add(squad);
     }
 
     /// <summary>

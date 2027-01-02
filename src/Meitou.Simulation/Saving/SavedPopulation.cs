@@ -436,6 +436,31 @@ public sealed class SavedPopulation
     public Dictionary<string, (Hand Target, Hand Employer)> ClanContracts { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
+    /// The saved carry at this end. A link crossing the clan files lives in the sidecar instead of the character state.
+    /// </summary>
+    internal (Hand Partner, bool Carrier) CarryOf(SaveCharacter character)
+    {
+        if (character.GameState is not { } state) return (Hand.Null, false);
+
+        var partner = Hand.Read(state, "carrying");
+        if (partner.IsNull && ClanCarries?.TryGetValue(character.Handle, out var link) == true) return link;
+
+        return (partner, state.Bools.GetValueOrDefault("carrying"));
+    }
+
+    /// <summary>
+    /// Registers a saved character with its squad, the save's handle lookup and the world's unique characters.
+    /// </summary>
+    internal void RegisterCharacter(World world, PopulationData data, Squad squad, SaveCharacter source, CharacterId id)
+    {
+        squad.Members.Add(id);
+        Spawned[(source.Handle.C, source.Handle.I)] = id;
+
+        if (world.Characters.Cold(id.Slot) is { FormerUnique: true }) return;
+        if (UniqueCharacters.IsUnique(data.Db.Find(source.RecordId))) world.Uniques.Bind(source.RecordId, id);
+    }
+
+    /// <summary>
     /// The clans' characters a platoon record's contract names as its mission target and employer (<see cref="ClanContracts"/>; null handles when
     /// none).
     /// </summary>
@@ -1060,17 +1085,7 @@ internal static class SavedCharacters
         cold.Save.InWhat = cold.InWhat;
 
         // A carry under way (FUN_140627b30): linked once both are in the world (CarrySystem.RestoreLinks).
-        if (sc.GameState is { } carry)
-        {
-            cold.Save.CarryPartner = Hand.Read(carry, "carrying");
-            cold.Save.CarryIsCarrier = carry.Bools.GetValueOrDefault("carrying");
-
-            if (cold.Save.CarryPartner.IsNull && context.ClanCarries?.TryGetValue(sc.Handle, out var savedCarry) == true)
-            {
-                cold.Save.CarryPartner = savedCarry.Partner;
-                cold.Save.CarryIsCarrier = savedCarry.Carrier;
-            }
-        }
+        (cold.Save.CarryPartner, cold.Save.CarryIsCarrier) = context.CarryOf(sc);
     }
 
     /// <summary>
@@ -1263,11 +1278,8 @@ internal static class SavedCharacters
             ref var hot = ref world.Characters.Next[id.Slot];
             hot.TaskTime = 0.5f + Rng.Float(Rng.Hash(world.Seed, (ulong)squad.Id << 8 | (uint)(m.Slot & 0xFF), RngPurpose.Think)) * 3;
             m.Live = id;
-            context.Spawned[(m.Source.Handle.C, m.Source.Handle.I)] = id;
-            bool formerUnique = world.Characters.Cold(id.Slot) is { FormerUnique: true };
-            if (!formerUnique && UniqueCharacters.IsUnique(data.Db.Find(p.Source.RecordId))) world.Uniques.Bind(p.Source.RecordId, id);
+            context.RegisterCharacter(world, data, squad, m.Source, id);
 
-            squad.Members.Add(id);
             if (leads && squad.Leader.IsNone) squad.Leader = id;
             if (corpse) continue;
 
