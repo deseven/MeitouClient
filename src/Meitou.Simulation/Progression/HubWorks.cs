@@ -473,7 +473,7 @@ sealed class HubWorks
         int taken = 0;
         foreach (var item in inventory.All().ToArray())
         {
-            if (item.Record != id || item.Contents is not null || item.IsLocked || !InventoryCommands.IsGridSection(item.Section)) continue;
+            if (item.Record != id || !Spendable(item.Section, item.Contents is not null, item.IsLocked)) continue;
             int count = Math.Min(item.Quantity, limit - taken);
             if (count == item.Quantity) inventory.Remove(item);
             else item.Quantity -= count;
@@ -484,4 +484,17 @@ sealed class HubWorks
 
         return taken;
     }
+
+    /// <summary>
+    /// Whether <paramref name="grid"/>, a character's inventory as its windows list it, holds a unit of <paramref name="id"/> that
+    /// <see cref="Take"/> would consume. The contents of a bag carried in the grid are not in the view, so they do not count here.
+    /// </summary>
+    internal static bool Carries(InventoryView? grid, string id) =>
+        grid?.Items.Any(i => i.Record == id && Spendable(i.Section, i.BagItems >= 0, i.Lock is not null)) == true;
+
+    /// <summary>
+    /// Whether a transfer may consume an item: loose in the main grid or a backpack, no container and nothing with a lock of its own.
+    /// </summary>
+    static bool Spendable(string section, bool container, bool locked) =>
+        !container && !locked && InventoryCommands.IsGridSection(section);
 }

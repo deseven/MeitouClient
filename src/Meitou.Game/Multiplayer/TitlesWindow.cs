@@ -32,11 +32,6 @@ sealed class TitlesWindow(PlayerInterface player)
     internal const int ColorCount = 6;
 
     /// <summary>
-    /// CPU Unit record id in the base game.
-    /// </summary>
-    const string CpuRecord = "43394-changes_otto.mod";
-
-    /// <summary>
     /// How long a client-side optimistic toggle stays visible before falling back to the live server snapshot (covers the 1 s UTC tick plus RTT).
     /// </summary>
     const long PredictionTimeoutMs = 3000;
@@ -272,11 +267,10 @@ sealed class TitlesWindow(PlayerInterface player)
     internal IReadOnlyList<TitleRequirement> Requirements(ProgressionView view)
     {
         string threshold = Number(ProgressionView.BountyThreshold);
-        string cpuName = Localisation.ShownText.Record(CpuRecord, "CPU Unit");
 
         bool inqGranted = ChatBadge.HasAward(view.Awards, ChatBadge.Inquisitor);
         bool inqPure = inqGranted || view.Pure;
-        bool inqCpu = inqGranted || view.Cpu;
+        bool inqCpu = inqGranted || view.Cpu || CarriesCpu();
         bool inqBounty = inqGranted || TitleProofs.Has(view.Proofs, TitleProofs.InquisitorBounty);
 
         bool nobleGranted = ChatBadge.HasAward(view.Awards, ChatBadge.Noble);
@@ -307,8 +301,8 @@ sealed class TitlesWindow(PlayerInterface player)
             [
                 new(Loc.Tr("Holy Nation +50. Humans only, no fitted prosthetics in the clan."), inqPure,
                     Tooltip: Loc.Tr("Every living humanoid clan member must be Greenlander or Scorchlander with no fitted robotic limbs.")),
-                new(Loc.Tr("Have 1x {1} in inventory when renting", cpuName), inqCpu,
-                    Tooltip: Loc.Tr("Keep 1x {1} unlocked in the selected character's main inventory or worn backpack (not inside a nested container) when confirming the rental. No NPC delivery needed.", cpuName)),
+                new(Loc.Tr("Have 1x {1} in inventory when renting", CpuName()), inqCpu,
+                    Tooltip: CpuRule()),
                 new(Loc.Tr("Deliver a bounty over {1} Cats to High Lord Phoenix.", threshold), inqBounty,
                     Tooltip: Loc.Tr("Carry a captive with an unclaimed Holy Nation bounty paying over {1} Cats (dead bounties pay half) near High Lord Phoenix and click Deliver.", threshold),
                     DeliverBadge: inqBounty ? 0 : ChatBadge.Inquisitor),
@@ -358,6 +352,22 @@ sealed class TitlesWindow(PlayerInterface player)
     internal CharacterSnapshot? SelectedCarrier() => player.Selected().FirstOrDefault(c => !c.Carrying.IsNone);
 
     /// <summary>
+    /// Whether the character a rental is ordered with (<see cref="Confirm"/>) carries the CPU Unit the server would take from it.
+    /// </summary>
+    bool CarriesCpu() => HubWorks.Carries(SelectedRecruit()?.ItemGrid, BadgeRentals.Cpu);
+
+    /// <summary>
+    /// Localized name of the CPU Unit.
+    /// </summary>
+    static string CpuName() => Localisation.ShownText.Record(BadgeRentals.Cpu, "CPU Unit");
+
+    /// <summary>
+    /// Where the CPU Unit has to be when renting: the requirement's tooltip and the notice when it is missing.
+    /// </summary>
+    static string CpuRule() =>
+        Loc.Tr("Keep 1x {1} unlocked in the selected character's main inventory or worn backpack (not inside a nested container) when confirming the rental. No NPC delivery needed.", CpuName());
+
+    /// <summary>
     /// Formats a daily title rental cost in cats per real day.
     /// </summary>
     static string FormatRate(long amount) => Loc.Tr("{1} Cats / real day", Number(amount));
@@ -379,7 +389,7 @@ sealed class TitlesWindow(PlayerInterface player)
         int cost = ProgressionView.Rent(badge) + (badge == ChatBadge.Noble && !view.Noble ? ProgressionView.Charter : 0);
         string detail = FormatRate(cost);
         if (badge == ChatBadge.Inquisitor && !view.Cpu)
-            detail += "  +  " + Localisation.ShownText.Record(CpuRecord, "CPU Unit");
+            detail += "  +  " + CpuName();
 
         return detail;
     }
@@ -470,7 +480,16 @@ sealed class TitlesWindow(PlayerInterface player)
                 return;
             }
 
-            if (!server.Cpu) extra += "  +  " + Localisation.ShownText.Record(CpuRecord, "CPU Unit");
+            if (!server.Cpu)
+            {
+                if (!CarriesCpu())
+                {
+                    player.Chat.Log.Notice(CpuRule());
+                    return;
+                }
+
+                extra += "  +  " + CpuName();
+            }
         }
 
         int cost = ProgressionView.Rent(badge) + (badge == ChatBadge.Noble && !server.Noble ? ProgressionView.Charter : 0);
@@ -549,21 +568,22 @@ sealed class TitlesWindow(PlayerInterface player)
     }
 
     /// <summary>
-    /// Freezes the selected character before the confirmation modal opens.
+    /// Freezes the acting character before the confirmation modal opens: <paramref name="carrier"/>, else the selected one. Null, not
+    /// <c>default</c>, stands for "not given": the default id names the character in slot 0.
     /// </summary>
-    void Confirm(ProgressionView view, string body, ProjectAction action, int value, CharacterId actorOverride = default)
+    void Confirm(ProgressionView view, string body, ProjectAction action, int value, CharacterId? carrier = null)
     {
-        var actor = actorOverride.IsNone ? (SelectedRecruit()?.Id ?? CharacterId.None) : actorOverride;
+        var actor = carrier ?? SelectedRecruit()?.Id;
         player.Confirm(Loc.Tr("Titles"), body, () => Send(view, action, value, actor));
     }
 
     /// <summary>
     /// Sends the seat command with the quoted deadline so a stale dialog cannot double-charge.
     /// </summary>
-    void Send(ProgressionView view, ProjectAction action, int value, CharacterId actor = default, string item = "")
+    void Send(ProgressionView view, ProjectAction action, int value, CharacterId? actor = null, string item = "")
     {
         long quote = action == ProjectAction.Wear && value > 0 ? view.Terms.End(value) : view.Until;
-        player.Say(new ProjectOrder(action, value, view.Leased, item, actor, quote) { Tick = player.Session.CommandTick });
+        player.Say(new ProjectOrder(action, value, view.Leased, item, actor ?? CharacterId.None, quote) { Tick = player.Session.CommandTick });
     }
 
     #endregion

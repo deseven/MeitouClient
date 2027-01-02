@@ -2166,7 +2166,7 @@ while present, with no arrears. Badges give no gameplay privileges.
 
 - Inquisitor (flame, 25,000 cats / real day) requires +50 Holy Nation relations, Humans only (Human race group `42900-rebirth.mod`: Greenlander / Scorchlander)
   with no living clan member matching `DialogueSystem.HasRobotLimbs` (robot race or fitted prosthetic), one CPU Unit once (unlocked in the selected
-  character's main inventory or worn backpack grid when confirming the rental), and delivering an unclaimed Holy Nation bounty paying over 50,000
+  character's main inventory or worn backpack grid when confirming the rental; its step is ticked while that character carries one), and delivering an unclaimed Holy Nation bounty paying over 50,000
   cats to High Lord Phoenix (`17225-Dialogue.mod`). Losing eligibility suppresses the icon and cancels renewal.
 - Noble (wing, 50,000 cats / real day) requires ten distinct unpaid recruit transfers (select the recruit near a Slaver Boss `54572-rebirth.mod` or
   Slave Trader `5288-gamedata.base` with another free clan member present; lasting IDs prevent reuse), delivering an unclaimed United Cities bounty

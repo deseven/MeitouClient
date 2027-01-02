@@ -17,7 +17,7 @@ static class BadgeRentals
     /// <summary>
     /// CPU Unit in the base game.
     /// </summary>
-    const string Cpu = "43394-changes_otto.mod";
+    internal const string Cpu = "43394-changes_otto.mod";
 
     /// <summary>
     /// Base-game faction record IDs used for title eligibility and leader deliveries.
