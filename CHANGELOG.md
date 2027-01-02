@@ -5,6 +5,46 @@ notes and refuses to release a version without one: add a `## vX.Y.Z` section be
 `### Category` subheadings (as in `v0.37.0`, e.g. `### Multiplayer`, `### Gameplay and controls`, `### Graphics and loading`) rather
 than inline `Category:` prefixes.
 
+## v0.64.0
+
+### Multiplayer and dedicated servers
+
+- Clans now charge founding fees (25,000, 100,000, 250,000, then 500,000 Cats) and a quote confirmation before placing net new outposts.
+- Raised default Clans outpost upkeep to 2,500, 5,000, 10,000 and 20,000 Cats per day by tier, plus 2,500 per earlier active outpost.
+- With `--vendor-respawn`, missing-shop recovery can now revive wiped towns such as Rebel Base instead of leaving them marked dead.
+- Dedicated servers now apply storage put and take priorities regardless of the host's interface mode (#4953).
+- RCON `clan add` and `rebind` now remove a player's unconfirmed starters without failing.
+- Fixed replying to incoming whispers from chat failing or keeping stale completion state.
+
+### Gameplay and controls
+
+- Restored Repeat Queue to the modern crafting window (#4867).
+- Fighters ordered to heal themselves now do so during a fight (#4941).
+- Repair orders now run on bought town ruins by counting destroyed buildings as damaged (#4917).
+- Doorways sitting on a zone border now stay open to walk through (#4859).
+- Removed tier V defensive walls, gates and ramps from Research town buildings (mods that unlock them still work).
+- Fixed build gizmo pointer tracking in precision mode and ground slope alignment and editing (#4914, #4915, #4920).
+- Squad members can now join in ambient dialogue when arriving in a new area (#4918).
+- Raids now spawn a fresh squad to replace one that lost limbs in the previous raid (#4912).
+- Guards can now use cages inside a neutral faction's public house (#4890).
+- Caged slaves now belong to the resident squad of the cage's building rather than a housemate (#4930).
+- Hits no longer wear robot animal parts, and wear left in older saves is dropped (#4935).
+- Grown animals are now named Elder, matching the original game (#4864).
+
+### Interface and graphics
+
+- Show the same Stealth and Dodge values in the stats window as in the panel (#4957).
+- Show the sneaking change and its colour in the inspector's skill cell (#4902).
+- Outpost cards now name the destination town when an upcoming raid heads for another outpost (#4916).
+- Matched the chosen monitor by name when monitors are listed in a different order (#4848).
+- Races without a body mask now apply skin tone across the whole body (#4929).
+- Kept furniture intact at low object LOD distances (#4850).
+- Kept traced shadows on the nearest plants when the foliage budget is full (#4907).
+
+### Saves
+
+- Saves now preserve the house and owner of goods whose slot has no place in it (#4932).
+
 ## v0.63.0
 
 ### The Hub and Clans
