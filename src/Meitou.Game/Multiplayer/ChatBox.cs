@@ -835,16 +835,19 @@ sealed class ChatBox(PlayerInterface player)
         recipient.Contains(' ') ? $"/w \"{recipient}\" " : $"/w {recipient} ";
 
     /// <summary>
-    /// Opens the typing line prefilled with <paramref name="prefill"/> (used when joining a password-protected channel from the popup).
+    /// Opens the typing line prefilled with <paramref name="prefill"/> (used when joining a password-protected channel from the popup, or replying
+    /// to an incoming whisper).
     /// </summary>
     public void OpenPrefilled(string prefill)
     {
-        if (!CanType || player.UiEditing) return;
+        // UiEditing includes chat itself, so only check for another editor when opening the draft.
+        if (!CanType || (!Typing && player.UiEditing)) return;
 
         ChannelsPopupOpen = false;
         (Typing, _scroll, _scrollLimit, _swallowChar, _high) = (true, 0, null, false, null);
         _draft.Clear();
         _draftLinks.Clear();
+        _completion.Reset();
         _caret = 0;
         Insert(prefill);
     }
