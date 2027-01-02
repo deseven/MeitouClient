@@ -3,6 +3,14 @@
 Released with tags `launcher-v<version>` by `.github/workflows/launcher-release.yml`; each release needs its `## v<version>` section,
 grouping `- ` bullets under `### Category` subheadings (omit subheadings only for tiny single-topic releases).
 
+## v1.37.0
+
+### Joining servers
+
+- Join, Continue and Direct Connect can prepare the server's game version, Workshop mods and load order before launching.
+- Review the changes in one prompt. The launcher can install a matching game version without changing the version used by Play.
+- Data-only Workshop mods go into the multiplayer cache. Script and code mods require a subscription confirmation. Your regular mod list stays intact.
+
 ## v1.36.0
 
 ### Servers and mods

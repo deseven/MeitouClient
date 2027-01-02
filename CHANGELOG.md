@@ -5,6 +5,73 @@ notes and refuses to release a version without one: add a `## vX.Y.Z` section be
 `### Category` subheadings (as in `v0.37.0`, e.g. `### Multiplayer`, `### Gameplay and controls`, `### Graphics and loading`) rather
 than inline `Category:` prefixes.
 
+## v0.65.0
+
+### Clans and outposts
+
+- Lowered daily upkeep to 1,000 / 2,000 / 3,000 / 5,000 Cats for tiers 0–3, plus 1,000 for each earlier active outpost in the clan.
+- By default, upkeep is due at midnight each in-game day. If the whole clan is offline, that day is skipped with no catch-up charge.
+- Open `/motd` for founding fees, the server's upkeep rates and a mixed-tier example. Expiry and ruins have a separate slide.
+- Hosts can set the four founding fees with `--outpost-founding` or set it to `0` to waive them (#4995).
+- Halved the radius of player-built Clans outposts. An optional fix delays new land claims until construction finishes (#4945).
+- Owning or renting a house in another clan's outpost lets you pass its gates and use shared workshops even while the owner is frozen offline.
+- Shared research benches advance the visiting clan's own research. Allies can also use item furnaces (#4970).
+- Raids now grow by 50% per extra outpost and per target tier, up to 5× the base size. Hosts can change this with `--raid-scaling`.
+- Tier 3 cities face heavier assaults and an elite second wave. Hosts can disable these with `--city-raids off`.
+- Clans bars get twice the mercenary spawn rolls and new bands get twice the escorts. Hosts can tune `--mercenary-spawns` and `--mercenary-size`.
+- Select **Keep mercenaries** in Plots to retain hired outpost guards for 1,000 Cats per squad per day by default (`--mercenary-upkeep`).
+
+### Multiplayer and servers
+
+- Update clients and servers together for multiplayer protocol 183.
+- Movement stays smoother when updates arrive late. Conversations and replies now appear while the server confirms your choices.
+- Reduced server work and network traffic for machines and orders, and reduced the cost of drawing player names in crowded areas.
+- The map now defaults to **Tier 3 trade** for other factions, showing cities with visible buy orders or goods in stock.
+- In the Meitou UI, click **[L]** in Local chat to move the camera to the speaker.
+- Pin a pack animal's inventory to buy straight into its backpack at a player shop (#4841).
+- Title rentals and recruit donations now use the selected character. The Inquisitor checklist recognises a carried CPU Unit (#4966).
+- Servers now clean up merchant caravans that have returned home, including those left in existing saves.
+
+### Building, inventory and controls
+
+- Hang a sign on any building you own with a sign spot, even without a shop counter.
+- Pressing Esc in build mode now asks before discarding unconfirmed buildings.
+- Choose which interiors to reveal at the camera focus, under the pointer or in owned buildings while building (#4928).
+- Adjust slot darkness and optionally remember inventory and trade window positions, including across sessions (#4928).
+- Rebind map panning and toggle the red attack-move cursor (#4604, #4928).
+- **Body Morph Cap** limits visible changes to NPC and player physiques without affecting stats (#4928).
+- An optional setting opens containers after a selected character picks the lock outside combat (#4981).
+- On Windows, **IME only in text fields** keeps input methods from intercepting movement and shortcut keys (#4922).
+- Weapon comparisons prefer an equipped weapon of the same kind. Armour tooltips now name the piece covering each body part (#4661, #4901).
+- Both **Ditch items** tooltips explain storage priorities. Mod popups now receive clicks over the Meitou HUD (#4953, #4933).
+
+### Gameplay and optional fixes
+
+- **Generous food sharing** lets squadmates share food from main inventories and eat sooner (#4714).
+- **Fuel generators cover load** saves fuel when wind power covers some or all of the demand (#4924).
+- Optional fixes keep friendly factions from attacking your hires and prevent wars with wildlife (#4942, #4294).
+- **Clamp XP gains over 20** preserves up to 20 XP from large gains that would otherwise be lost, including Toughness from playing dead (#4963).
+- With the dog play fix enabled, wounded pups stop playing with limbs when a medic comes to treat them (#4977).
+- Attack orders now work on awake animals in beds (#4872).
+- Raids can move off mountain spawn points. Roof-edge orders stay on the roof, and security spiders spawn on the right floor (#4858, #4851, #4860).
+- Removed extra crime, bounty, arrest and caging messages to match the original game (#4969).
+
+### Saves and world states
+
+- Traders remember their destination after loading. Sleepers keep their beds in town houses and player-built homes (#4972, #4988).
+- When Kenshi loads a Meitou save, occupants keep player-built beds, cages and poles, and unconscious characters keep their timers (#4936, #4940).
+- Captured leaders count again in former Clans worlds with no active clan. Jailed leaders keep their squads when towns change hands (#4978).
+
+### Graphics and Mac
+
+- Optional grass clumps curve and fade at the base. Building foundations can now extend down to uneven ground (#4979, #4982).
+- **Rocks stay out of buildings** keeps rocks from reappearing inside buildings when an outpost centre moves (#4311).
+- Fixed flickering trees and rocks after a graphics driver fault, and doorway shadow flicker with TAA, DLSS or FSR (#4881, #4874).
+- Smoothed ray-traced sun shafts and fixed solid grass shadows after texture changes (#4884, #4967).
+- Fixed broken outlines around obscured characters on AMD graphics cards (#4856).
+- Mac now draws particles close to the camera and uses simplified distant rocks with GPU culling (#4772, #4992).
+- Mac shares graphics settings with Vulkan where supported and hides options unavailable on the current hardware (#4964).
+
 ## v0.64.0
 
 ### Multiplayer and dedicated servers
