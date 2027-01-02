@@ -41,8 +41,8 @@ public static class BuildingSave
     public const string PublicUseKey = "meitou public use";
 
     /// <summary>
-    /// A shop counter's sign (<see cref="BuildSite.ShopSign"/>), a string of its GAMESTATE_BUILDING written only when set. Meitou's key, not the
-    /// original's.
+    /// A building's sign (or a legacy shop counter's; <see cref="BuildSite.ShopSign"/>), a string of its GAMESTATE_BUILDING written only when set.
+    /// Meitou's key, not the original's.
     /// </summary>
     public const string ShopSignKey = "meitou shop sign";
 

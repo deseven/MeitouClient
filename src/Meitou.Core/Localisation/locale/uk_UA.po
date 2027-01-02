@@ -10046,8 +10046,8 @@ msgstr "Вивіска"
 msgid "No sign"
 msgstr "Без вивіски"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "Виберіть вивіску, що висить біля будівлі цієї крамниці."
+msgid "Choose the sign that hangs outside this building."
+msgstr "Виберіть вивіску, що висить біля цієї будівлі."
 
 msgid "Player shops"
 msgstr "Крамниці гравців"
@@ -19039,3 +19039,9 @@ msgstr "Цей сервер працює на іншій версії. Під ч
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Майстерня Steam ({1}/{2}): завантаження {3}"
+
+msgid "Exit build mode"
+msgstr "Вийти з режиму будівництва"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "Непідтверджені споруди буде скасовано. Ви впевнені?"

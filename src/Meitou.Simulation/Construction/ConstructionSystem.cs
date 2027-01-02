@@ -1539,6 +1539,14 @@ public sealed class ConstructionSystem : ITickSystem, ITaskOwner, ITaskHandler, 
     public const float TownRadiusMargin = 200, TownRadiusStart = PlacementRules.OutpostStartRadius, TownRadiusMin = 1000, TownRadiusMax = 20000;
 
     /// <summary>
+    /// Half-scale Clans outpost radius bounds: margin beyond the farthest non-wall building (10 m), starting radius (62.5 m) and minimum radius
+    /// (50 m).
+    /// </summary>
+    public const float ClanTownRadiusMargin = TownRadiusMargin * 0.5f,
+        ClanTownRadiusStart = PlacementRules.ClanOutpostStartRadius,
+        ClanTownRadiusMin = TownRadiusMin * 0.5f;
+
+    /// <summary>
     /// The repair of the NO_TOWN buildings older Meitou saves carry (#1589).
     /// </summary>
     readonly NoTownRepair _noTown = new();

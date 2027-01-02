@@ -1,5 +1,6 @@
 using System.Numerics;
 using Meitou.Data.Gameplay.Construction;
+using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Towns;
 
@@ -59,10 +60,11 @@ static class TownRefit
     /// <summary>
     /// Shrinks any refittable outpost whose saved <see cref="PlayerTown.Override"/> exceeds the radius of its current members (without moving its
     /// centre, so no navmesh is needed at load time): repairs clan saves whose outposts were inflated by dropped <c>NO_TOWN</c> handles or foreign
-    /// outdoor camps (#3234).
+    /// outdoor camps (#3234) and applies the half-scale Clans outpost radius to existing saves.
     /// </summary>
     public static void ClampInflatedOutposts(World world, ConstructionSystem? kinds)
     {
+        bool clans = world.Players.Mode == PlayerMode.FreeClans;
         var grouped = new TownMembers(world);
         foreach (var town in Refittable(world))
         {
@@ -72,7 +74,7 @@ static class TownRefit
             var (_, weight) = Weigh(members, kinds);
             if (weight == 0) continue;
 
-            float expected = Math.Clamp(RadiusOf(town, members, kinds), ConstructionSystem.TownRadiusMin, ConstructionSystem.TownRadiusMax);
+            float expected = ClampRadius(RadiusOf(town, members, kinds, clans), clans);
             if (town.Override > expected) town.Override = expected;
         }
     }
@@ -119,7 +121,8 @@ static class TownRefit
         if (town.LastSnap.Snap(world.Walkability, sum / weight) is { } spot)
             town.Position = new Vector3(spot.X, world.Walkability.GroundHeight(spot.X, spot.Y), spot.Y);
 
-        town.Override = Math.Clamp(RadiusOf(town, members, kinds), ConstructionSystem.TownRadiusMin, ConstructionSystem.TownRadiusMax);
+        bool clans = world.Players.Mode == PlayerMode.FreeClans;
+        town.Override = ClampRadius(RadiusOf(town, members, kinds, clans), clans);
         return false;
     }
 
@@ -203,19 +206,27 @@ static class TownRefit
 
     /// <summary>
     /// The radius round the town's centre: the farthest building that is not a wall piece (a gate is none) plus the margin, from the start radius.
+    /// Clans outposts use half the vanilla start radius and margin.
     /// </summary>
-    static float RadiusOf(PlayerTown town, List<BuildSite> members, ConstructionSystem? kinds)
+    static float RadiusOf(PlayerTown town, List<BuildSite> members, ConstructionSystem? kinds, bool clans = false)
     {
-        float radius = ConstructionSystem.TownRadiusStart;
+        float radius = clans ? ConstructionSystem.ClanTownRadiusStart : ConstructionSystem.TownRadiusStart;
+        float margin = clans ? ConstructionSystem.ClanTownRadiusMargin : ConstructionSystem.TownRadiusMargin;
         foreach (var s in members)
         {
             if (kinds?.IsWallPiece(s.Record) == true) continue;
 
-            radius = MathF.Max(radius, ConstructionSystem.DistanceXz(s.Position, town.Position) + ConstructionSystem.TownRadiusMargin);
+            radius = MathF.Max(radius, ConstructionSystem.DistanceXz(s.Position, town.Position) + margin);
         }
 
         return radius;
     }
+
+    /// <summary>
+    /// Clamps a refitted outpost radius to its mode's minimum and <see cref="ConstructionSystem.TownRadiusMax"/>.
+    /// </summary>
+    static float ClampRadius(float radius, bool clans) =>
+        Math.Clamp(radius, clans ? ConstructionSystem.ClanTownRadiusMin : ConstructionSystem.TownRadiusMin, ConstructionSystem.TownRadiusMax);
 
     /// <summary>
     /// Merges the first overlapping outpost of the same human faction into the larger town, retaining this town on ties and reassessing the survivor.

@@ -10065,8 +10065,8 @@ msgstr "간판"
 msgid "No sign"
 msgstr "간판 없음"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "이 상점 건물 밖에 걸 간판을 고릅니다."
+msgid "Choose the sign that hangs outside this building."
+msgstr "이 건물 밖에 걸 간판을 고릅니다."
 
 msgid "Player shops"
 msgstr "플레이어 상점"
@@ -19035,3 +19035,9 @@ msgstr "이 서버는 현재와 다른 버전을 사용합니다. 참가 시 자
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Steam 창작마당 ({1}/{2}): {3} 다운로드 중"
+
+msgid "Exit build mode"
+msgstr "건설 모드 종료"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "확정되지 않은 건물은 취소됩니다. 계속하시겠습니까?"

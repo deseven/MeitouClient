@@ -125,7 +125,7 @@ internal static class CommandGuards
         CancelSite c => OwnSite(world, seat, c.Site) ? c : null,
         PauseSite c => OwnSite(world, seat, c.Site) ? c : null,
         RenameSite c => c.Site.Length <= MaxKey && (c.Name is null || c.Name.Length <= RenameSite.MaxLength * 4) ? c : null,
-        Trading.SetShopSign c => OwnSite(world, seat, c.Counter) && (c.Sign is null || c.Sign.Length <= MaxKey) ? c : null,
+        Trading.SetShopSign c => c.Counter.Length <= MaxKey && (c.Sign is null || c.Sign.Length <= MaxKey) ? c : null,
         QueueCraft c => CraftSite(world, seat, c.Site) ? c : null,
         EditCraftBill c => CraftSite(world, seat, c.Site) ? c : null,
         AdjustCraftBill c => c.HasValidDelta && CraftSite(world, seat, c.Site) ? c : null,

@@ -5,9 +5,9 @@ using Meitou.Simulation.Trading;
 namespace Meitou.Game.Host.WorldSync;
 
 /// <summary>
-/// The shop signs under the renderer (docs/simulation.md "Shop signs"): each sign the world publishes (<see cref="WorldSnapshot.ShopSigns"/>), or the
-/// one the open sign picker previews on its shop, is a runtime placement of its sign BUILDING keyed after its shop, so the Highlight key lights it
-/// as it does the towns' signs. It stays out of the navmesh: a sign hangs off its building's wall.
+/// The building signs under the renderer (docs/simulation.md "Shop signs"): each sign the world publishes (<see cref="WorldSnapshot.ShopSigns"/>), or
+/// the one the open sign picker previews on its building, is a runtime placement of its sign BUILDING keyed after its building, so the Highlight
+/// key lights it as it does the towns' signs. It stays out of the navmesh: a sign hangs off its building's wall.
 /// </summary>
 sealed class ShopSignSync(GameHost host)
 {

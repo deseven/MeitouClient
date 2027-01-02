@@ -343,9 +343,9 @@ shows the first failing message in this order (**Verified** unless marked):
   outposts separately from level towns. Strictly inside one or more outposts, the nearest containing centre decides access
   (first in town order on ties). Own and [permitted allied](../simulation.md#coalitions-and-n-to-n-wars) territory takes precedence over exterior
   buffers. Outside all outposts, every other clan's outpost blocks a `creates player town` building within
-  `max(2000, radius + 1.5 × min(radius, 1250))` of its centre. This keeps the initial 3125-unit limit and caps the extra clearance
-  at 187.5 m. Other buildings stop at the actual radius. An inaccessible clan outpost cannot mask a level town. Placed town twins
-  keep the level rules. Furniture and nodes in an allowed building keep their exemption.
+  `max(1000, radius + 1.5 × min(radius, 625))` of its centre. This gives a 1562.5-unit (156.25 m) limit for a starting clan outpost
+  and caps the extra clearance at 93.75 m. Other buildings stop at the actual radius. An inaccessible clan outpost cannot mask a level
+  town. Placed town twins keep the level rules. Furniture and nodes in an allowed building keep their exemption.
 - **Building in a building** (**Verified** by decompile, `FUN_1404d69c0`): every footprint node must stand in the same
   building, and that building's owner (Building slot `+0x58`; none means the FACTION `nofac`, "No Faction") is a player
   faction (`+0x250`), or the ghost is not `creates player town` and the building is destroyed (slot `+0x330`, `+0x1a1`,
@@ -444,7 +444,9 @@ shows the first failing message in this order (**Verified** unless marked):
   `(4 x sum of the marker positions of the houses (19) and gates (21) + 1 x sum of the top-level REFINERY (4) buildings that are not foliage) / (4 nA + nB)`, X and Z (the move, slot 32 `FUN_140933b90`, sets the town's Y to the terrain height; **Observed**, round-4 parity); with no such building
   nothing changes (no centre, no radius; the town is removed only when it has no building at all). It is then put on the closest navmesh point within a 500 box (doors and water excluded) and
   **keeps its old position when none is found**. The radius (+0x51c) is the farthest building's X/Z distance from the new position + 200 over every building that is not a wall piece (gates, doors, storage, turrets
-  and children count; wall pieces never do), from 1250, clamped to [1000, 20000]. `Town::getRadius` (`FUN_140926eb0`) returns +0x51c for a player town (2500 while it is at most 1), and `type`-based radii
+  and children count; wall pieces never do), from 1250, clamped to [1000, 20000] (Meitou Clans: player-built outposts halve these to
+  margin 100, start 625, minimum 500, and `TownRefit.ClampInflatedOutposts` shrinks existing outposts on Clans load; placed town twins
+  keep the vanilla rules). `Town::getRadius` (`FUN_140926eb0`) returns +0x51c for a player town (2500 while it is at most 1), and `type`-based radii
   (table above) otherwise; campaigns' arrival and in-town tests (`FUN_140926d50`) use it. So the first building's spot stops being the centre as the base grows. Not modelled: the marker position of a building
   with two or more entrances (nearest to the old centre; Meitou uses the site position), the ray down onto a wall piece that moves the centre to that wall (**Observed**, rare), and
   the zone set the finder searches. Meitou: `TownRefit` (`ConstructionSystem.ReassessTown`, `TownLookup`, `WalkableSpots.Closest`; the walkability is 2D, ring search with 8-unit spacing). Loading does not reassess at all

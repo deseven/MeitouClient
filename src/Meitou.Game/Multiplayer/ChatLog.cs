@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Meitou.Game.Host;
 using Meitou.Game.Host.Replica;
+using Meitou.Simulation;
 using Meitou.Simulation.Dialogue;
 using Meitou.Simulation.Replication.Hub;
 using Meitou.Simulation.Replication.Protocol;
@@ -131,6 +132,12 @@ sealed record ChatEntry(ChatChannel? Channel, string Sender, string SenderTag, s
     public string Recipient { get; init; } = "";
 
     /// <summary>
+    /// The character that spoke this line (<see cref="ChatLine.Speaker"/>); <see cref="CharacterId.None"/> when unknown, on notices, or after a
+    /// world reload.
+    /// </summary>
+    public CharacterId Speaker { get; init; } = CharacterId.None;
+
+    /// <summary>
     /// Identifies the built-in or custom channel of this entry (null for notices).
     /// </summary>
     public ChatTopic? Topic => Channel is { } ch ? new ChatTopic(ch, CustomChannelId) : null;
@@ -248,6 +255,7 @@ sealed class ChatLog(Action<string> announce)
         if (_speechEpoch != epoch)
         {
             _speech.Clear();
+            ClearSpeakers();
             _speechEpoch = epoch;
         }
 
@@ -368,6 +376,17 @@ sealed class ChatLog(Action<string> announce)
     public void PruneTopic(ChatTopic topic) => _speech.RemoveAll(item => !item.Entry.IsServer && item.Entry.Topic == topic);
 
     /// <summary>
+    /// Drops stored speaker character IDs from kept lines when the world epoch changes so stale <c>[L]</c> tags cannot jump to a reused ID.
+    /// </summary>
+    void ClearSpeakers()
+    {
+        for (int i = 0; i < _lines.Count; i++)
+        {
+            if (!_lines[i].Speaker.IsNone) _lines[i] = _lines[i] with { Speaker = CharacterId.None };
+        }
+    }
+
+    /// <summary>
     /// Removes active overhead speech bubbles whose topic is no longer visible according to <paramref name="isVisible"/> (server announcements stay).
     /// </summary>
     public void PruneUnjoined(Func<ChatTopic, bool> isVisible) =>
@@ -486,6 +505,7 @@ sealed class ChatLog(Action<string> announce)
 
         string[] names = [.. ChatPings.HeldSeats(connection).Select(static s => s.Name)];
         var entry = OfferOwn(Delivered(line, names, ownName, own), line);
+        if (arrival.Epoch != _speechEpoch && !entry.Speaker.IsNone) entry = entry with { Speaker = CharacterId.None };
         if (entry.Channel == ChatChannel.Whisper && !entry.IsOwn && entry.Sender.Length > 0) LastWhisperFrom = entry.Sender;
 
         Add(entry);
@@ -524,6 +544,7 @@ sealed class ChatLog(Action<string> announce)
             CustomChannelName = line.CustomChannelName,
             Recipient = line.Recipient,
             LineId = line.Id,
+            Speaker = line.Speaker,
         };
     }
 

@@ -11,8 +11,8 @@ using Meitou.Simulation.Trading;
 namespace Meitou.Game.Building;
 
 /// <summary>
-/// The shop sign picker (docs/simulation.md "Shop signs"): opened by a shop counter's Shop sign button, it lists every sign model of the game data
-/// (BUILDING records with <c>is sign</c>) and No sign. The sign hovered, or the one picked until the world shows it, hangs on the shop in the
+/// The building sign picker (docs/simulation.md "Shop signs"): opened by a building's Sign button, it lists every sign model of the game data
+/// (BUILDING records with <c>is sign</c>) and No sign. The sign hovered, or the one picked until the world shows it, hangs on the building in the
 /// renderer only (<see cref="Preview"/>); picking one sends <see cref="SetShopSign"/>. The Meitou UI draws it as a grid
 /// (<see cref="Ui.Hud.MeitouShopSignPicker"/>), the Faithful one as a list window (<see cref="ScreenId"/>).
 /// </summary>
@@ -31,9 +31,9 @@ sealed class ShopSignPicker(PlayerInterface player)
     internal const string ListName = "SignList", SearchName = "SignSearch";
 
     /// <summary>
-    /// The counter the picker was opened on; null while closed.
+    /// The building the picker was opened on; null while closed.
     /// </summary>
-    string? _counter;
+    string? _building;
 
     /// <summary>
     /// The sign the player picked last ("" none), shown until the world shows it; null when nothing was picked since opening.
@@ -53,36 +53,36 @@ sealed class ShopSignPicker(PlayerInterface player)
     /// <summary>
     /// Whether the picker is open (either UI).
     /// </summary>
-    internal bool IsOpen => _counter is not null;
+    internal bool IsOpen => _building is not null;
 
     #endregion
 
     #region Open and close
 
     /// <summary>
-    /// Opens the picker on shop counter <paramref name="counter"/>.
+    /// Opens the picker on building <paramref name="building"/>.
     /// </summary>
-    internal void Open(string counter)
+    internal void Open(string building)
     {
-        (_counter, _picked, _hovered, Search) = (counter, null, null, "");
+        (_building, _picked, _hovered, Search) = (building, null, null, "");
         if (player.UiMode != UiMode.Meitou) player.FaithfulScreens.Open(ScreenId);
     }
 
     /// <summary>
-    /// Closes the picker; the shop shows the world's sign again.
+    /// Closes the picker; the building shows the world's sign again.
     /// </summary>
     internal void Close()
     {
-        (_counter, _picked, _hovered) = (null, null, null);
+        (_building, _picked, _hovered) = (null, null, null);
         player.FaithfulScreens.Close(ScreenId);
     }
 
     /// <summary>
-    /// Once a frame while open: closes the picker when its counter is gone, no longer the player's, or its building has no sign spot.
+    /// Once a frame while open: closes the picker when its building is gone, no longer the player's, or has no sign spot.
     /// </summary>
     internal void Step()
     {
-        if (_counter is null) return;
+        if (_building is null) return;
         if (Spot() is null) Close();
     }
 
@@ -140,24 +140,22 @@ sealed class ShopSignPicker(PlayerInterface player)
     }
 
     /// <summary>
-    /// The sign spot of the counter's building as the world published it; null when it has none (or the counter is not the player's shop counter).
+    /// The sign spot of the building as the world published it; null when it has none or is not the player's.
     /// </summary>
-    ShopSignPlacement? Spot() => _counter is { } counter ? SpotOf(player, counter) : null;
+    ShopSignPlacement? Spot() => _building is { } building ? SpotOf(player, building) : null;
 
     /// <summary>
-    /// The sign spot of shop counter <paramref name="counter"/>'s building; null when the counter is not a complete one of the viewer's or its
-    /// building has no sign spot. What the counter's panel offers the Shop sign button by.
+    /// The sign spot of building <paramref name="building"/>; null when it is not a standing building of the viewer's or has no sign spot. What
+    /// the building's panel offers the Sign button by.
     /// </summary>
-    internal static ShopSignPlacement? SpotOf(PlayerInterface player, string counter)
+    internal static ShopSignPlacement? SpotOf(PlayerInterface player, string building)
     {
         var snapshot = player.Session.CurrentSnapshot;
-        var site = snapshot.Buildings.FirstOrDefault(s => s.Id == counter);
-        if (site is null || site.Owner != snapshot.Viewer.Faction) return null;
-        if (player.Build.ShopCounterParent(site) is not { } parent) return null;
+        bool owned = snapshot.OwnedTownBuildings.Contains(building)
+            || snapshot.Buildings.FirstOrDefault(s => s.Id == building) is { Owner: var owner } && owner == snapshot.Viewer.Faction;
+        if (!owned) return null;
 
-        // The signs name a town house by its key, the counter by its instance id.
-        string? house = player.PopulationOf?.Invoke()?.NearestBuilding(parent, site.Position)?.Building.Key;
-        return snapshot.ShopSigns.FirstOrDefault(s => s.Building == parent || s.Building == house);
+        return snapshot.ShopSigns.FirstOrDefault(s => s.Building == building);
     }
 
     /// <summary>
@@ -190,15 +188,15 @@ sealed class ShopSignPicker(PlayerInterface player)
     internal void Hover(string? sign) => _hovered = sign;
 
     /// <summary>
-    /// Picks <paramref name="sign"/> ("" takes the sign down): the counter's building shows it from now on.
+    /// Picks <paramref name="sign"/> ("" takes the sign down): the building shows it from now on.
     /// </summary>
     internal void Pick(string sign)
     {
-        if (_counter is not { } counter) return;
+        if (_building is not { } building) return;
 
         player.InterfaceSounds.Sound("General_Click");
         _picked = sign;
-        player.Say(new SetShopSign(counter, sign.Length > 0 ? sign : null) { Tick = player.Session.CommandTick });
+        player.Say(new SetShopSign(building, sign.Length > 0 ? sign : null) { Tick = player.Session.CommandTick });
     }
 
     #endregion
@@ -211,7 +209,7 @@ sealed class ShopSignPicker(PlayerInterface player)
     internal void Bind(UiBindings b)
     {
         Step();
-        b.Text["lbTitle"] = FrontendScreens.UpperCaption("Shop sign");
+        b.Text["lbTitle"] = FrontendScreens.UpperCaption("Sign");
         b.Text["CancelButton"] = FrontendScreens.UpperCaption("Close");
         b.Disabled.Remove("CancelButton");
         b.Actions["CancelButton"] = "CancelButton";

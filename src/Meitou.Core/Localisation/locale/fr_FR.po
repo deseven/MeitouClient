@@ -10069,8 +10069,8 @@ msgstr "Enseigne"
 msgid "No sign"
 msgstr "Pas d'enseigne"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "Choisissez l'enseigne accrochée à l'extérieur du bâtiment de cette boutique."
+msgid "Choose the sign that hangs outside this building."
+msgstr "Choisissez l'enseigne accrochée à l'extérieur de ce bâtiment."
 
 msgid "Player shops"
 msgstr "Boutiques de joueurs"
@@ -19043,3 +19043,9 @@ msgstr "Ce serveur utilise une autre version que la vôtre. Rejoindre basculera 
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Steam Workshop ({1}/{2}) : Téléchargement de {3}"
+
+msgid "Exit build mode"
+msgstr "Quitter le mode construction"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "Les bâtiments non confirmés seront supprimés. Êtes-vous sûr ?"

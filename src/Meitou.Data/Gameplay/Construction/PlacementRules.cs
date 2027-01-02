@@ -161,9 +161,19 @@ public static class PlacementRules
     public const float OutpostRadiusFactor = 2.5f;
 
     /// <summary>
-    /// The minimum radius after an outpost refit. In Clans its exterior clearance stops growing at this size.
+    /// The minimum radius after an outpost refit in vanilla and Co-op.
     /// </summary>
     public const float OutpostStartRadius = 1250;
+
+    /// <summary>
+    /// Half-scale Clans minimum distance from a foreign outpost centre for a building that creates a player town (100 m).
+    /// </summary>
+    public const float ClanOutpostMinimumDistance = OutpostMinimumDistance * 0.5f;
+
+    /// <summary>
+    /// Half-scale Clans starting outpost radius after a refit (62.5 m). Exterior clearance stops growing at this size.
+    /// </summary>
+    public const float ClanOutpostStartRadius = OutpostStartRadius * 0.5f;
 
     /// <summary>
     /// How deep in the town containing it a ghost must stand for that town to be its own instead of the nearest (<b>Verified</b>,
@@ -240,15 +250,15 @@ public static class PlacementRules
     }
 
     /// <summary>
-    /// How far another clan's outpost blocks an exterior placement. Town-making buildings keep the starting outpost's clearance from
-    /// the edge even as the town grows. Other buildings stop at the edge itself.
+    /// How far another clan's outpost blocks an exterior placement. Town-making buildings keep the Clans starting outpost's clearance from
+    /// the edge even as the town grows (93.75 m cap, 100 m minimum from centre). Other buildings stop at the edge itself.
     /// </summary>
     public static float ClanBlockRadius(float radius, bool createsPlayerTown)
     {
         if (!createsPlayerTown) return radius;
 
-        float margin = MathF.Min(radius, OutpostStartRadius) * (OutpostRadiusFactor - 1);
-        return MathF.Max(OutpostMinimumDistance, radius + margin);
+        float margin = MathF.Min(radius, ClanOutpostStartRadius) * (OutpostRadiusFactor - 1);
+        return MathF.Max(ClanOutpostMinimumDistance, radius + margin);
     }
 
     /// <summary>

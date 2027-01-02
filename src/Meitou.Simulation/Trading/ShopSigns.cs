@@ -22,10 +22,9 @@ public sealed record ShopSignSpot(string Family, Vector3 Position, Quaternion Ro
 }
 
 /// <summary>
-/// A player's shop building's sign spots (docs/simulation.md "Shop signs"), one per sign family its exterior layouts hang, and the sign the owner
-/// chose.
+/// A player building's sign spots (docs/simulation.md "Shop signs"), one per sign family its exterior layouts hang, and the sign the owner chose.
 /// </summary>
-/// <param name="Building">The shop building's key (<see cref="PlayerShops.BuildingOf"/>).</param>
+/// <param name="Building">The building's key (a built site's id or a town property's key).</param>
 /// <param name="Sign">The sign's BUILDING record id (one with <c>is sign</c>); empty while the owner chose none.</param>
 /// <param name="Spots">The building's spot for each sign family it has one for.</param>
 public sealed record ShopSignPlacement(string Building, string Sign, IReadOnlyList<ShopSignSpot> Spots)
@@ -37,41 +36,54 @@ public sealed record ShopSignPlacement(string Building, string Sign, IReadOnlyLi
 }
 
 /// <summary>
-/// The panel's Shop sign on a shop counter of the player's: every counter of its faction in the same building shows <see cref="Sign"/> (a BUILDING
-/// with <c>is sign</c>) on the building; null or empty takes the sign down. Engine setting, not in the original.
+/// The panel's Sign on a building of the player's: the building shows <see cref="Sign"/> (a BUILDING with <c>is sign</c>); null or empty takes the
+/// sign down. <see cref="Counter"/> carries the building's key (kept named for wire and API compatibility with protocol 40). Engine setting, not
+/// in the original.
 /// </summary>
 public sealed record SetShopSign(string Counter, string? Sign) : SimCommand;
 
 /// <summary>
-/// The shop signs of the world (<see cref="WorldSnapshot.ShopSigns"/>): one per standing building holding a complete shop counter that has a sign
-/// spot, with the sign its owner chose or none. Made again only when a shop building, its sign or its place changed.
+/// The building signs of the world (<see cref="WorldSnapshot.ShopSigns"/>): one per standing player-owned building that has a sign spot, with the
+/// sign its owner chose or none (falling back to a legacy shop counter's sign until overwritten). Made again only when a building, its owner, its
+/// sign or its place changed.
 /// </summary>
 internal sealed class ShopSigns
 {
     #region Choosing
 
     /// <summary>
-    /// Applies <paramref name="command"/> for its seat's faction: the counter must be the faction's complete shop counter, the sign a BUILDING with
-    /// <c>is sign</c> whose family the building has a spot for.
+    /// Applies <paramref name="command"/> for its seat's faction: the building must be owned by the faction (built site or town property), and the
+    /// sign a BUILDING with <c>is sign</c> whose family the building has a spot for.
     /// </summary>
     internal static void Set(World world, PopulationData data, SetShopSign command)
     {
         if (world.Players.SeatOf(command) is not { } seat) return;
 
         int faction = seat.Faction.Index;
-        if (world.Buildings.Find(command.Counter) is not { } counter || PlayerShops.CounterOf(world, counter, faction) is null) return;
+        string building = command.Counter;
+        var site = world.Buildings.Find(building);
+        bool isBuilt = site is { LevelPlacement: null, Parent: null } && site.Owner == faction;
+        bool isTown = world.Fixtures.PropertyOwner(building) == faction;
+        if (!isBuilt && !isTown) return;
 
-        string building = PlayerShops.BuildingOf(world, counter);
         string? sign = string.IsNullOrEmpty(command.Sign) ? null : command.Sign;
         if (sign is not null && !Fits(world, data, building, sign)) return;
 
-        // Every counter of the faction in the building takes it, so the building shows one sign whichever counter set it last.
         bool changed = false;
-        foreach (var site in world.ShopCounters.Of(world))
+        if (isBuilt && site!.ShopSign != sign)
         {
-            if (site.ShopSign == sign || PlayerShops.CounterOf(world, site, faction) is null || PlayerShops.BuildingOf(world, site) != building) continue;
-
             site.ShopSign = sign;
+            changed = true;
+        }
+
+        if (isTown) world.Fixtures.SetShopSignOwned(world, building, faction, sign);
+
+        // Clear any legacy counter sign in the same building so clearing the building's sign cannot resurrect an old counter choice.
+        foreach (var counter in world.ShopCounters.Of(world))
+        {
+            if (counter.ShopSign is null || counter.Owner != faction || PlayerShops.BuildingOf(world, counter) != building) continue;
+
+            counter.ShopSign = null;
             changed = true;
         }
 
@@ -101,12 +113,27 @@ internal sealed class ShopSigns
     #region Publishing
 
     /// <summary>
-    /// The building registry version, roster version and ruins revision the shops were last looked at.
+    /// The building registry version, property owner revision, town sign revision, roster version and ruins revision last looked at.
     /// </summary>
-    (long Buildings, int Roster, long Ruins) _lookedAt = (-1, -1, -1);
+    (long Buildings, long Owners, long Signs, int Roster, long Ruins) _lookedAt = (-1, -1, -1, -1, -1);
 
     /// <summary>
-    /// The shops the list was made from (<see cref="Shops"/>).
+    /// The database and layouts <see cref="_hasSpots"/> was populated for.
+    /// </summary>
+    GameDatabase? _hasSpotsDb;
+
+    /// <summary>
+    /// The layouts <see cref="_hasSpots"/> was populated for.
+    /// </summary>
+    BuildingLayouts? _hasSpotsLayouts;
+
+    /// <summary>
+    /// Whether a building record has at least one exterior sign spot or fallback spot, by record id.
+    /// </summary>
+    readonly Dictionary<string, bool> _hasSpots = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The buildings the list was made from (<see cref="Buildings"/>).
     /// </summary>
     List<Shop> _madeFrom = [];
 
@@ -116,24 +143,25 @@ internal sealed class ShopSigns
     IReadOnlyList<ShopSignPlacement> _list = [];
 
     /// <summary>
-    /// A shop building as its list entry is made from it: its key, the sign chosen for it ("" none) and its frame.
+    /// A building as its list entry is made from it: its key, the sign chosen for it ("" none) and its frame.
     /// </summary>
     readonly record struct Shop(string Building, string Sign, Frame Frame);
 
     /// <summary>
-    /// The shop signs now, the same list while no shop building, its sign or its place changed. The registry's version moves with every change
-    /// to any site (a wall's building progress too), so a moved version only has the shops looked at again; the list is made again when they
+    /// The building signs now, the same list while no building, owner, sign or place changed. The registry's version moves with every change
+    /// to any site (a wall's building progress too), so a moved version only has the buildings looked at again; the list is made again when they
     /// differ.
     /// </summary>
     internal IReadOnlyList<ShopSignPlacement> Published(World world, PopulationData? data)
     {
         if (data?.Layouts is not { } layouts) return [];
 
-        var stamp = (world.Buildings.Version, world.Players.Version, world.Fixtures.RuinsRevision);
+        var stamp = (world.Buildings.Version, world.Fixtures.OwnersRevision, world.Fixtures.ShopSignsRevision,
+            world.Players.Version, world.Fixtures.RuinsRevision);
         if (stamp == _lookedAt) return _list;
 
         _lookedAt = stamp;
-        var shops = Shops(world, data);
+        var shops = Buildings(world, data, layouts);
         if (shops.SequenceEqual(_madeFrom)) return _list;
 
         _madeFrom = shops;
@@ -142,30 +170,78 @@ internal sealed class ShopSigns
     }
 
     /// <summary>
-    /// Every standing building holding a complete shop counter, in the order of its first counter; its sign is the first a counter of it holds.
+    /// Every standing player-owned building with a potential sign spot (built sites and town properties), paired with its sign or legacy counter sign.
     /// </summary>
-    static List<Shop> Shops(World world, PopulationData data)
+    List<Shop> Buildings(World world, PopulationData data, BuildingLayouts layouts)
     {
-        var counters = world.ShopCounters.Of(world);
-        if (counters.IsEmpty) return [];
+        var legacySigns = LegacyCounterSigns(world, data);
+        var shops = new List<Shop>();
 
-        var signs = new Dictionary<string, string>(counters.Length, StringComparer.Ordinal);
-        foreach (var site in counters)
+        foreach (var site in world.Buildings.All)
         {
-            if (PlayerShops.CounterOf(world, site, site.Owner) is null) continue;
+            if (site.LevelPlacement is not null || site.Parent is not null || !site.Complete || site.Destroyed || site.Hibernated) continue;
+            if (!world.Players.IsHuman(site.Owner)) continue;
+            if (data.Db.Find(site.Record) is not { } record || !CanHaveSpots(data.Db, layouts, record)) continue;
 
-            string building = PlayerShops.BuildingOf(world, site);
-            string sign = site.ShopSign is { } id && SignRecord(data.Db, id) is not null ? id : "";
-            if (!signs.TryGetValue(building, out string? held) || held.Length == 0) signs[building] = sign;
+            string? raw = site.ShopSign ?? legacySigns?.GetValueOrDefault(site.Id);
+            string sign = raw is { } id && SignRecord(data.Db, id) is not null ? id : "";
+            shops.Add(new(site.Id, sign, new(record, site.Position, site.Rotation, "")));
         }
 
-        var shops = new List<Shop>(signs.Count);
-        foreach (var (building, sign) in signs)
+        var townKeys = new List<string>();
+        world.Fixtures.CollectHumanProperties(world, townKeys);
+        foreach (string key in townKeys)
         {
-            if (FrameOf(world, data, building) is { } frame) shops.Add(new(building, sign, frame));
+            if (FrameOf(world, data, key) is not { } frame || !CanHaveSpots(data.Db, layouts, frame.Record)) continue;
+
+            string? raw = world.Fixtures.ShopSignOf(key) ?? legacySigns?.GetValueOrDefault(key);
+            string sign = raw is { } id && SignRecord(data.Db, id) is not null ? id : "";
+            shops.Add(new(key, sign, frame));
         }
 
         return shops;
+    }
+
+    /// <summary>
+    /// Legacy signs stored on complete shop counters in older saves, keyed by building; null when no counter holds one.
+    /// </summary>
+    static Dictionary<string, string>? LegacyCounterSigns(World world, PopulationData data)
+    {
+        var counters = world.ShopCounters.Of(world);
+        if (counters.IsEmpty) return null;
+
+        Dictionary<string, string>? signs = null;
+        foreach (var site in counters)
+        {
+            if (string.IsNullOrEmpty(site.ShopSign) || PlayerShops.CounterOf(world, site, site.Owner) is null) continue;
+            if (SignRecord(data.Db, site.ShopSign) is null) continue;
+
+            signs ??= new(StringComparer.Ordinal);
+            string building = PlayerShops.BuildingOf(world, site);
+            signs.TryAdd(building, site.ShopSign);
+        }
+
+        return signs;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="record"/> has any exterior layout sign with a known family or a fallback spot.
+    /// </summary>
+    bool CanHaveSpots(GameDatabase db, BuildingLayouts layouts, GameRecord record)
+    {
+        if (!ReferenceEquals(_hasSpotsDb, db) || !ReferenceEquals(_hasSpotsLayouts, layouts))
+        {
+            _hasSpotsDb = db;
+            _hasSpotsLayouts = layouts;
+            _hasSpots.Clear();
+        }
+
+        if (_hasSpots.TryGetValue(record.StringId, out bool cached)) return cached;
+
+        bool can = record.StringId is SwampStoreId or MetalWallhouseId
+            || AllSigns(layouts, record).Any(item => SignFamilies.Of(db, item.Building).Length > 0);
+        _hasSpots[record.StringId] = can;
+        return can;
     }
 
     /// <summary>

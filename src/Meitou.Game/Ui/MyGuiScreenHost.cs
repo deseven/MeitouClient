@@ -887,17 +887,28 @@ public sealed partial class MyGuiScreenHost(MyGuiResources resources)
     }
 
     /// <summary>
+    /// The screen id <see cref="Escape"/> would close next (its leader if it has one), or null when nothing closable is open or a combo list is open.
+    /// </summary>
+    public string? TopEscapeScreen()
+    {
+        if (_open.Count == 0 || _openCombo is not null) return null;
+
+        var top = _frame.LastOrDefault(f => !_screens[f.Id].Panel)?.Id ?? _open.LastOrDefault(i => !_screens[i].Panel);
+        if (top is not { } id) return null;
+
+        return _leaders.TryGetValue(id, out var leader) && _open.Contains(leader) ? leader : id;
+    }
+
+    /// <summary>
     /// Escape: closes the open combo list, else the top window (or its leader); false when nothing is open.
     /// </summary>
     public bool Escape()
     {
         if (_open.Count == 0) return false;
         if (CloseCombo()) return true;
+        if (TopEscapeScreen() is not { } id) return false;
 
-        var top = _frame.LastOrDefault(f => !_screens[f.Id].Panel)?.Id ?? _open.LastOrDefault(i => !_screens[i].Panel);
-        if (top is not { } id) return false;
-
-        Close(_leaders.TryGetValue(id, out var leader) && _open.Contains(leader) ? leader : id);
+        Close(id);
         return true;
     }
 

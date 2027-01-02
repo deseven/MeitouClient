@@ -391,6 +391,20 @@ sealed class BuildMode(PlayerInterface player)
     public void ToggleBuildMode() => SetBuildMode(!Active);
 
     /// <summary>
+    /// Prompts before Esc closes build mode while unconfirmed buildings are queued; returns true when the confirmation opened.
+    /// </summary>
+    internal bool ConfirmExitOnEscape()
+    {
+        if (!Active || BuildQueue.Count == 0 || player.FaithfulScreens.TopEscapeScreen() != "build") return false;
+
+        player.Confirm(
+            Loc.Tr("Exit build mode"),
+            Loc.Tr("Unconfirmed buildings will be discarded. Are you sure?"),
+            () => SetBuildMode(false));
+        return true;
+    }
+
+    /// <summary>
     /// Opens build mode (pausing a running game and clearing the ghost) or closes it (dropping the queue and resuming the speed it paused); does not
     /// open without services or over a modal screen.
     /// </summary>

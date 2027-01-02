@@ -1799,8 +1799,8 @@ public sealed record WorldSnapshot(
     [SnapshotBucket(SnapshotBucket.Public)]
     public IReadOnlyList<Trading.PlayerShopListing> PlayerShops { get; init; } = [];
     /// <summary>
-    /// Every shop building's sign spot and the sign its owner chose (<see cref="Trading.ShopSignPlacement"/>): the renderer hangs the chosen ones, the
-    /// sign picker shows its choice there.
+    /// Every standing player building's sign spot and the sign its owner chose (<see cref="Trading.ShopSignPlacement"/>): the renderer hangs the
+    /// chosen ones, the picker lists the signs that fit. Empty when no building has a sign spot.
     /// </summary>
     [SnapshotBucket(SnapshotBucket.Public)]
     public IReadOnlyList<Trading.ShopSignPlacement> ShopSigns { get; init; } = [];

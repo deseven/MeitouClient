@@ -10062,8 +10062,8 @@ msgstr "Schild"
 msgid "No sign"
 msgstr "Kein Schild"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "Wähle das Schild, das außen am Gebäude dieses Ladens hängt."
+msgid "Choose the sign that hangs outside this building."
+msgstr "Wähle das Schild, das außen an diesem Gebäude hängt."
 
 msgid "Player shops"
 msgstr "Spielerläden"
@@ -19043,3 +19043,9 @@ msgstr "Auf diesem Server läuft eine andere Version als deine. Beim Beitreten w
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Steam Workshop ({1}/{2}): {3} wird heruntergeladen"
+
+msgid "Exit build mode"
+msgstr "Baumodus verlassen"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "Unbestätigte Gebäude werden verworfen. Bist du sicher?"

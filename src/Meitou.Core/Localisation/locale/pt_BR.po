@@ -10485,8 +10485,8 @@ msgstr "Placa"
 msgid "No sign"
 msgstr "Sem placa"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "Escolha a placa pendurada do lado de fora do prédio desta loja."
+msgid "Choose the sign that hangs outside this building."
+msgstr "Escolha a placa pendurada do lado de fora deste prédio."
 
 msgid "Player shops"
 msgstr "Lojas de jogadores"
@@ -19285,3 +19285,9 @@ msgstr "Este servidor usa outra versão diferente da sua. Entrar irá alternar p
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Oficina Steam ({1}/{2}): Baixando {3}"
+
+msgid "Exit build mode"
+msgstr "Sair do modo de construção"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "Edifícios não confirmados serão descartados. Tem certeza?"

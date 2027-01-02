@@ -79,7 +79,11 @@ static class SessionCommands
         if (!world.Players.Mode.MayBecome(mode)) return;
 
         world.Players.Mode = mode;
-        if (mode == PlayerMode.FreeClans && world.Players.Factions[0].InCreation) EndSharedCreation(world.Players);
+        if (mode == PlayerMode.FreeClans)
+        {
+            if (world.Players.Factions[0].InCreation) EndSharedCreation(world.Players);
+            Construction.TownRefit.ClampInflatedOutposts(world, world.SystemOf<Construction.ConstructionSystem>());
+        }
     }
 
     /// <summary>

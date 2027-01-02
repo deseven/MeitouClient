@@ -659,8 +659,8 @@ sealed class BuildingSelection(PlayerInterface player)
         // Opens the counter's management/trade menu (in singleplayer for townsfolk sales and custom prices, and in multiplayer for player trading).
         if (site is not null && player.Build.IsPlayerShopCounter(site))
             stats.Add(new("", Loc.Tr("Trade"), Action: "meitou:building-shop", ButtonWidth: 0.5f));
-        if (playerSite && ShopSignPicker.SpotOf(player, focus.Instance) is not null)
-            stats.Add(new("", Loc.Tr("Shop sign"), Tooltip: SignTip, Action: "meitou:building-sign", ButtonWidth: 0.5f));
+        if (mine && ShopSignPicker.SpotOf(player, focus.Instance) is not null)
+            stats.Add(new("", Loc.Tr("Sign"), Tooltip: SignTip, Action: "meitou:building-sign", ButtonWidth: 0.5f));
         if (playerSite && site is { Complete: true } && (player.UiMode == Data.Ui.UiMode.Meitou || snapshot.Rules.StorageLevelsApply))
             AddPriorityLines(focus, stats);
         var header = HeaderLine(site, detail, rock, mine, inspected, worldInfo.Name, worldInfo.Owner);
@@ -1094,9 +1094,9 @@ sealed class BuildingSelection(PlayerInterface player)
     static string RenameTip => Loc.Tr("Give the building a name of your own, shown on its panel, its inventory and the jobs that use it.");
 
     /// <summary>
-    /// The Shop sign button's tooltip.
+    /// The Sign button's tooltip.
     /// </summary>
-    static string SignTip => Loc.Tr("Choose the sign that hangs outside this shop's building.");
+    static string SignTip => Loc.Tr("Choose the sign that hangs outside this building.");
 
     /// <summary>
     /// The panel's Rename button line.

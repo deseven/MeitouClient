@@ -684,6 +684,18 @@ sealed class ChatBox(PlayerInterface player)
     public void ShowPlace(Vector2 place) => player.WorldMap.FocusPlace(new Vector3(place.X, 0f, place.Y));
 
     /// <summary>
+    /// Jumps the camera to the character that spoke a Local chat line (<see cref="ChatEntry.Speaker"/>), closing the Overview when that character
+    /// is in the current snapshot.
+    /// </summary>
+    public void JumpToSpeaker(CharacterId speaker)
+    {
+        if (speaker.IsNone || !player.Session.CurrentSnapshot.Characters.Any(c => c.Id == speaker)) return;
+
+        player.FaithfulScreens.Close("overview");
+        player.CentreOn(speaker, follow: false);
+    }
+
+    /// <summary>
     /// Counts how many of the newest <paramref name="arrived"/> entries in <see cref="Log"/> match <paramref name="view"/>.
     /// </summary>
     int CountNewMatching(int arrived, ChatTopic? view)

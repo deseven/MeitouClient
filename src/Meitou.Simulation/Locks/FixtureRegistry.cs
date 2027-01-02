@@ -1221,6 +1221,7 @@ public sealed partial class FixtureRegistry
         }
 
         if (_customNames.Remove(building)) CustomNamesRevision++;
+        if (_shopSigns.Remove(building)) ShopSignsRevision++;
         _resetBuildings.Remove(building);
         _transferredOwners.Remove(building);
         _given.Set(building, false);
@@ -4749,6 +4750,7 @@ public sealed partial class FixtureRegistry
     {
         HashProperties(ref h);
         HashCustomNames(ref h);
+        HashShopSigns(ref h);
         h.Add(0x4C6F636B);
         h.Add(_all.Count);
         foreach (var f in _all) f.Hash(ref h);

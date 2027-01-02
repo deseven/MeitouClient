@@ -10069,8 +10069,8 @@ msgstr "Letrero"
 msgid "No sign"
 msgstr "Sin letrero"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "Elige el letrero que cuelga fuera del edificio de esta tienda."
+msgid "Choose the sign that hangs outside this building."
+msgstr "Elige el letrero que cuelga fuera de este edificio."
 
 msgid "Player shops"
 msgstr "Tiendas de jugadores"
@@ -19043,3 +19043,9 @@ msgstr "Este servidor usa una versión distinta a la tuya. Al unirte se cambiar�
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Steam Workshop ({1}/{2}): Descargando {3}"
+
+msgid "Exit build mode"
+msgstr "Salir del modo construcción"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "Se descartarán los edificios sin confirmar. ¿Estás seguro?"

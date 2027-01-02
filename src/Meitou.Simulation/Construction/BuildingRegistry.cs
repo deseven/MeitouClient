@@ -304,8 +304,8 @@ public sealed class BuildSite
     /// </summary>
     public string? CustomName { get; set => SetField(ref field, value); }
     /// <summary>
-    /// On a shop counter: the sign its building shows (<see cref="Trading.SetShopSign"/>, a BUILDING with <c>is sign</c>; save key
-    /// <c>meitou shop sign</c>); null for none. Engine setting, not in the original.
+    /// On a building (or a legacy shop counter): the sign the building shows (<see cref="Trading.SetShopSign"/>, a BUILDING with <c>is sign</c>;
+    /// save key <c>meitou shop sign</c>); null for none. Engine setting, not in the original.
     /// </summary>
     public string? ShopSign { get; set; }
 

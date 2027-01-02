@@ -71,7 +71,7 @@ sealed class MeitouShopSignPicker
 
         canvas.Renderer.PushOpacity(ease);
         canvas.Plate(winR, canvas.Tokens.RadiusCard, dropShadow: true);
-        if (MeitouDialogWidgets.DrawDialogHeader(canvas, IdClose, Loc.Tr("Shop sign"), winR, HeaderHeight, Pad, s)) picker.Close();
+        if (MeitouDialogWidgets.DrawDialogHeader(canvas, IdClose, Loc.Tr("Sign"), winR, HeaderHeight, Pad, s)) picker.Close();
 
         float pad = Pad * s;
         float x = winR.X + pad;

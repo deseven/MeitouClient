@@ -313,7 +313,7 @@ answer for any seat); `ISnapshotSource.Publish(world)` keeps its signature (its 
 | `OwnedTownBuildings` | Faction | `FixtureRegistry.OwnedProperties` of the faction |  |
 | `FactionProperties` | Faction | `FactionProperties.ForFaction` | Includes daily finances and current return terms for owned houses. |
 | `PropertyLedger` | Faction | `PropertyLedger.For` | Recent settlements for the viewing faction only. |
-| `ShopSigns` | Public | `ShopSigns`: each shop building's sign spot and the sign its owner chose (`ShopSignPlacement`: key, sign record or "", a position and rotation per sign family) | the same list until the buildings, roster or ruins change |
+| `ShopSigns` | Public | `ShopSigns`: each standing player-owned building's sign spot and the sign its owner chose (`ShopSignPlacement`: key, sign record or "", a position and rotation per sign family) | the same list until a building, its owner, its sign, the roster or ruins change |
 | `PlayerShops` | Public | `PlayerShopListings`: every building with a shop counter its human owner built inside (`PlayerShopListing`: key, shown name, owner, position, town) | the same list until the buildings, town building names or roster change; empty with `--no-player-shops` |
 | `PlayedTownBuildings` | Public | `FixtureRegistry.PlayedProperties`: the town houses any human faction owns (a ghost refuses another's) | the same set while unchanged |
 | `InspectedBuilding` | Seat | the seat's inspected building: bed or fixture detail for the viewer's faction | neutral null |
@@ -543,8 +543,9 @@ guarded to the seat's own character; applied by `ProductionSystem`, docs/simulat
 server does.
 
 **Shop sign command** (`SetShopSign` 240, `Seat`, protocol 40; applied by `PopulationSystem`, docs/simulation.md "Shop
-signs"): the guard refuses a counter the seat's faction does not own and a sign id over 256 characters; the handler takes only a complete shop counter
-of the faction and a BUILDING with `is sign` whose family the building has a spot for.
+signs"): `Counter` carries the building's key (kept named for wire compatibility); the guard refuses keys or sign ids over 256 characters; the
+handler takes only a building owned by the seat's faction (built site or town property) and a BUILDING with `is sign` whose family the building has
+a spot for.
 
 **War and peace commands** (`DeclareWarCommand` 204, `OfferPeaceCommand` 205, `WithdrawPeaceCommand` 206, `DeclinePeaceCommand` 207, all `Seat`, each naming the other
 faction's place; applied by `Diplomacy` in the population's inputs, docs/simulation.md "War and peace"): unguarded, the handler acts for the giving seat's faction only.
@@ -2040,7 +2041,8 @@ default). The keys older builds kept directly under `multiplayer` (`freezeOfflin
 - **Lines** (`ChatLog`): arrivals cross from the receive thread through a queue (`ReplicaConnection.TryTakeChat`); the newest 200 are kept. The log and the
   ignores start over when the game leaves its server or plays another (a reconnect to the same address keeps them). A refusal shows as a notice.
   A message reads `[G] [hh:mm:ss] Name: text`: the first letter of its channel's name in brackets in the channel's colour (`ChatInk.Letter`; the Meitou
-  UI names the channel in a tooltip on it), the time it arrived on this computer's clock on the 24-hour clock in a muted colour (`ChatEntry.Time`,
+  UI names the channel in a tooltip on it, and underlines a Local line's `[L]` tag so clicking it jumps the camera to its speaker via
+  `ChatBox.JumpToSpeaker` while that character is in the current world epoch and snapshot), the time it arrived on this computer's clock on the 24-hour clock in a muted colour (`ChatEntry.Time`,
   `ChatInk.TimePrefix`; the wire carries no time), the sender's name (the server's orange, an admin's blue, a Meitou carrier's yellow,
   `ChatInk.NameOf`; the Meitou UI says why in a hover tooltip, `ChatInk.NameTooltip`) and the text; a notice has no letter. Prefixing a player message with `#` shouts it
   (`ChatLog.TryShout`, client-side): the `#` is stripped, the text uppercased, and in the Meitou UI drawn at 1.1x font size and bold (and the overhead

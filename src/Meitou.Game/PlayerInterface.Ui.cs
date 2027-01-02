@@ -2644,7 +2644,7 @@ sealed partial class PlayerInterface
         {
             Frontend.HandleFrontendAction(new("message", Frontend.CancelButton, Frontend.CancelButton));
         }
-        else if (!FaithfulScreens.Escape())
+        else if (!Build.ConfirmExitOnEscape() && !FaithfulScreens.Escape())
         {
             if (UiMode == UiMode.Meitou && OpenOptions is not null) OpenOptions();
             else FaithfulScreens.Open("menu");

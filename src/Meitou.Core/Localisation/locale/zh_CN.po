@@ -10875,8 +10875,8 @@ msgstr "招牌"
 msgid "No sign"
 msgstr "无招牌"
 
-msgid "Choose the sign that hangs outside this shop's building."
-msgstr "选择挂在这家店铺建筑外的招牌。"
+msgid "Choose the sign that hangs outside this building."
+msgstr "选择挂在这座建筑外的招牌。"
 
 msgid "Player shops"
 msgstr "玩家商店"
@@ -19617,3 +19617,9 @@ msgstr "此服务器运行与你不同的版本。加入时将自动切换或安
 
 msgid "Steam workshop ({1}/{2}): Downloading {3}"
 msgstr "Steam 创意工坊 ({1}/{2})：正在下载 {3}"
+
+msgid "Exit build mode"
+msgstr "退出建造模式"
+
+msgid "Unconfirmed buildings will be discarded. Are you sure?"
+msgstr "未确认的建筑将被放弃。确定吗？"

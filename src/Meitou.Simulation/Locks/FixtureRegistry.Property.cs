@@ -103,6 +103,10 @@ public sealed partial class FixtureRegistry
     /// </summary>
     const string CustomNameKey = "meitou custom name";
     /// <summary>
+    /// The Meitou key of a town building's sign (matching <see cref="Saving.BuildingSave.ShopSignKey"/>), written only when set.
+    /// </summary>
+    const string ShopSignKey = "meitou shop sign";
+    /// <summary>
     /// The Meitou GAMESTATE_BUILDING key of a taken-over building: the faction whose building swaps furnished it, when a town change chose one
     /// (absent: the level's).
     /// </summary>
@@ -121,6 +125,10 @@ public sealed partial class FixtureRegistry
     /// The custom names owners gave to level town buildings, by building key (<see cref="RenameOwned"/>).
     /// </summary>
     readonly Dictionary<string, string> _customNames = new(StringComparer.Ordinal);
+    /// <summary>
+    /// The signs owners hung on level town buildings, by building key (<see cref="SetShopSignOwned"/>).
+    /// </summary>
+    readonly Dictionary<string, string> _shopSigns = new(StringComparer.Ordinal);
     /// <summary>
     /// The properties each faction owns, by faction (null: made again, for every faction in one pass over the properties). Never changed once made, so
     /// workers may ask for it.
@@ -157,6 +165,11 @@ public sealed partial class FixtureRegistry
     public long CustomNamesRevision { get; private set; }
 
     /// <summary>
+    /// Bumped whenever a town building's sign changes so <see cref="Trading.ShopSigns"/> republishes building signs.
+    /// </summary>
+    public long ShopSignsRevision { get; private set; }
+
+    /// <summary>
     /// Bumped whenever a town building's owner changes so <see cref="Publishing.LevelViews"/> republishes level building owners.
     /// </summary>
     public long OwnersRevision { get; private set; }
@@ -175,6 +188,12 @@ public sealed partial class FixtureRegistry
             && RenameSite.Clean(Saved?.GetValueOrDefault(building.Key)?.Strings.GetValueOrDefault(CustomNameKey)) is { } customName)
         {
             _customNames[building.Key] = customName;
+        }
+
+        if (!_shopSigns.ContainsKey(building.Key)
+            && Saved?.GetValueOrDefault(building.Key)?.Strings.GetValueOrDefault(ShopSignKey) is { Length: > 0 } shopSign)
+        {
+            _shopSigns[building.Key] = shopSign;
         }
 
         _properties[building.Key] = new(data, site, building, owner) { Purchased = purchased, TakenOver = takenOver };
@@ -202,6 +221,62 @@ public sealed partial class FixtureRegistry
     /// </summary>
     internal bool IsGivableHouse(string building, int faction) =>
         faction >= 0 && _properties.TryGetValue(building, out var p) && p.Owner == faction && p.Taken;
+
+    /// <summary>
+    /// The sign the owner hung on town building <paramref name="building"/> (<see cref="Trading.SetShopSign"/>); null when none is set.
+    /// </summary>
+    public string? ShopSignOf(string building)
+    {
+        if (_shopSigns.TryGetValue(building, out string? sign)) return sign;
+        if (_properties.ContainsKey(building)) return null;
+
+        return Saved?.GetValueOrDefault(building)?.Strings.GetValueOrDefault(ShopSignKey) is { Length: > 0 } saved ? saved : null;
+    }
+
+    /// <summary>
+    /// Sets or clears the sign of an owned town property <paramref name="building"/> (<see cref="Trading.SetShopSign"/>), syncing its rebuild site
+    /// when one exists. Returns true when <paramref name="building"/> is an owned property of <paramref name="faction"/>.
+    /// </summary>
+    internal bool SetShopSignOwned(World world, string building, int faction, string? sign)
+    {
+        if (faction < 0 || PropertyOwner(building) != faction) return false;
+
+        string? cleaned = string.IsNullOrEmpty(sign) ? null : sign;
+        string? previous = _shopSigns.GetValueOrDefault(building);
+        bool changed = !string.Equals(previous, cleaned, StringComparison.Ordinal);
+
+        if (cleaned is null)
+        {
+            _shopSigns.Remove(building);
+            Saved?.GetValueOrDefault(building)?.Strings.Remove(ShopSignKey);
+        }
+        else
+        {
+            _shopSigns[building] = cleaned;
+        }
+
+        if (changed) ShopSignsRevision++;
+
+        if (_properties.TryGetValue(building, out var p) && p.Construction is { } site
+            && !string.Equals(site.ShopSign, cleaned, StringComparison.Ordinal))
+        {
+            site.ShopSign = cleaned;
+            world.Buildings.Touch();
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Collects the building keys of all registered town properties currently owned by human factions.
+    /// </summary>
+    internal void CollectHumanProperties(World world, List<string> into)
+    {
+        foreach (var (key, p) in _properties)
+        {
+            if (world.Players.IsHuman(p.Owner)) into.Add(key);
+        }
+    }
 
     /// <summary>
     /// The custom name the owner gave town building <paramref name="building"/> (<see cref="RenameSite"/>); null when none is set.
@@ -922,6 +997,23 @@ public sealed partial class FixtureRegistry
     }
 
     /// <summary>
+    /// Writes every town building's sign into its saved record (<see cref="ShopSignKey"/>), and drops the key from registered properties whose sign
+    /// was cleared.
+    /// </summary>
+    public void WriteShopSigns(IReadOnlyDictionary<string, FcsRecord> states)
+    {
+        foreach (var (key, sign) in _shopSigns)
+        {
+            if (states.TryGetValue(key, out var state)) state.Strings[ShopSignKey] = sign;
+        }
+
+        foreach (string key in _properties.Keys)
+        {
+            if (!_shopSigns.ContainsKey(key) && states.TryGetValue(key, out var state)) state.Strings.Remove(ShopSignKey);
+        }
+    }
+
+    /// <summary>
     /// The price of a property for the player; null when it is not for sale to the player (unowned, the player's, bought, in a town of the player's
     /// or hostile owner, or of a type that sells none).
     /// </summary>
@@ -1289,6 +1381,7 @@ public sealed partial class FixtureRegistry
             _residentStamps.Remove(key);
             _conditions.Forget(key);
             if (_customNames.Remove(key)) CustomNamesRevision++;
+            if (_shopSigns.Remove(key)) ShopSignsRevision++;
         }
 
         foreach (var b in town.Buildings)
@@ -1683,6 +1776,9 @@ public sealed partial class FixtureRegistry
         if (_customNames.TryGetValue(building, out string? customName)) state.Strings[CustomNameKey] = customName;
         else state.Strings.Remove(CustomNameKey);
 
+        if (_shopSigns.TryGetValue(building, out string? shopSign)) state.Strings[ShopSignKey] = shopSign;
+        else state.Strings.Remove(ShopSignKey);
+
         if (p.Construction is { } site)
         {
             state.Bools[RebuildKey] = true;
@@ -1821,6 +1917,7 @@ public sealed partial class FixtureRegistry
             Progress = progress,
             Paused = Bool("pause", false),
             CustomName = CustomNameOf(b.Key),
+            ShopSign = ShopSignOf(b.Key),
             Public = _publicFlags.GetValueOrDefault(b.Key, Bool("is public day", true)),
             EntryAccess = AccessOf(b.Key)
                 ?? (Bool("is public day", true) ? Data.Gameplay.AccessTier.Public : Data.Gameplay.AccessTier.Private),
@@ -1891,6 +1988,22 @@ public sealed partial class FixtureRegistry
         {
             h.Add(Rng.StableHash(key));
             h.Add(Rng.StableHash(name));
+        }
+    }
+
+    /// <summary>
+    /// Adds the town buildings' signs to the world's state hash, in key order, when any are set.
+    /// </summary>
+    void HashShopSigns(ref StateHasher h)
+    {
+        if (_shopSigns.Count == 0) return;
+
+        h.Add(0x5369676E);
+        h.Add(_shopSigns.Count);
+        foreach (var (key, sign) in _shopSigns.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            h.Add(Rng.StableHash(key));
+            h.Add(Rng.StableHash(sign));
         }
     }
 }

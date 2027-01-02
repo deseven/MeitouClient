@@ -375,6 +375,7 @@ public static partial class SaveCapture
         world.Fixtures.WriteResidents(data, buildings);
         world.Fixtures.WriteOwners(data, buildings);
         world.Fixtures.WriteCustomNames(buildings);
+        world.Fixtures.WriteShopSigns(buildings);
 
         return buildings;
     }

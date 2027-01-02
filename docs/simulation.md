@@ -1919,9 +1919,11 @@ anyone's to use while active (`PlayerRoster.MayUse`). During an offline freeze o
 
 #### Shop signs
 
-**Engine** (`Trading.ShopSigns`, `Building.ShopSignPicker`; single player and servers). A complete shop counter's panel offers Shop sign while its
-building has a sign spot. Picking sends `SetShopSign`; every counter of the faction in that building keeps the choice (`BuildSite.ShopSign`, save key
-`meitou shop sign`), so it goes with the counters. A sign's family is the folder of its first part's mesh (`SignFamilies`): wall brackets
+**Engine** (`Trading.ShopSigns`, `Building.ShopSignPicker`; single player and servers). Any standing player-owned building with a sign spot (built
+house or owned town property, with or without a shop counter) offers Sign on its panel. Picking sends `SetShopSign` (its `Counter` field carries the
+building's key for wire compatibility with protocol 40); the choice is kept on the building itself (`BuildSite.ShopSign` for built sites, or
+`FixtureRegistry` for town properties; save key `meitou shop sign`). Legacy saves that stored `meitou shop sign` on a shop counter still show that
+sign until changed or cleared on the building, which clears the counter copies. A sign's family is the folder of its first part's mesh (`SignFamilies`): wall brackets
 (`data/buildings/signs`), signboards (`misc`) and banners (`furniture/new_furniture01`). **Verified** (base game exterior layouts, 2026-12-14, listing
 every sign of Outpost s-III's layouts): each family is placed at its own angle on the same wall, the signboards turned about 90 degrees from the
 brackets, so a building has one spot per family: the first sign of that family (by layout name) in its exterior layouts whose place, within 30 units,
