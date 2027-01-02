@@ -87,11 +87,6 @@ sealed class BountyBook
 
             crimes.Note(world, CrimeEventKind.Expired, slot, CrimeCode.None, e.Faction, e.Amount, CharacterId.None);
             world.SystemOf<Dialogue.DialogueSystem>()?.ForgiveBookingFaction(world, e.Faction, world.Characters.IdOf(slot));
-            if (c.IsPlayer)
-            {
-                string clearedName = world.ShownName(c, ShownPlace.Notice);
-                world.PostAbout(c, Loc.Tr("{1} is no longer wanted by {2}", clearedName, world.ShownFaction(e.Faction, e.FactionName)));
-            }
         }
         if (ledger.Count == 0) c.Bounties = null;
     }

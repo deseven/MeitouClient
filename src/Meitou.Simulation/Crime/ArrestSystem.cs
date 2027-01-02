@@ -1492,11 +1492,7 @@ public sealed partial class ArrestSystem(CrimeSystem crimes, GameConstants const
         Claim(world, g, a.Target, cage);
         tc.Recognition = 0;
         if (a.Enslave) FixtureRegistry.Enslave(world, tc, a.Faction, table.Cold(g)?.SquadId ?? -1);
-        else if (tc.IsPlayer)
-        {
-            string by = world.ShownFaction(a.Faction, Crimes.Factions.NameOf(a.Faction));
-            world.PostAbout(tc, Loc.Tr("{1} has been imprisoned by {2}", world.ShownName(tc, ShownPlace.Notice), by));
-        }
+
         return End(world, a, ArrestEventKind.Jailed);
     }
 
