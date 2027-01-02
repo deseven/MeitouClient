@@ -1354,7 +1354,7 @@ Implemented (`PopulationRoaming.cs`):
   200 random town pairs go by road at preference 0.6; about 10 % of roads have a `length` well under their drawn length (0.17-0.44 ×, median
   1.00), which the original's cost uses as is, so a faction with preference 0.3 still takes the Hub-Stack road (walked 34000 vs 16900 straight).
 - **Hand-off**: a stand-in that travelled comes back on the nearest walkable point (`WalkableSpots.Nearest`: rings of 4 to 128 units, eight
-  directions each). If those miss, `ActivationSpot` tries the stranded walker's nearest polygon within 600, accepting only ground level.
+  directions each), or where it is if those miss, inside a mountain; its people are put on the mesh [as they set off](game/pathfinding.md#setting-off-from-off-the-mesh).
   Its kept characters keep their offsets round it, each moved to a walkable point within 32 if needed, else onto it, and each
   stands on the surface at terrain level there, not a ruin's upper floor or a wall's top over it, and in a building sunk into a hill on its lowest
   floor, not on the hill hidden in the room (#4187) (`WalkableSpots.Moved`, #731; engine choice), kept

@@ -136,15 +136,15 @@ public sealed class NavQuery(NavWorld world, NavDoors? doors = null)
             Interlocked.Read(ref s_exhausted));
     /// <summary>
     /// How far (units) from the start / the goal a polygon may be and still count, and the goal's arrival tolerance. Engine choice: the original
-    /// looks for the start face within 500 Havok units (5000 Kenshi units) and the goal face in a box of half size 300 (docs/game/pathfinding.md,
+    /// takes the agent's face or the one straight above it for the start and the goal face in a box of half size 300 (docs/game/pathfinding.md,
     /// "Geometry and queries"); a goal with no polygon within 30 takes the nearest within <see cref="GoalFloorReach"/>
     /// (<see cref="NavWorld.TryFindGoalPolygon"/>).
     /// </summary>
     public const float StartSnap = 60, GoalSnap = 30;
     /// <summary>
-    /// How far (units, X/Z) a start polygon is looked for when none lies within <see cref="StartSnap"/>: a walker stranded off the mesh (made on a
-    /// ridge the mesh leaves out) starts its path at the nearest polygon and walks there first (engine choice, after the original, <b>Observed</b>:
-    /// #1995's raid leader made on a ridge 300 from the nearest ground walked straight to it and on to the target).
+    /// How far (units, X/Z) a start polygon is looked for when none lies within <see cref="StartSnap"/> (engine choice). A walker that far off the
+    /// mesh is put on it before it asks (<see cref="Movement.OffMeshPlacement"/>, docs/game/pathfinding.md "Setting off from off the mesh"), so this
+    /// serves other askers.
     /// </summary>
     public const float StrandedStartReach = 600;
     /// <summary>

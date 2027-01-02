@@ -1417,6 +1417,7 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     {
         // From the height of a hill hidden inside a building the search would start outside.
         SeatOnFloor(world.Walkability, ref next, cold);
+        if (!_offMesh.Place(world, ref next, cold)) return;   // it asks again next tick
         if (_groupRoutes.TakesOver(world, slot, ref next, cold)) return;
 
         // The goal's floor: the height the order was given at (a follower's leader on another storey), else the character's own (a wander or
@@ -2731,6 +2732,11 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     readonly GroupPace _groupPace = new();
 
     /// <summary>
+    /// Puts walkers far off the mesh on it before they ask for a path.
+    /// </summary>
+    readonly OffMeshPlacement _offMesh = new();
+
+    /// <summary>
     /// The groups under way (tests and the debug overlay).
     /// </summary>
     internal GroupRoutes GroupRoutes => _groupRoutes;
@@ -4043,9 +4049,8 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
         if (escaping) y = p.Position.Y;
 
         // On bare terrain too steep for the mesh (a cliff face, #894) it follows the ground toward its path, also where its own spot counts as a
-        // surface (the terrain at its height under a mesh slope far above, #886) but no step off it does; so does one stranded far off the mesh.
-        bool descending = !escaping && !stands && held && !s.Steering
-            && (DescendsToward(walk, n, cold, p.Position, x, z) || LeavesStranding(walk, n, cold, p.Position, x, z));
+        // surface (the terrain at its height under a mesh slope far above, #886) but no step off it does.
+        bool descending = !escaping && !stands && held && !s.Steering && DescendsToward(walk, n, cold, p.Position, x, z);
         if (descending) y = walk.TerrainHeight(x, z);
 
         // A stale height (off every surface near its height, with no floor of its own height nearby) steps onto whatever walkable layer is at (x, z).
@@ -4139,22 +4144,6 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     /// </summary>
     static bool DescendsToward(IWalkability walk, in CharacterHot n, CharacterCold cold, Vector3 from, float x, float z) =>
         OnSteepTerrain(walk, from) && NearerPathPoint(n, cold, from, x, z) is { } point && walk.TryStand(point.X, point.Z, point.Y, out _);
-
-    /// <summary>
-    /// Whether a walker on the bare terrain whose path starts beyond the start snap (<see cref="Navigation.NavQuery.StrandedStartReach"/>: made on a
-    /// ridge the mesh leaves out, #1995) may follow the terrain to (<paramref name="x"/>, <paramref name="z"/>) on its first leg, at any slope: only
-    /// nearer that leg's end, the mesh point it starts on, as the original's walker went straight down to the ground (docs/game/pathfinding.md
-    /// "Own builder").
-    /// </summary>
-    static bool LeavesStranding(IWalkability walk, in CharacterHot n, CharacterCold cold, Vector3 from, float x, float z)
-    {
-        if (n.PathCursor != 0 || cold.Path.Length == 0 || !OnTerrain(walk, from)) return false;
-
-        var first = cold.Path[0];
-        float leg = Vector2.Distance(new Vector2(cold.PathStart.X, cold.PathStart.Z), new Vector2(first.X, first.Z));
-        return leg > Navigation.NavQuery.StartSnap && NearerPathPoint(n, cold, from, x, z) is { } point
-            && walk.TryStand(point.X, point.Z, point.Y, out _);
-    }
 
     /// <summary>
     /// The walker's path's current point when the step to (<paramref name="x"/>, <paramref name="z"/>) comes nearer it than
@@ -4320,11 +4309,16 @@ public sealed partial class MovementSystem(PathService paths) : ITickSystem, IDi
     /// </summary>
     static void SeatOnFloor(IWalkability walk, ref CharacterHot n, CharacterCold cold)
     {
-        if (cold is not { InSomething: Locks.HeldState.None, CarriedBy.IsNone: true, Aboard: null, ModHold: null }) return;
-        if (cold.Medical is { Incapacitated: true }) return;
+        if (!HoldsOwnPlace(cold)) return;
 
         if (WalkableSpots.HiddenHillFloor(walk, n.Position) is { } floor) n.Position = n.Position with { Y = floor };
     }
+
+    /// <summary>
+    /// Whether nothing else has a character's place: no bed, cage, carrier or mod holds it, and it is not down.
+    /// </summary>
+    internal static bool HoldsOwnPlace(CharacterCold cold) =>
+        cold is { InSomething: Locks.HeldState.None, CarriedBy.IsNone: true, Aboard: null, ModHold: null } and not { Medical.Incapacitated: true };
 
     /// <summary>
     /// Whether a walker at <paramref name="from"/> may cut a corner toward <paramref name="next"/> (<see cref="CanCut"/>): tested for twice its
