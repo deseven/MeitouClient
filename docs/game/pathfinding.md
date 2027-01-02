@@ -539,16 +539,17 @@ save, a cliff face at -69242,1074.6,-41946 where the pointer shows no walkable g
 walked down it and arrived within 6 s. The rule also holds where the walker's own spot counts as a surface (the terrain at its height, a mesh slope far
 above) but no step off it does. **Observed** (#886's save, `meitou-tools probe walk --nav`): Gorefiend on a shore rock face at -34421,94,-59855, the mesh 30 above,
 every step refused; with the rule he climbs off into the water and swims to his goal 1,900 away.
-A walker with no polygon within `NavQuery.StartSnap` (60) starts on the nearest within `NavQuery.StrandedNearReach` (600, X/Z), else within
-`NavQuery.StrandedStartReach` (5000, more than a zone), and follows the bare terrain straight to it at any slope (engine choices, `MovementSystem.LeavesStranding`).
-A start beyond 600 needs no first step it can stand on, and is never taken for lying at the walker's own height (`NavmeshWalkability.StartsFar`): such a one
-can lie behind the mountain, and the walker went through the rock to it. **Observed** (#1995, the issue's save, Kenshi 1.0.65 through `kh`): a Dust Bandits
-raid's 11 members saved on a ridge at -34289,1505,329, 300 from the nearest ground in our mesh and with none in the original's tile within 400; the original's
-leader walked straight down the north slope (-34250,1186,559 three game minutes after the load) and on to the target outpost. Meitou's had no start polygon,
-no path and stood for good; now it takes the same line (-34240,1190,551) and travels on. **Observed** (#4858's save, Okran's Pride): a Dust Bandits raid from
-the Dust King Tower on an outpost at -42588,-27185 comes into the world on a mountain at -40469,1248,-18620, just inside the loaded zones, where its straight
-off-screen line crosses their edge; the nearest ground is 812 from the reported spot beside it (-40338,-18627), in our mesh and in the original's `tile23.27` alike.
-With a reach of 600 all 14 stood there for good; now they cross the mountain on the terrain and assault the outpost.
+<a id="setting-off-from-off-the-mesh"></a>**Setting off from off the mesh** (**Verified**, disassembly of 1.0.65's `CharMovement::setDestination` `FUN_140661270`): each new
+destination (over 1 unit away, the zone loaded) of a walker whose nav agent has no polygon (`+0x14` -1: no face over or under it) first puts the walker itself on the
+mesh, in that frame: the closest point (`FUN_1403a2fa0`) within 1000, else 10,000, door and water faces skipped, the agent's radius clear of the edge; with none it
+stays. No branch for players, NPCs or animals. Until then it stays where it came in. **Observed** (1.0.65 through `kh`, every frame recorded, the closest point worked out
+on the original's tiles): 7 of 7 starts in the mountains of Okran's Pride and on #1995's ridge went to the point closest in 3D, 94 to 1215 away (X/Z). Both limits are on
+the distance: from -39588,1773,-22870 a face inside the 1000 cube but 1444 away was passed over for one 1350 away.
+**Observed** (#4858's save, three loads): a raid of 12 that came into view inside a mountain at -40305,1069,-18619, 779 (X/Z) from our mesh and with the
+same gap in the original's `tile23.27`, is put 943 away at -41230,-18436 as it sets off, and walks on to the outpost; in Meitou it stood there for good.
+**Observed** (#1995's ridge, -34289,1494,329): 197, to -34262,525.
+Meitou: a walker on bare terrain with no polygon within `NavQuery.StartSnap` (60, engine choice: nearer the mesh the rules above walk it on) is put on the closest point
+within 10,000 when it asks for its path (`OffMeshPlacement`), once every zone asked for that may hold a nearer one has its mesh, waited for 30 s at most (engine choices).
 A polygon within `EdgeTolerance` counts across a zone border too (`NavWorld.TryEdgePoint` looks in the next zone's mesh when its own has none; engine
 choice). **Observed** (#774, the issue's save, Iron Valley zone 33.24 at 4614,-36197, `meitou-tools probe --nav`): a hole in the mesh east of the
 zone line x 4608, about 36 square, which the original's `tile33.24` lacks too; a character in it got a path whose first point lay on the line, the
@@ -1780,7 +1781,8 @@ Current Recast parameters are authoritative in `NavBuildSettings`, `ZoneGeometry
 `SeedPruner`, `NavInteriors`, `NavQuery`, `NavmeshWalkability` and `CollisionCache`; see
 [simulation.md](../simulation.md). They are Meitou choices, not original-game constants.
 The original has no start search round the walker: the agent's face, or the one a ray 500 Havok units straight up from it meets (**Verified**, disassembly of
-`FUN_1403ae490`, `FUN_1403a1df0`). Meitou looks 60 Kenshi units round the start ([farther for a stranded walker](#own-builder)) and 30 round the goal. Original height/climb1.8/0.5 Havok correspond to18/5 Kenshi, width 0.9 to 9 (Meitou radius 4); its stitch
+`FUN_1403ae490`, `FUN_1403a1df0`). Meitou looks 60 Kenshi units round the start, then 600 for one [not put on the mesh](#setting-off-from-off-the-mesh), and 30
+round the goal. Original height/climb1.8/0.5 Havok correspond to18/5 Kenshi, width 0.9 to 9 (Meitou radius 4); its stitch
 step/separation 1.0/0.2 to 10/2 (**Verified**, Generator); Meitou's interior joins use height 12 and gaps 6 (doors), 2.5 (doorless hulls, passages before doors), 5 (ruins);
 its kept set stops at exterior edges under 9 (`SeedPruner.MinPortalWidth`, an engine choice, not the original's `minCharacterWidth` BLOCK_EDGES; "Narrow
 portals").

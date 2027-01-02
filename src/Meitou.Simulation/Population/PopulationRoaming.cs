@@ -1540,20 +1540,10 @@ public sealed partial class PopulationSystem
         legacy || (home.Length == 0 || home == own ? replacement is null : home == replacement);
 
     /// <summary>
-    /// Where a travelling stand-in comes back. Inside a cliff the short rings can miss every surface (#3064). Try the same wider start search
-    /// its stranded walkers would use before they have to walk out through the rock. Keep raised floors and wall tops out of that fallback.
+    /// Where a travelling stand-in comes back: the walkable point nearest it, else its own place. Inside a mountain the short rings miss every
+    /// surface (#3064); its walkers are put on the mesh when they set off (<see cref="Movement.OffMeshPlacement"/>, #4858).
     /// </summary>
-    static Vector2 ActivationSpot(IWalkability walk, Vector2 at)
-    {
-        if (WalkableSpots.Nearest(walk, at, out var spot)) return spot;
-        if (walk is not NavmeshWalkability nav) return at;
-
-        var from = new Vector3(at.X, walk.TerrainHeight(at.X, at.Y), at.Y);
-        if (!nav.World.TryFindPolygon(from, NavQuery.StrandedNearReach, out _, out var point)) return at;
-
-        var ground = new Vector2(point.X, point.Z);
-        return WalkableSpots.GroundLevel(walk, ground) is null ? at : ground;
-    }
+    static Vector2 ActivationSpot(IWalkability walk, Vector2 at) => WalkableSpots.Nearest(walk, at, out var spot) ? spot : at;
 
     /// <summary>
     /// Registers the buildings of the town a platoon has its home in before its members come in (<b>Engine</b>, #3653). A saved resident whose own
