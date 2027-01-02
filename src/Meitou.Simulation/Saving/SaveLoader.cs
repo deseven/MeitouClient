@@ -322,7 +322,7 @@ public static class SaveLoader
             world.Player.Seat.Faction.DismantleStash.DecodeJson(dismantleStash);
         LoadTownKnowledge(save, data, world.Player);
         world.Player.KnownFactions = KnownFactions(playerFaction, data, world.Player, options);
-        LoadUniques(camera.Record, data, world.Uniques);
+        LoadUniques(camera.Record, data, world.Uniques, UnnamedCulprit(save, playerIndex));
 
         return playerIndex;
     }
@@ -669,16 +669,17 @@ public static class SaveLoader
 
     /// <summary>
     /// The unique-character table of the CAMERA record (docs/formats/save.md, <c>FUN_1409aa270</c>): each entry claimed with its state, player flag
-    /// and handle; one whose CHARACTER id does not resolve is dropped. Live handles are bound when the characters are made.
+    /// and handle; one whose CHARACTER id does not resolve is dropped. Live handles are bound when the characters are made. A player's deed saved
+    /// without its faction is <paramref name="unnamedCulprit"/>'s (<see cref="UnnamedCulprit"/>).
     /// </summary>
-    static void LoadUniques(FcsRecord camera, PopulationData data, UniqueCharacters uniques)
+    static void LoadUniques(FcsRecord camera, PopulationData data, UniqueCharacters uniques, int unnamedCulprit)
     {
         foreach (var entry in SavedUnique.Read(camera))
         {
             string id = entry.Id;
             if (data.Db.Find(id) is null) continue;
 
-            int responsible = entry.Faction is { } faction ? data.Relations.IndexOf(faction) : -1;
+            int responsible = entry.Faction is { } faction ? data.Relations.IndexOf(faction) : unnamedCulprit;
             var state = entry.State is >= 0 and <= 2 ? (UniqueState)entry.State : UniqueState.Alive;
             uniques.Load(id, state, entry.Player, entry.Handle, responsible);
 
@@ -700,6 +701,14 @@ public static class SaveLoader
             if (data.Db.Find(recordId) is not null) uniques.LoadRespawnCount(recordId, count);
         }
     }
+
+    /// <summary>
+    /// The faction behind a captured or killed unique whose player flag names none (the original's saves, older Meitou ones): the save's own
+    /// player faction while no clan lives in the save, as no one else can have done it; else unknown (-1). Without it a lone player in Clans mode
+    /// was raided by factions whose leader sat in the player's own cage (#4978).
+    /// </summary>
+    static int UnnamedCulprit(SaveGame save, int playerFaction) =>
+        save.Clans is { } saved && saved.Clans.Any(c => !c.Dissolved) ? -1 : playerFaction;
 
     /// <summary>
     /// The factions met (docs/game/factions-squads-towns.md "Factions met"): the save's <c>known</c> list; those of the setup when the save has no
